@@ -2,16 +2,18 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Plus, Search, Phone, MapPin, Truck, Store, CalendarClock, Package, CircleCheck, CircleX,
-  PackageCheck, PackageOpen, Undo2, ChevronDown, ChevronUp, BellRing, Hourglass,
+  PackageCheck, PackageOpen, Undo2, Hourglass,
 } from 'lucide-react';
-import { cn, inr, formatTime } from '../lib/utils';
+import { cn, inr, formatTime, parseImportDate } from '../lib/utils';
 import { useApp, orderStatusMeta } from '../context/AppContext';
-import { inventoryView } from '../lib/finance';
+import { inventoryView, posterOffer } from '../lib/finance';
 import { Button } from '../components/ui/button';
 import { Select } from '../components/ui/select';
 import { Badge } from '../components/ui/badge';
 import { EmptyState } from '../components/ui/empty-state';
 import { NewOrderDialog } from '../components/NewOrderDialog';
+import { CsvImport } from '../components/CsvImport';
+import { normalizePhone, validateAddress, validateName, validatePin } from '../lib/validate';
 
 const TABS = [
   { id: 'pending', label: 'Action queue', match: (s) => ['request-received', 'waiting-stock'].includes(s) },
@@ -22,7 +24,7 @@ const TABS = [
 ];
 
 export default function HomeDelivery() {
-  const { state, setOrderStatus, fulfillOrder, pushToast } = useApp();
+  const { state, setOrderStatus, fulfillOrder, importOrders, pushToast } = useApp();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -30,7 +32,6 @@ export default function HomeDelivery() {
   const [method, setMethod] = useState('all');
   const [tab, setTab] = useState('pending');
   const [newOpen, setNewOpen] = useState(!!location.state?.newOrder);
-  const [panelOpen, setPanelOpen] = useState(true);
 
   useEffect(() => {
     if (location.state?.newOrder) {
@@ -63,24 +64,6 @@ export default function HomeDelivery() {
     return c;
   }, [state.orders]);
 
-  // Waiting-for-stock radar: which customers are queued for which design
-  const waitingDesigns = useMemo(() => {
-    const waiting = state.orders.filter((o) => o.status === 'waiting-stock');
-    const byDesign = new Map();
-    for (const o of waiting) {
-      for (const item of o.items || []) {
-        if (!byDesign.has(item.designId)) byDesign.set(item.designId, []);
-        byDesign.get(item.designId).push({ orderId: o.id, name: o.customer?.name, phone: o.customer?.phone, qty: item.qty });
-      }
-    }
-    return [...byDesign.entries()].map(([designId, customers]) => ({
-      designId,
-      customers,
-      stock: stockById.get(designId)?.remaining ?? 0,
-      design: stockById.get(designId),
-    }));
-  }, [state.orders, stockById]);
-
   const markReady = async (order) => {
     const next = order.method === 'Customer Pickup' ? 'ready-pickup' : 'out-for-delivery';
     if (!await setOrderStatus(order.id, next)) return;
@@ -93,62 +76,76 @@ export default function HomeDelivery() {
     pushToast('success', saleRef ? `Delivered — sale ${saleRef} created` : 'Order delivered', saleRef ? 'Stock reduced · revenue, summary and reports updated.' : 'Order marked delivered.');
   };
 
-  const markWaiting = async (order) => { if (!await setOrderStatus(order.id, 'waiting-stock')) return; pushToast('info', 'Waiting for stock', `${order.id} queued — it will appear in the restock radar.`); };
+  const markWaiting = async (order) => { if (!await setOrderStatus(order.id, 'waiting-stock')) return; pushToast('info', 'Waiting for stock', `${order.id} moved to the waiting list.`); };
+
+  const importDeliveryRows = async (rows) => {
+    const grouped = new Map();
+    for (let index = 0; index < rows.length; index += 1) {
+      const row = rows[index];
+      const groupKey = row.import_group || `row-${index}`;
+      const current = grouped.get(groupKey);
+      const signature = JSON.stringify(row.order);
+      if (current && current.signature !== signature) {
+        pushToast('warning', 'Order group mismatch', `Rows in group ${groupKey} must have matching customer and payment details.`);
+        return false;
+      }
+      if (current) current.items.push(row.item);
+      else grouped.set(groupKey, { order: row.order, signature, items: [row.item] });
+    }
+    if (grouped.size === 0) return false;
+    const payload = [...grouped.values()].map(({ order, items }) => ({ ...order, items }));
+    const imported = await importOrders(payload);
+    if (!imported) return false;
+    pushToast('success', 'Delivery orders imported', `${payload.length} orders added (${rows.length} design lines).`);
+    return true;
+  };
 
   return (
     <div className="space-y-4">
-      {/* Header strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-          <div><p className="text-[0.62rem] font-bold uppercase tracking-[0.1em] text-faint">Action queue</p><p className="tnum text-[1.05rem] font-semibold text-ink">{counts.pending}</p></div>
-          <div className="hidden h-8 w-px bg-line-2 sm:block" />
-          <div><p className="text-[0.62rem] font-bold uppercase tracking-[0.1em] text-faint">Ready / out</p><p className="tnum text-[1.05rem] font-semibold text-ink">{counts.progress}</p></div>
-          <div className="hidden h-8 w-px bg-line-2 sm:block" />
-          <div><p className="text-[0.62rem] font-bold uppercase tracking-[0.1em] text-faint">Delivered</p><p className="tnum text-[1.05rem] font-semibold text-success">{counts.delivered}</p></div>
-        </div>
-        <Button variant="primary" onClick={() => setNewOpen(true)}><Plus size={16} strokeWidth={2.4} /> New order</Button>
+      <div className="flex justify-end gap-2">
+        <CsvImport
+          title="Import delivery orders from CSV"
+          description="Use one row per design line. Repeat an Order Group value to combine lines into the same order. Imports are validated and saved together."
+          templateName="poster-delivery-orders-template.csv"
+          headers={['Order Group', 'Customer Name', 'Phone', 'Address', 'Area', 'City', 'PIN', 'Design ID', 'Quantity', 'Method', 'Payment Mode', 'Payment Amount', 'Payment Status', 'Expected Date', 'Note']}
+          example={['ORDER-1', 'Aarav Patel', '9876543210', '12 River Road', 'Adajan', 'Surat', '395009', 'D001', 2, 'Home Delivery', 'UPI', 300, 'unpaid', '2026-12-01', 'Call on arrival']}
+          normalizeRow={(row) => {
+            const get = (...keys) => keys.map((key) => row[key]).find((value) => value !== undefined && value !== '');
+            const name = get('customername', 'name') || '';
+            const phoneInput = get('phone', 'mobile') || '';
+            const normalizedPhone = normalizePhone(phoneInput);
+            const address = get('address') || '';
+            const pin = get('pin', 'pincode') || '';
+            const designId = get('designid', 'designcode', 'code') || '';
+            const quantity = Number(get('quantity', 'qty'));
+            const methodInput = String(get('method', 'fulfilment') || 'Home Delivery').trim().toLowerCase();
+            const method = ['pickup', 'customer pickup', 'customer-pickup'].includes(methodInput) ? 'Customer Pickup' : ['home delivery', 'home-delivery', 'delivery'].includes(methodInput) ? 'Home Delivery' : '';
+            const paymentMode = String(get('paymentmode', 'payment') || 'Cash').trim();
+            const paymentStatus = String(get('paymentstatus') || 'unpaid').trim().toLowerCase();
+            const paymentAmount = Number(get('paymentamount', 'amount') || 0);
+            const design = state.designs.find((item) => item.id.toLowerCase() === designId.trim().toLowerCase() && !item.archived);
+            if (validateName(name)) throw new Error(validateName(name));
+            if (!normalizedPhone.ok) throw new Error(normalizedPhone.error);
+            if (validateAddress(address)) throw new Error(validateAddress(address));
+            if (validatePin(pin)) throw new Error(validatePin(pin));
+            if (!design) throw new Error(`Unknown active design ${designId}.`);
+            if (!Number.isInteger(quantity) || quantity < 1) throw new Error('Quantity must be a whole number greater than zero.');
+            if (!method) throw new Error('Method must be Home Delivery or Customer Pickup.');
+            if (!['Cash', 'UPI', 'Card', 'Bank', 'Other'].includes(paymentMode)) throw new Error('Payment Mode is invalid.');
+            if (!['paid', 'unpaid'].includes(paymentStatus)) throw new Error('Payment Status must be paid or unpaid.');
+            if (!Number.isFinite(paymentAmount) || paymentAmount < 0) throw new Error('Payment Amount must be zero or greater.');
+            const order = { customer: { name: name.trim(), phone: normalizedPhone.value, address: address.trim(), area: get('area') || '', city: get('city') || 'Surat', pin: pin.trim() }, method,
+              payment_mode: paymentMode, payment_amount: paymentAmount, payment_status: paymentStatus,
+              expected_date: get('expecteddate') ? parseImportDate(get('expecteddate')).slice(0, 10) : null, note: get('note') || '' };
+            return { import_group: String(get('ordergroup', 'group', 'orderid') || '').trim(), order, customer: order.customer,
+              item: { design_code: design.id, qty: quantity } };
+          }}
+          onImport={importDeliveryRows}
+        />
+        <Button variant="primary" onClick={() => setNewOpen(true)}><Plus size={15} strokeWidth={1.6} /> New order</Button>
       </div>
 
-      {/* Waiting-for-stock radar */}
-      {waitingDesigns.length > 0 && (
-        <section className="card overflow-hidden">
-          <button onClick={() => setPanelOpen((v) => !v)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-paper sm:px-5" aria-expanded={panelOpen}>
-            <span className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-warning-soft text-warning"><Hourglass size={16} strokeWidth={2} /></span>
-              <span>
-                <span className="block text-[0.85rem] font-semibold text-ink">Waiting for stock — {waitingDesigns.length} design{waitingDesigns.length > 1 ? 's' : ''}</span>
-                <span className="block text-[0.68rem] text-muted">Customers queued to buy the moment stock lands</span>
-              </span>
-            </span>
-            {panelOpen ? <ChevronUp size={16} className="text-muted" /> : <ChevronDown size={16} className="text-muted" />}
-          </button>
-          {panelOpen && (
-            <div className="border-t border-line p-3 sm:p-4">
-              <div className="grid gap-2 lg:grid-cols-2">
-                {waitingDesigns.map(({ designId, customers, stock, design }) => (
-                  <div key={designId} className="flex items-start gap-3 rounded-xl border border-line bg-[#fcfbf8] p-3">
-                    <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-lg font-mono text-[0.62rem] font-bold', stock > 0 ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger')}>{designId}</span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[0.8rem] font-semibold text-ink">{design?.name || designId}</p>
-                      <p className="mt-0.5 text-[0.66rem] font-semibold uppercase tracking-wide text-muted">{stock > 0 ? `${stock} in stock now — call them!` : 'Still sold out'}</p>
-                      <ul className="mt-1.5 space-y-0.5">
-                        {customers.map((c) => (
-                          <li key={c.orderId} className="flex items-center justify-between gap-2 text-[0.72rem]">
-                            <span className="truncate text-ink-2">{c.name} <span className="text-faint">× {c.qty}</span></span>
-                            <a href={`tel:${c.phone}`} className="tnum inline-flex shrink-0 items-center gap-1 font-semibold text-primary hover:text-primary-2"><Phone size={11} strokeWidth={2.4} />{c.phone}</a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* Tabs + filters */}
+      {/* Status and search */}   {/* Tabs + filters */}
       <div className="flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
         <div role="tablist" className="scroll-thin -mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           {TABS.map((t) => (
@@ -158,12 +155,12 @@ export default function HomeDelivery() {
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
               className={cn(
-                'flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-[0.78rem] font-semibold transition-all duration-150',
-                tab === t.id ? 'bg-primary text-white shadow-sm' : 'text-muted hover:bg-black/[0.04] hover:text-ink',
+                'flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3 text-[0.78rem] font-semibold transition-all duration-150',
+                tab === t.id ? 'bg-primary text-on-ink' : 'text-muted hover:bg-elevated hover:text-ink',
               )}
             >
               {t.label}
-              <span className={cn('tnum text-[0.66rem] font-bold', tab === t.id ? 'text-white/80' : 'text-faint')}>{counts[t.id]}</span>
+              <span className={cn('tnum text-[0.66rem] font-bold', tab === t.id ? 'text-on-ink/75' : 'text-faint')}>{counts[t.id]}</span>
             </button>
           ))}
         </div>
@@ -198,8 +195,14 @@ function OrderCard({ order, onMarkReady, onMarkDelivered, onMarkWaiting, setOrde
   const meta = orderStatusMeta[order.status] || orderStatusMeta['request-received'];
   const MethodIcon = order.method === 'Customer Pickup' ? Store : Truck;
   const done = order.status === 'delivered';
-  const dead = order.status === 'cancelled' || order.status === 'not-delivered';
-  const allStocked = (order.items || []).every((i) => (stockById.get(i.designId)?.remaining ?? 0) >= i.qty);
+  const savedPromotionCode = order.promotionCode ?? 'auto';
+  const usesGiftOffer = savedPromotionCode === 'auto' || savedPromotionCode.startsWith('buy-');
+  const offer = usesGiftOffer ? posterOffer((order.items || []).map((item) => {
+    const design = stockById.get(item.designId);
+    return { designId: item.designId, qty: item.qty, unitPrice: design?.price || 0, remaining: design?.remaining ?? 0 };
+  })) : { freeQty: 0, freeLines: [], available: true, discount: 0 };
+  const giftDiscount = Number(order.discount) > 0 ? order.discount : offer.discount;
+  const allStocked = offer.available && (order.items || []).every((i) => (stockById.get(i.designId)?.remaining ?? 0) >= i.qty);
 
   return (
     <article className={cn('card flex flex-col p-4', done && 'border-success/25', order.status === 'cancelled' && 'opacity-70')}>
@@ -231,17 +234,21 @@ function OrderCard({ order, onMarkReady, onMarkDelivered, onMarkWaiting, setOrde
       <div className="mt-2.5 flex flex-wrap gap-1.5">
         {(order.items || []).map((item) => {
           const stock = stockById.get(item.designId)?.remaining;
-          const short = stock !== undefined && stock < item.qty;
+          const freeQty = offer.freeLines.find((free) => free.designId === item.designId)?.qty || 0;
+          const short = stock !== undefined && stock < item.qty + freeQty;
           return (
-            <span key={item.designId} className={cn('inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[0.7rem] font-semibold', short ? 'border-danger/20 bg-danger-soft text-danger' : 'border-line bg-white text-ink-2')}>
+            <span key={item.designId} className={cn('inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[0.7rem] font-semibold', short ? 'border-danger/20 bg-danger-soft text-danger' : 'border-line bg-card text-ink-2')}>
               <Package size={11} strokeWidth={2.2} />{item.designId} <span className="text-faint">×</span> {item.qty}
+              {freeQty > 0 && <span className="font-semibold text-success">+{freeQty} free</span>}
               {short && <span className="text-[0.58rem] uppercase tracking-wide">· {stock === 0 ? 'out' : `${stock} left`}</span>}
             </span>
           );
         })}
       </div>
 
-      {order.note && <p className="mt-2 rounded-lg bg-warning-soft/60 px-2.5 py-1.5 text-[0.7rem] font-medium leading-snug text-warning">“{order.note}”</p>}
+      {offer.freeQty > 0 && <p className="mt-2 text-[0.68rem] font-semibold text-success">Poster offer: {offer.freeQty} free · saves {inr(giftDiscount)}</p>}
+      {savedPromotionCode.startsWith('rule-') && Number(order.discount) > 0 && <p className="mt-2 text-[0.68rem] font-semibold text-success">Discount rule applied · saves {inr(order.discount)}</p>}
+      {order.note && <p className="mt-2 rounded-md bg-warning-soft/60 px-2.5 py-1.5 text-[0.7rem] font-medium leading-snug text-warning">“{order.note}”</p>}
 
       {order.expectedDate && !done && (
         <p className="tnum mt-2 flex items-center gap-1.5 text-[0.68rem] font-semibold text-muted"><CalendarClock size={12} strokeWidth={2.2} /> Expected {new Date(order.expectedDate).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</p>

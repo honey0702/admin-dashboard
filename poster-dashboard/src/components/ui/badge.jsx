@@ -1,19 +1,19 @@
 import { cn } from '../../lib/utils';
 
 const tones = {
-  neutral: 'bg-[#f2f0ea] text-ink-2 border-transparent',
-  primary: 'bg-primary-soft text-primary-ink border-transparent',
-  success: 'bg-success-soft text-success border-transparent',
-  warning: 'bg-warning-soft text-warning border-transparent',
-  danger: 'bg-danger-soft text-danger border-transparent',
-  outline: 'bg-transparent text-ink-2 border-line-2',
-  muted: 'bg-transparent text-muted border-line',
+  neutral: 'text-ink-2',
+  primary: 'border border-danger/15 bg-danger-soft text-danger',
+  success: 'border border-success/15 bg-success-soft text-success',
+  warning: 'border border-warning/15 bg-warning-soft text-warning',
+  danger: 'border border-danger/15 bg-danger-soft text-danger',
+  outline: 'border border-line-2 bg-transparent text-ink-2',
+  muted: 'border border-line bg-elevated text-muted',
 };
 const dot = {
   neutral: 'bg-faint',
-  primary: 'bg-primary',
+  primary: 'bg-brass',
   success: 'bg-success',
-  warning: 'bg-[#c98a1b]',
+  warning: 'bg-warning',
   danger: 'bg-danger',
   outline: 'bg-faint',
   muted: 'bg-faint',
@@ -23,7 +23,7 @@ export function Badge({ tone = 'neutral', className, children, withDot = true })
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2 py-[3px] text-[0.68rem] font-semibold leading-none tracking-[0.01em]',
+        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[0.72rem] font-medium leading-none',
         tones[tone],
         className,
       )}

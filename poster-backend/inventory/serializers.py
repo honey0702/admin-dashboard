@@ -28,6 +28,16 @@ class BatchCreateSerializer(serializers.Serializer):
     note = serializers.CharField(max_length=120, required=False, allow_blank=True, default='')
 
 
+class BatchImportRowSerializer(BatchCreateSerializer):
+    design_id = serializers.CharField(max_length=12)
+
+
+class DamageImportRowSerializer(serializers.Serializer):
+    design_id = serializers.CharField(max_length=12)
+    quantity = serializers.IntegerField(min_value=1)
+    note = serializers.CharField(max_length=255, required=False, allow_blank=True, default='')
+
+
 class DesignSerializer(serializers.ModelSerializer):
     id = serializers.CharField(source='code', read_only=True)
     code = serializers.CharField(read_only=True)
@@ -79,8 +89,18 @@ class DesignWriteSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('Name is required.')
         return value
 
+    def validate_code(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError('Design ID cannot be blank.')
+        if Design.objects.filter(code__iexact=value).exclude(pk=getattr(self.instance, 'pk', None)).exists():
+            raise serializers.ValidationError('This code is already in use.')
+        return value
+
     def _category(self, name):
         clean = ' '.join(name.split()).strip()
+        if not clean:
+            raise serializers.ValidationError({'category': 'Category is required.'})
         cat = Category.objects.filter(name__iexact=clean).first()
         if cat is None:
             cat = Category.objects.create(name=clean)
@@ -93,7 +113,7 @@ class DesignWriteSerializer(serializers.ModelSerializer):
         sleeve_cost = validated_data.pop('sleeve_cost', None)
         category = self._category(validated_data.pop('category'))
         requested_code = validated_data.pop('code', None)
-        if requested_code and Design.objects.filter(code=requested_code).exists():
+        if requested_code and Design.objects.filter(code__iexact=requested_code).exists():
             raise serializers.ValidationError({'code': 'This code is already in use.'})
         # next D-code from the highest existing code (not the pk)
         import re

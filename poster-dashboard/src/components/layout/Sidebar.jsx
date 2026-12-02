@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Boxes, ReceiptText, Truck, Wallet, CalendarDays, Settings,
-  PanelLeftClose, PanelLeftOpen, HardDrive, Target, X,
+  PanelLeftClose, PanelLeftOpen, Target, X,
 } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { cn, inr } from '../../lib/utils';
@@ -53,32 +53,28 @@ function NavItems({ collapsed, indicatorId, onNavigate }) {
             }}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'group relative flex h-10 items-center gap-3 rounded-lg px-2.5 text-[0.845rem] font-medium outline-none transition-colors duration-150',
-              active ? 'text-primary-ink' : 'text-ink-2 hover:bg-black/[0.04] hover:text-ink',
+              'group relative flex h-11 items-center gap-3 rounded-md px-2.5 text-[0.83rem] font-medium outline-none transition-colors duration-150',
+              active ? 'text-ink' : 'text-ink-2 hover:bg-elevated hover:text-ink',
               collapsed && 'justify-center px-0',
             )}
             title={collapsed ? item.label : undefined}
           >
             {active && (
-              <motion.span
-                layoutId={indicatorId}
-                transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                className="absolute inset-0 rounded-lg bg-primary-soft"
-              />
+              <span className="absolute inset-y-2 left-0 w-0.5 bg-brass" />
             )}
             <span className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center">
-              <Icon size={19} strokeWidth={active ? 2.1 : 1.8} className={active ? 'text-primary' : 'text-muted transition-colors group-hover:text-ink'} />
+              <Icon size={19} strokeWidth={1.5} className={active ? 'text-brass' : 'text-muted transition-colors group-hover:text-ink'} />
             </span>
             {!collapsed && <span className="relative z-10 truncate">{item.label}</span>}
             {!collapsed && badge && (
-              <span className="relative z-10 ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[0.62rem] font-bold text-white">
+              <span className="relative z-10 ml-auto flex h-5 min-w-5 items-center justify-center rounded-md bg-elevated px-1.5 text-[0.62rem] font-bold text-ink">
                 {badge}
               </span>
             )}
             {collapsed && badge && <span className="absolute right-1.5 top-1.5 z-10 h-2 w-2 rounded-full bg-primary" />}
             {/* Collapsed hover tooltip */}
             {collapsed && (
-              <span className="pointer-events-none absolute left-full z-50 ml-3 -translate-x-1 whitespace-nowrap rounded-md bg-ink px-2.5 py-1.5 text-[0.72rem] font-medium text-white opacity-0 shadow-pop transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100">
+              <span className="pointer-events-none absolute left-full z-50 ml-3 -translate-x-1 whitespace-nowrap rounded-md bg-card px-2.5 py-1.5 text-[0.72rem] font-medium text-ink opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100">
                 {item.label}
               </span>
             )}
@@ -98,14 +94,14 @@ function BreakEvenMini({ collapsed }) {
   if (collapsed) {
     return (
       <div className="flex justify-center px-3 pb-2">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-soft text-primary" title={`Break-even: ${inr(monthNet)} of ${inr(target)}`}>
+        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary-soft text-primary" title={`Break-even: ${inr(monthNet)} of ${inr(target)}`}>
           <Target size={17} strokeWidth={1.9} />
         </div>
       </div>
     );
   }
   return (
-    <div className="mx-3 mb-2 rounded-xl border border-line bg-[#fcfbf8] p-3">
+    <div className="mx-3 mb-2 rounded-md border border-line bg-card p-3">
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 text-[0.66rem] font-bold uppercase tracking-[0.09em] text-muted">
           <Target size={12} strokeWidth={2.2} className="text-primary" /> Break-even
@@ -138,7 +134,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
   const body = (indicatorId, isMobile) => (
     <div className="flex h-full flex-col">
       {/* Brand */}
-      <div className={cn('flex h-16 shrink-0 items-center border-b border-line px-4', collapsed ? 'justify-center px-2' : 'justify-between')}>
+      <div className={cn('flex h-[4.5rem] shrink-0 items-center border-b border-line px-4', collapsed ? 'justify-center px-2' : 'justify-between')}>
         {collapsed ? (
           <BrandMark size={30} />
         ) : (
@@ -151,7 +147,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
           </div>
         )}
         {isMobile && (
-          <button onClick={onCloseMobile} aria-label="Close menu" className="rounded-lg p-2 text-muted hover:bg-black/5 hover:text-ink">
+          <button onClick={onCloseMobile} aria-label="Close menu" className="rounded-md p-2 text-muted hover:bg-elevated hover:text-ink">
             <X size={18} />
           </button>
         )}
@@ -165,12 +161,6 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
       {/* Footer */}
       <div className="shrink-0 border-t border-line pt-2">
         <BreakEvenMini collapsed={collapsed && !isMobile} />
-        {!collapsed && (
-          <div className="flex items-center gap-2 px-5 pb-1.5 text-[0.66rem] text-faint">
-            <HardDrive size={12} strokeWidth={2} />
-            <span className="truncate">Connected to database</span>
-          </div>
-        )}
         <div className={cn('flex px-3 pb-3', collapsed && !isMobile ? 'justify-center' : 'justify-end')}>
           {!isMobile && (
             <Button variant="ghost" size="iconSm" onClick={onToggleCollapse} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
@@ -187,8 +177,8 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
       {/* Desktop / laptop sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 hidden border-r border-line bg-card transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:block',
-          collapsed ? 'w-[76px]' : 'w-[248px]',
+          'sidebar-shell fixed inset-y-0 left-0 z-40 hidden border-r transition-[width] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] lg:block',
+          collapsed ? 'w-[72px]' : 'w-[248px]',
         )}
       >
         {body('nav-active-desktop', false)}
@@ -204,16 +194,16 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-40 bg-[#121F1A]/48 backdrop-blur-[2px] lg:hidden"
+              className="overlay-backdrop fixed inset-0 z-40 lg:hidden"
               onClick={onCloseMobile}
             />
             <motion.aside
               key="drawer"
-              initial={reduce ? { opacity: 0 } : { x: -300 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={reduce ? { opacity: 0 } : { x: -300 }}
-              transition={{ type: 'spring', stiffness: 360, damping: 36 }}
-              className="fixed inset-y-0 left-0 z-50 w-[278px] border-r border-line bg-card lg:hidden"
+              initial={reduce ? { opacity: 0 } : { y: '100%' }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={reduce ? { opacity: 0 } : { y: '100%' }}
+              transition={{ duration: 0.15, ease: 'easeOut' }}
+              className="sidebar-shell fixed inset-x-0 bottom-0 z-50 h-[min(80dvh,620px)] w-full rounded-t-md border-t lg:hidden"
             >
               {body('nav-active-mobile', true)}
             </motion.aside>

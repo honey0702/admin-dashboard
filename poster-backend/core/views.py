@@ -1,4 +1,6 @@
 from drf_spectacular.utils import extend_schema
+from django.db import transaction
+from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -68,6 +70,25 @@ class CategoryViewSet(ModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return created(serializer.data, 'Category created')
+
+    @action(detail=False, methods=['post'], url_path='import-csv')
+    def import_csv(self, request):
+        from rest_framework.exceptions import ValidationError
+        rows = request.data.get('rows') if isinstance(request.data, dict) else None
+        if not isinstance(rows, list) or not rows or len(rows) > 500:
+            raise ValidationError({'rows': 'Provide between 1 and 500 categories.'})
+        names = [str(row.get('name', '')).strip() for row in rows if isinstance(row, dict)]
+        normalized = [name.casefold() for name in names]
+        if len(names) != len(rows) or any(not name for name in names) or len(normalized) != len(set(normalized)):
+            raise ValidationError({'name': 'Every row needs a unique category name.'})
+        existing = {name.casefold() for name in Category.objects.values_list('name', flat=True)}
+        if any(name in existing for name in normalized):
+            raise ValidationError({'name': 'A category in this CSV already exists.'})
+        with transaction.atomic():
+            serializer = CategorySerializer(data=[{'name': name} for name in names], many=True)
+            serializer.is_valid(raise_exception=True)
+            categories = serializer.save()
+        return created(CategorySerializer(categories, many=True).data, f'{len(categories)} categories imported')
 
     def partial_update(self, request, *args, **kwargs):
         serializer = self.get_serializer(self.get_object(), data=request.data, partial=True)

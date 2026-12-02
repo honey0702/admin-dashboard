@@ -193,12 +193,64 @@ export function slowestDesigns(designs, sales, n = 5) {
 
 /* ---------- discount rules ---------- */
 
+/** Exact selected-quantity promotions. Only one matching offer can apply. */
+export const POSTER_PROMOTIONS = [
+  { id: 'buy-2-get-1', buy: 2, quantity: 3, free: 1 },
+  { id: 'buy-4-get-2', buy: 4, quantity: 6, free: 2 },
+  { id: 'buy-5-get-5', buy: 5, quantity: 10, free: 5 },
+];
+
+export function freePosterCount(paidQty) {
+  return POSTER_PROMOTIONS.find((tier) => paidQty === tier.quantity)?.free || 0;
+}
+
 /**
- * Best applicable rule for a poster quantity.
- * Rules are tiered — e.g. 3+ posters save ₹40, 5+ save ₹50 — so we apply the
- * highest enabled threshold the cart qualifies for.
+ * Allocate free posters to the lowest-priced selected design. The backend
+ * requires that exact design to have enough stock, keeping order quotes stable.
  */
-export function suggestedDiscount(qty, rules) {
-  const applicable = (rules || []).filter((r) => r.enabled && qty >= r.qty).sort((a, b) => b.qty - a.qty);
-  return applicable.length ? applicable[0].save : 0;
+export function posterOffer(lines = []) {
+  const paidQty = lines.reduce((sum, line) => sum + Number(line.qty || 0), 0);
+  const rule = POSTER_PROMOTIONS.find((tier) => paidQty === tier.quantity) || null;
+  const freeQty = rule?.free || 0;
+  const freeLines = [];
+  const merged = new Map();
+  for (const line of lines) {
+    const current = merged.get(line.designId);
+    if (current) current.qty += Number(line.qty || 0);
+    else merged.set(line.designId, { ...line, qty: Number(line.qty || 0) });
+  }
+  const candidates = [...merged.values()].sort((a, b) =>
+    Number(a.unitPrice || 0) - Number(b.unitPrice || 0)
+    || String(a.designId).localeCompare(String(b.designId))
+  );
+
+  const lowest = candidates[0];
+  if (lowest && freeQty > 0) freeLines.push({ designId: lowest.designId, qty: freeQty });
+  const discount = lowest ? freeQty * Number(lowest.unitPrice || 0) : 0;
+  const available = freeQty === 0 || (lowest && (lowest.remaining == null
+    || Number(lowest.remaining) >= Number(lowest.qty || 0) + freeQty));
+
+  return {
+    paidQty,
+    rule,
+    freeQty,
+    freeLines,
+    discount,
+    available: Boolean(available),
+  };
+}
+
+/** Best enabled saved tier for a cart. Discounts are flat rupee amounts. */
+export function configuredDiscountOffer(lines = [], rules = []) {
+  const paidQty = lines.reduce((sum, line) => sum + Number(line.qty || 0), 0);
+  const gross = lines.reduce((sum, line) => sum + Number(line.qty || 0) * Number(line.unitPrice || 0), 0);
+  const rule = (rules || [])
+    .filter((candidate) => candidate.enabled !== false && Number(candidate.qty) > 0 && Number(candidate.qty) <= paidQty)
+    .sort((a, b) => Number(b.save) - Number(a.save) || Number(b.qty) - Number(a.qty))[0] || null;
+  return {
+    paidQty,
+    gross,
+    rule,
+    discount: rule ? Math.min(gross, Math.max(0, Number(rule.save) || 0)) : 0,
+  };
 }

@@ -126,7 +126,7 @@ export function CommandPalette({ open, onClose }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="absolute inset-0 bg-[#121F1A]/45 backdrop-blur-[3px]"
+            className="overlay-backdrop absolute inset-0"
             onClick={onClose}
           />
           <motion.div
@@ -137,7 +137,7 @@ export function CommandPalette({ open, onClose }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-            className="relative flex max-h-[62vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-pop"
+            className="relative flex max-h-[62vh] w-full max-w-xl flex-col overflow-hidden rounded-md border border-line bg-card"
           >
             <div className="flex items-center gap-3 border-b border-line px-4">
               <Search size={17} className="shrink-0 text-muted" strokeWidth={2} />
@@ -173,11 +173,11 @@ export function CommandPalette({ open, onClose }) {
                         onMouseEnter={() => setIndex(i)}
                         onClick={() => runAt(i)}
                         className={cn(
-                          'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors duration-100',
+                          'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left transition-colors duration-100',
                           active ? 'bg-primary-soft' : 'bg-transparent',
                         )}
                       >
-                        <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-md', active ? 'bg-white text-primary' : 'bg-paper text-muted')}>
+                        <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-md', active ? 'bg-card text-primary' : 'bg-paper text-muted')}>
                           <Icon size={15} strokeWidth={1.9} />
                         </span>
                         <span className="min-w-0 flex-1">
@@ -191,7 +191,7 @@ export function CommandPalette({ open, onClose }) {
                 </div>
               ))}
             </div>
-            <div className="flex items-center justify-between border-t border-line bg-[#fcfbf9] px-4 py-2 text-[0.66rem] text-faint">
+            <div className="flex items-center justify-between border-t border-line bg-elevated px-4 py-2 text-[0.66rem] text-faint">
               <span className="flex items-center gap-1.5"><kbd className="kbd">↑↓</kbd> navigate <kbd className="kbd">↵</kbd> open</span>
               <span className="hidden items-center gap-1 sm:flex">Search across the whole shop <ArrowRight size={11} /></span>
             </div>

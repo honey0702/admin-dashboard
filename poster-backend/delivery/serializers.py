@@ -63,6 +63,7 @@ class OrderSerializer(serializers.ModelSerializer):
     history = OrderStatusHistorySerializer(many=True, read_only=True)
     customer = serializers.SerializerMethodField()
     payment = serializers.SerializerMethodField()
+    discount = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
     linked_sale = serializers.CharField(source='linked_sale.number', default=None, read_only=True)
     method = serializers.SerializerMethodField()
 
@@ -71,6 +72,7 @@ class OrderSerializer(serializers.ModelSerializer):
         fields = ['id', 'number', 'customer', 'customer_name', 'phone', 'address', 'area', 'city', 'pin',
                   'method', 'status', 'expected_date', 'dispatched_at', 'delivered_at',
                   'payment', 'payment_mode', 'payment_amount', 'payment_status',
+                  'discount', 'promotion_code', 'free_qty',
                   'note', 'linked_sale', 'items', 'history',
                   'assigned_to', 'created_at', 'updated_at']
 
@@ -94,12 +96,13 @@ class OrderCreateItemSerializer(serializers.Serializer):
 
 class OrderCreateSerializer(serializers.Serializer):
     customer = serializers.DictField()
-    items = OrderCreateItemSerializer(many=True)
+    items = OrderCreateItemSerializer(many=True, allow_empty=False)
     method = serializers.ChoiceField(choices=[('home-delivery', 'home-delivery'), ('pickup', 'pickup'),
                                               ('Home Delivery', 'Home Delivery'), ('Customer Pickup', 'Customer Pickup')])
     payment_mode = serializers.ChoiceField(choices=['Cash', 'UPI', 'Card', 'Bank', 'Other'], default='UPI')
     payment_amount = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=0, default=0)
     payment_status = serializers.ChoiceField(choices=['paid', 'unpaid'], default='unpaid')
+    promotion_code = serializers.CharField(max_length=24, required=False, allow_blank=True, allow_null=True, default='auto')
     expected_date = serializers.DateField(required=False, allow_null=True, default=None)
     note = serializers.CharField(max_length=255, required=False, allow_blank=True, default='')
 

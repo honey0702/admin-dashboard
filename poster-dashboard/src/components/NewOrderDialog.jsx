@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, Trash2, Minus, Truck, Store, UserRound } from 'lucide-react';
 import { Dialog } from './ui/dialog';
 import { Select } from './ui/select';
@@ -6,7 +6,7 @@ import { Button } from './ui/button';
 import { cn, inr } from '../lib/utils';
 import { validateName, validatePhone, validatePin, validateAddress, normalizePhone, sanitizePhoneInput } from '../lib/validate';
 import { useApp } from '../context/AppContext';
-import { suggestedDiscount } from '../lib/finance';
+import { configuredDiscountOffer, posterOffer, POSTER_PROMOTIONS } from '../lib/finance';
 
 const emptyCustomer = { name: '', phone: '', address: '', area: '', city: 'Surat', pin: '' };
 const emptyErrors = { name: '', phone: '', address: '', pin: '' };
@@ -21,10 +21,12 @@ export function NewOrderDialog({ open, onClose }) {
   const [payMode, setPayMode] = useState('Cash');
   const [payStatus, setPayStatus] = useState('unpaid');
   const [amountOverride, setAmountOverride] = useState(null);
+  const [selectedPromotionCode, setSelectedPromotionCode] = useState(null);
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [errors, setErrors] = useState(emptyErrors);
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
 
   useEffect(() => {
     if (open) {
@@ -34,6 +36,7 @@ export function NewOrderDialog({ open, onClose }) {
       setPayMode('Cash');
       setPayStatus('unpaid');
       setAmountOverride(null);
+      setSelectedPromotionCode(null);
       setNote('');
       setError('');
       setErrors(emptyErrors);
@@ -44,9 +47,27 @@ export function NewOrderDialog({ open, onClose }) {
     const design = designs.find((d) => d.id === item.designId);
     return { ...item, design, lineTotal: design ? design.price * item.qty : 0 };
   });
-  const posters = priced.reduce((a, i) => a + (i.designId ? i.qty : 0), 0);
-  const gross = priced.reduce((a, i) => a + i.lineTotal, 0);
-  const discount = Math.min(suggestedDiscount(posters, state.rules), gross);
+  const paidPosters = priced.reduce((a, i) => a + (i.designId ? i.qty : 0), 0);
+  const offer = posterOffer(priced.filter((i) => i.design).map((i) => ({
+    designId: i.designId,
+    qty: i.qty,
+    unitPrice: i.design.price,
+    remaining: i.design.quantity,
+  })));
+  const pricedLines = priced.filter((i) => i.design).map((i) => ({ qty: i.qty, unitPrice: i.design.price }));
+  const configuredOffer = configuredDiscountOffer(pricedLines, state.rules);
+  useEffect(() => {
+    if (!open) return;
+    const defaultGift = POSTER_PROMOTIONS.find((promotion) => promotion.quantity === paidPosters && offer.available);
+    setSelectedPromotionCode(defaultGift?.id || configuredOffer.rule?.id || null);
+  }, [open, paidPosters, state.rules, offer.rule?.id, offer.available]);
+  const giftSelected = Boolean(offer.rule && offer.available && selectedPromotionCode === offer.rule.id);
+  const selectedCustomRule = state.rules.find((rule) => rule.id === selectedPromotionCode && rule.enabled && paidPosters >= Number(rule.qty));
+  const customSelected = Boolean(selectedCustomRule);
+  const posters = paidPosters + (giftSelected ? offer.freeQty : 0);
+  const discount = giftSelected ? offer.discount : customSelected ? Math.min(configuredOffer.gross, Number(selectedCustomRule.save) || 0) : 0;
+  const paidGross = priced.reduce((a, i) => a + i.lineTotal, 0);
+  const gross = paidGross + (giftSelected ? offer.discount : 0);
   const payable = amountOverride ?? Math.max(0, gross - discount);
 
   const setItem = (idx, patch) => setItems((arr) => arr.map((it, i) => (i === idx ? { ...it, ...patch } : it)));
@@ -87,11 +108,14 @@ export function NewOrderDialog({ open, onClose }) {
       return setError('Please fix the highlighted customer fields.');
     }
     if (!cleanItems.length) return setError('Add at least one design to the order.');
-    if (saving) return;
+    if (savingRef.current) return;
 
+    savingRef.current = true;
     setSaving(true);
     const phone = normalizePhone(customer.phone);
-    const order = await addOrder({
+    let order;
+    try {
+      order = await addOrder({
       customer: {
         ...customer,
         name: customer.name.trim(),
@@ -101,11 +125,15 @@ export function NewOrderDialog({ open, onClose }) {
         pin: customer.pin.trim(),
       },
       items: cleanItems,
+      promotionCode: selectedPromotionCode,
       method,
       payment: { mode: payMode, amount: payable, status: payStatus },
       note: note.trim(),
-    });
-    setSaving(false);
+      });
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
     if (!order) { setError('Order could not be saved. Check the error and try again.'); return; }
     pushToast('success', `Order ${order.id} created`, `${cleanItems.length} design${cleanItems.length > 1 ? 's' : ''} · ${inr(payable)} · ${method}.`);
     onClose();
@@ -155,7 +183,7 @@ export function NewOrderDialog({ open, onClose }) {
                     <option key={d.id} value={d.id}>{d.id} — {d.name} · {inr(d.price)}</option>
                   ))}
                 </Select>
-                <div className="flex shrink-0 items-center rounded-lg border border-line-2 bg-white">
+                <div className="flex shrink-0 items-center rounded-md border border-line-2 bg-card">
                   <button type="button" onClick={() => setItem(idx, { qty: Math.max(1, item.qty - 1) })} className="p-2 text-muted transition-colors hover:text-ink" aria-label="Decrease quantity"><Minus size={13} strokeWidth={2.4} /></button>
                   <input
                     type="number" min="1" value={item.qty}
@@ -165,22 +193,59 @@ export function NewOrderDialog({ open, onClose }) {
                   />
                   <button type="button" onClick={() => setItem(idx, { qty: Math.min(99, item.qty + 1) })} className="p-2 text-muted transition-colors hover:text-ink" aria-label="Increase quantity"><Plus size={13} strokeWidth={2.4} /></button>
                 </div>
-                <button type="button" onClick={() => setItems((arr) => arr.filter((_, i) => i !== idx))} className="shrink-0 rounded-lg p-2 text-faint transition-colors hover:bg-danger-soft hover:text-danger" aria-label="Remove line">
+                <button type="button" onClick={() => setItems((arr) => arr.filter((_, i) => i !== idx))} className="shrink-0 rounded-md p-2 text-faint transition-colors hover:bg-danger-soft hover:text-danger" aria-label="Remove line">
                   <Trash2 size={16} strokeWidth={1.9} />
                 </button>
               </div>
             ))}
           </div>
-          <button type="button" onClick={() => setItems((arr) => [...arr, { designId: '', qty: 1 }])} className="mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-line-2 text-[0.78rem] font-semibold text-muted transition-colors hover:border-primary hover:text-primary">
+          <button type="button" onClick={() => setItems((arr) => [...arr, { designId: '', qty: 1 }])} className="mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-line-2 text-[0.78rem] font-semibold text-muted transition-colors hover:border-primary hover:text-primary">
             <Plus size={14} strokeWidth={2.4} /> Add design
           </button>
+        </fieldset>
+
+        <fieldset>
+          <legend className="label">Discount</legend>
+          <div className="space-y-2">
+            {POSTER_PROMOTIONS.map((promotion) => {
+              const matchesQuantity = offer.rule?.id === promotion.id;
+              const eligible = matchesQuantity && offer.available;
+              const selected = eligible && selectedPromotionCode === promotion.id;
+              return (
+                <div key={promotion.id} className={cn('flex items-center gap-3 rounded-md border px-3 py-2.5', selected ? 'border-primary bg-primary-soft/40' : 'border-line bg-card')}>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[0.76rem] font-semibold text-ink">Buy {promotion.buy}, get {promotion.free} free</p>
+                    <p className="text-[0.66rem] text-muted">{eligible ? `Save ${inr(offer.discount)} on this order` : matchesQuantity && !offer.available ? 'Not enough stock for the free copies' : `Available at exactly ${promotion.quantity} posters`}</p>
+                  </div>
+                  <button type="button" disabled={!eligible} onClick={() => setSelectedPromotionCode(selected ? null : promotion.id)} className="shrink-0 rounded-md border border-line-2 px-2.5 py-1.5 text-[0.68rem] font-semibold text-ink disabled:opacity-45">
+                    {selected ? 'Selected' : eligible ? 'Apply' : 'Locked'}
+                  </button>
+                </div>
+              );
+            })}
+            {state.rules.map((rule) => {
+              const eligible = rule.enabled && paidPosters >= Number(rule.qty);
+              const selected = eligible && selectedPromotionCode === rule.id;
+              return (
+                <div key={rule.id} className={cn('flex items-center gap-3 rounded-md border px-3 py-2.5', selected ? 'border-primary bg-primary-soft/40' : 'border-line bg-card')}>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[0.76rem] font-semibold text-ink">Buy {rule.qty} or more, save {inr(rule.save)}</p>
+                    <p className="text-[0.66rem] text-muted">{!rule.enabled ? 'Paused in Settings' : eligible ? `Save up to ${inr(rule.save)} on this order` : `Add ${Math.max(0, Number(rule.qty) - paidPosters)} more posters to unlock`}</p>
+                  </div>
+                  <button type="button" disabled={!eligible} onClick={() => setSelectedPromotionCode(selected ? null : rule.id)} className="shrink-0 rounded-md border border-line-2 px-2.5 py-1.5 text-[0.68rem] font-semibold text-ink disabled:opacity-45">
+                    {selected ? 'Selected' : eligible ? 'Apply' : rule.enabled ? 'Locked' : 'Paused'}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
         </fieldset>
 
         {/* Fulfilment + payment */}
         <div className="grid gap-4 sm:grid-cols-2">
           <fieldset>
             <legend className="label">Fulfilment</legend>
-            <div className="grid grid-cols-2 gap-1 rounded-lg border border-line bg-paper p-1">
+            <div className="grid grid-cols-2 gap-1 rounded-md border border-line bg-paper p-1">
               {[
                 { id: 'Home Delivery', icon: Truck, label: 'Home Delivery' },
                 { id: 'Customer Pickup', icon: Store, label: 'Pickup at stall' },
@@ -193,7 +258,7 @@ export function NewOrderDialog({ open, onClose }) {
                     aria-pressed={active}
                     className={cn(
                       'flex h-9 items-center justify-center gap-1.5 rounded-md text-[0.75rem] font-semibold transition-all duration-150',
-                      active ? 'bg-white text-primary shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink',
+                      active ? 'bg-card text-primary ring-1 ring-line' : 'text-muted hover:text-ink',
                     )}
                   >
                     <Icon size={14} strokeWidth={2} /> {opt.label}
@@ -215,7 +280,7 @@ export function NewOrderDialog({ open, onClose }) {
                 <option value="paid">Paid in advance</option>
               </Select>
             </div>
-            <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-line bg-paper px-3 py-2">
+            <div className="mt-2 flex items-center justify-between gap-2 rounded-md border border-line bg-paper px-3 py-2">
               <span className="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-muted">Payable</span>
               <input
                 type="number" min="0" step="1"
@@ -234,19 +299,20 @@ export function NewOrderDialog({ open, onClose }) {
         </div>
 
         {/* Live total strip */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-xl border border-primary-soft2 bg-primary-soft/40 px-4 py-2.5 text-[0.75rem]">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-md border border-primary-soft2 bg-primary-soft/40 px-4 py-2.5 text-[0.75rem]">
           <span className="text-muted"><strong className="text-ink tnum">{items.filter((i) => i.designId).length}</strong> design{items.filter((i) => i.designId).length === 1 ? '' : 's'}</span>
           <span className="text-muted"><strong className="text-ink tnum">{posters}</strong> poster{posters === 1 ? '' : 's'}</span>
           <span className="text-muted">Gross <strong className="text-ink tnum">{inr(gross)}</strong></span>
-          {discount > 0 && <span className="text-muted">Combo saving <strong className="text-success tnum">−{inr(discount)}</strong></span>}
+          {discount > 0 && <span className="text-muted">Discount <strong className="text-success tnum">−{inr(discount)}</strong></span>}
           <span className="ml-auto text-[0.85rem] font-bold text-primary-ink tnum">{inr(payable)}</span>
         </div>
 
-        {error && <p className="rounded-lg border border-danger/20 bg-danger-soft px-3 py-2 text-[0.78rem] font-medium text-danger">{error}</p>}
+        {offer.rule && !offer.available && <p className="rounded-md border border-warning/20 bg-warning-soft px-3 py-2 text-[0.72rem] font-medium text-warning">The free copies are not in stock yet, so the poster offer is unavailable for this order.</p>}
+        {error && <p className="rounded-md border border-danger/20 bg-danger-soft px-3 py-2 text-[0.78rem] font-medium text-danger">{error}</p>}
 
         <div className="flex items-center justify-end gap-2">
           <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button disabled={saving} type="submit" variant="primary"><Truck size={16} strokeWidth={2.1} /> Save order</Button>
+          <Button loading={saving} type="submit" variant="primary"><Truck size={16} strokeWidth={2.1} /> Save order</Button>
         </div>
       </form>
     </Dialog>

@@ -12,9 +12,9 @@ const sizes = {
 };
 
 /**
- * shadcn-style dialog: portal, backdrop blur, escape to close,
- * spring-eased entrance, reduced-motion aware.
- */
+  * shadcn-style dialog: portal, backdrop blur, escape to close,
+  * spring-eased entrance, reduced-motion aware.
+  */
 export function Dialog({ open, onClose, title, subtitle, children, footer, size = 'md', className }) {
   const reduce = useReducedMotion();
 
@@ -42,7 +42,7 @@ export function Dialog({ open, onClose, title, subtitle, children, footer, size 
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="absolute inset-0 bg-[#121F1A]/48 backdrop-blur-[3px]"
+            className="overlay-backdrop absolute inset-0"
             onClick={onClose}
           />
           <motion.div
@@ -55,7 +55,7 @@ export function Dialog({ open, onClose, title, subtitle, children, footer, size 
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 380, damping: 34 }}
             className={cn(
-              'relative z-10 flex max-h-[94vh] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-card shadow-pop sm:rounded-2xl',
+              'relative z-10 flex max-h-[94vh] w-full flex-col overflow-hidden rounded-t-xl border border-line bg-card shadow-pop sm:rounded-xl',
               sizes[size],
               className,
             )}
@@ -69,14 +69,14 @@ export function Dialog({ open, onClose, title, subtitle, children, footer, size 
                 <button
                   onClick={onClose}
                   aria-label="Close"
-                  className="-mr-1.5 rounded-lg p-1.5 text-muted transition-colors hover:bg-black/5 hover:text-ink"
+                  className="-mr-1.5 rounded-md p-1.5 text-muted transition-colors hover:bg-elevated hover:text-ink"
                 >
                   <X size={18} strokeWidth={2} />
                 </button>
               </div>
             )}
             <div className="scroll-thin grow overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
-            {footer && <div className="border-t border-line bg-[#fcfbf9] px-5 py-3.5 sm:px-6">{footer}</div>}
+            {footer && <div className="border-t border-line bg-elevated px-5 py-3.5 sm:px-6">{footer}</div>}
           </motion.div>
         </div>
       )}

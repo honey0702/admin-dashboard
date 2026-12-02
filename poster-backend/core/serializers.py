@@ -1,3 +1,4 @@
+from decimal import Decimal
 from rest_framework import serializers
 
 from core.models import Category, DiscountRule, ShopProfile
@@ -18,6 +19,9 @@ class CategorySerializer(serializers.ModelSerializer):
 
 
 class DiscountRuleSerializer(serializers.ModelSerializer):
+    min_qty = serializers.IntegerField(min_value=1)
+    save_amount = serializers.DecimalField(max_digits=10, decimal_places=2, min_value=Decimal('0.01'))
+
     class Meta:
         model = DiscountRule
         fields = ['id', 'min_qty', 'save_amount', 'enabled', 'created_at']

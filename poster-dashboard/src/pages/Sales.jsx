@@ -88,7 +88,6 @@ export default function Sales() {
           <div className="hidden h-8 w-px bg-line-2 sm:block" />
           <div><p className="text-[0.62rem] font-bold uppercase tracking-[0.1em] text-faint">Transactions</p><p className="tnum text-[1.05rem] font-semibold text-ink">{monthStats.count}</p></div>
           <div className="hidden h-8 w-px bg-line-2 sm:block" />
-          <div><p className="text-[0.62rem] font-bold uppercase tracking-[0.1em] text-faint">Avg ticket</p><p className="tnum text-[1.05rem] font-semibold text-ink">{inr(monthStats.avgTicket)}</p></div>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="md" onClick={exportCSV}><Download size={15} strokeWidth={2} /> <span className="hidden sm:inline">Export CSV</span></Button>
@@ -136,7 +135,7 @@ export default function Sales() {
           <div className="overflow-x-auto scroll-thin">
             <table className="w-full min-w-[880px] border-collapse">
               <thead>
-                <tr className="bg-[#fcfbf9]">
+                <tr className="bg-card">
                   <th className="th">Date &amp; time</th>
                   <th className="th">Ref</th>
                   <th className="th">Items</th>
@@ -167,7 +166,7 @@ export default function Sales() {
                       <td className="td">{cancelled ? <Badge tone="danger">Cancelled</Badge> : <Badge tone="success">Completed</Badge>}</td>
                       <td className="td">
                         <div className="flex items-center justify-end gap-1">
-                          <button onClick={() => setOpenId(s.id)} className="rounded-lg p-2 text-muted transition-colors hover:bg-primary-soft hover:text-primary" aria-label={`View ${s.id}`} title="View sale"><Eye size={15} strokeWidth={1.9} /></button>
+                          <button onClick={() => setOpenId(s.id)} className="rounded-md p-2 text-muted transition-colors hover:bg-primary-soft hover:text-primary" aria-label={`View ${s.id}`} title="View sale"><Eye size={15} strokeWidth={1.9} /></button>
                         </div>
                       </td>
                     </tr>
@@ -234,7 +233,7 @@ export default function Sales() {
                 ))}
               </tbody>
             </table>
-            <div className="mt-3 space-y-1 rounded-xl border border-line bg-paper p-3.5 text-[0.83rem]">
+            <div className="mt-3 space-y-1 rounded-md border border-line bg-paper p-3.5 text-[0.83rem]">
               <div className="flex justify-between text-muted"><span>Original bill</span><span className="tnum">{inr(openSale.gross)}</span></div>
               <div className="flex justify-between text-muted"><span>Discount</span><span className="tnum">−{inr(openSale.discount)}</span></div>
               <div className="flex justify-between border-t border-line pt-1.5 text-[0.95rem] font-bold text-ink"><span>Net collected · {openSale.payment}</span><span className="tnum">{inr(openSale.net)}</span></div>

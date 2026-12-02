@@ -1,36 +1,29 @@
 import { useRef, useState } from 'react';
 import {
-  Store, SlidersHorizontal, BadgePercent, Tags, DatabaseBackup, Server, ShieldCheck,
-  Plus, Trash2, Pencil, Check, X, Download, Upload, RotateCcw, Lock, UserRound,
+  Store, SlidersHorizontal, BadgePercent, Tags, DatabaseBackup,
+  Plus, Pencil, Check, X, Download, Upload, RotateCcw,
+  Sun, Moon, Monitor,
 } from 'lucide-react';
-import { cn, inr, downloadJSON } from '../lib/utils';
+import { cn, downloadJSON, inr } from '../lib/utils';
+import { POSTER_PROMOTIONS } from '../lib/finance';
 import { useApp } from '../context/AppContext';
-import { apiMode, API_BASE_URL } from '../lib/api';
 import { Button } from '../components/ui/button';
 import { Select } from '../components/ui/select';
-import { Badge } from '../components/ui/badge';
-import { Switch } from '../components/ui/switch';
+import { useTheme } from '../context/ThemeContext';
+import { CsvImport } from '../components/CsvImport';
 
 export default function Settings() {
-  const { state, updateSettings, addRule, updateRule, deleteRule, addCategory, renameCategory, importBackup, resetDemoData, pushToast } = useApp();
-  const { settings, rules, categories } = state;
+  const { state, updateSettings, addCategory, importCategories, renameCategory, addRule, updateRule, deleteRule, importBackup, resetDemoData, pushToast } = useApp();
+  const { settings, categories } = state;
+  const { theme, setTheme } = useTheme();
   const backupInput = useRef(null);
   const [resetArmed, setResetArmed] = useState(false);
-  const [ruleQty, setRuleQty] = useState('');
-  const [ruleSave, setRuleSave] = useState('');
   const [newCategory, setNewCategory] = useState('');
   const [editingCat, setEditingCat] = useState(null); // { old, value }
+  const [ruleQty, setRuleQty] = useState('');
+  const [ruleSave, setRuleSave] = useState('');
 
   const set = (key, cast = (v) => v) => (e) => updateSettings({ [key]: cast(e.target.value) });
-
-  const submitRule = async (e) => {
-    e.preventDefault();
-    const qty = Number(ruleQty); const save = Number(ruleSave);
-    if (!qty || qty < 1 || !save || save < 1) return;
-    if (!await addRule({ qty, save })) return;
-    setRuleQty(''); setRuleSave('');
-    pushToast('success', 'Discount rule added', `${qty}+ posters now save ${inr(save)}.`);
-  };
 
   const submitCategory = async (e) => {
     e.preventDefault();
@@ -38,6 +31,13 @@ export default function Settings() {
     if (!await addCategory(newCategory)) return;
     pushToast('success', 'Category added', `“${newCategory.trim()}” is ready for new designs.`);
     setNewCategory('');
+  };
+
+  const importCategoryRows = async (rows) => {
+    const imported = await importCategories(rows);
+    if (!imported) return false;
+    pushToast('success', 'Categories imported', `${rows.length} catalogue categories added.`);
+    return true;
   };
 
   const commitRename = async () => {
@@ -48,6 +48,34 @@ export default function Settings() {
       else { if (!await renameCategory(editingCat.old, next)) return; pushToast('success', 'Category renamed', `“${editingCat.old}” → “${next}”.`); }
     }
     setEditingCat(null);
+  };
+
+  const submitDiscountRule = async (e) => {
+    e.preventDefault();
+    const qty = Number(ruleQty);
+    const save = Number(ruleSave);
+    if (!Number.isInteger(qty) || qty < 1 || !Number.isFinite(save) || save <= 0) {
+      pushToast('warning', 'Check the discount rule', 'Enter a whole poster quantity and a discount greater than zero.');
+      return;
+    }
+    if (state.rules.some((rule) => Number(rule.qty) === qty)) {
+      pushToast('warning', 'Quantity already has a rule', `There is already a discount rule for ${qty} posters.`);
+      return;
+    }
+    if (!await addRule({ qty, save })) return;
+    setRuleQty('');
+    setRuleSave('');
+    pushToast('success', 'Discount rule added', `Buy ${qty} or more posters and save ${inr(save)}.`);
+  };
+
+  const toggleDiscountRule = async (rule) => {
+    if (!await updateRule(rule.id, { enabled: !rule.enabled })) return;
+    pushToast('success', rule.enabled ? 'Discount rule paused' : 'Discount rule enabled', `The rule for ${rule.qty} posters was updated.`);
+  };
+
+  const removeDiscountRule = async (rule) => {
+    if (!await deleteRule(rule.id)) return;
+    pushToast('success', 'Discount rule removed', `The rule for ${rule.qty} posters was removed.`);
   };
 
   const onImportFile = (e) => {
@@ -82,29 +110,44 @@ export default function Settings() {
           </div>
         </section>
 
-        {/* Discount rules */}
+        {/* Fixed buy/get promotion */}
         <section className="card p-5">
-          <SectionTitle icon={BadgePercent} title="Quantity discount rules" sub="Highest qualifying tier applies at the till — tap to enable or disable" />
-          <ul className="mt-4 divide-y divide-[#efede8]">
-            {rules.length === 0 && <li className="py-4 text-center text-[0.8rem] text-muted">No rules yet — add your first combo below.</li>}
-            {rules.map((rule) => (
-              <li key={rule.id} className="flex items-center gap-3 py-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft font-mono text-[0.78rem] font-bold text-primary-ink tnum">{rule.qty}+</span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[0.84rem] font-semibold text-ink">Buy {rule.qty} posters, save {inr(rule.save)}</p>
-                  <p className="text-[0.68rem] text-muted">{rule.enabled ? 'Suggested automatically in New Sale' : 'Disabled — never suggested'}</p>
+          <SectionTitle icon={BadgePercent} title="Poster promotion" sub="Applied automatically when the exact selected quantity matches" />
+          <ul className="mt-4 divide-y divide-line">
+            {POSTER_PROMOTIONS.map((offer) => (
+              <li key={offer.buy} className="flex items-center gap-3 py-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary-soft font-mono text-[0.78rem] font-bold text-primary-ink tnum">{offer.buy}</span>
+                <div>
+                  <p className="text-[0.84rem] font-semibold text-ink">Buy {offer.buy} posters, get {offer.free} free</p>
+                  <p className="text-[0.68rem] text-muted">Requires exactly {offer.quantity} selected posters. Free copies use the lowest-priced design.</p>
                 </div>
-                <Switch checked={rule.enabled} onChange={(v) => updateRule(rule.id, { enabled: v })} label={`Toggle ${rule.qty}+ posters rule`} />
-                <button onClick={async () => { if (!await deleteRule(rule.id)) return; pushToast('info', 'Rule removed', `${rule.qty}+ posters — save ${inr(rule.save)} deleted.`); }} className="rounded-lg p-2 text-faint transition-colors hover:bg-danger-soft hover:text-danger" aria-label="Delete rule"><Trash2 size={15} strokeWidth={1.9} /></button>
               </li>
             ))}
           </ul>
-          <form onSubmit={submitRule} className="mt-3 flex flex-wrap items-end gap-2 border-t border-line pt-4">
-            <Field label="Poster qty"><input type="number" min="1" className="field tnum w-24" placeholder="7" value={ruleQty} onChange={(e) => setRuleQty(e.target.value)} aria-label="Quantity threshold" /></Field>
-            <Field label="Customer saves ₹"><input type="number" min="1" className="field tnum w-28" placeholder="60" value={ruleSave} onChange={(e) => setRuleSave(e.target.value)} aria-label="Discount amount" /></Field>
-            <Button type="submit" variant="soft" className="h-10"><Plus size={16} strokeWidth={2.4} /> Add rule</Button>
-            <p className="w-full text-[0.66rem] text-faint">A discount can never exceed the original bill — the till caps it automatically.</p>
+        </section>
+
+        <section className="card p-5">
+          <SectionTitle icon={BadgePercent} title="Discount rules" sub="Set a savings amount for a minimum poster quantity. The highest-saving eligible rule is preselected at checkout." />
+          <form onSubmit={submitDiscountRule} className="mt-4 grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
+            <Field label="Minimum posters"><input className="field tnum" type="number" min="1" step="1" value={ruleQty} onChange={(e) => setRuleQty(e.target.value)} placeholder="e.g. 3" required /></Field>
+            <Field label="Discount amount ₹"><input className="field tnum" type="number" min="0.01" step="0.01" value={ruleSave} onChange={(e) => setRuleSave(e.target.value)} placeholder="e.g. 40" required /></Field>
+            <Button type="submit" variant="primary"><Plus size={15} /> Add rule</Button>
           </form>
+          <div className="mt-4 divide-y divide-line border-t border-line">
+            {state.rules.length === 0 ? (
+              <p className="py-4 text-[0.78rem] text-muted">No custom discount rules yet.</p>
+            ) : state.rules.map((rule) => (
+              <div key={rule.id} className="flex flex-wrap items-center gap-3 py-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-soft text-[0.78rem] font-bold text-primary tnum">{rule.qty}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[0.82rem] font-semibold text-ink">Buy {rule.qty} or more, save {inr(rule.save)}</p>
+                  <p className="text-[0.68rem] text-muted">{rule.enabled ? 'Available at New Sale and Home Delivery checkout' : 'Paused'}</p>
+                </div>
+                <Button type="button" size="sm" variant="outline" onClick={() => toggleDiscountRule(rule)}>{rule.enabled ? 'Pause' : 'Enable'}</Button>
+                <Button type="button" size="sm" variant="danger" onClick={() => removeDiscountRule(rule)}>Remove</Button>
+              </div>
+            ))}
+          </div>
         </section>
 
         {/* Categories */}
@@ -113,7 +156,7 @@ export default function Settings() {
           <div className="mt-4 flex flex-wrap gap-2">
             {categories.map((cat) =>
               editingCat?.old === cat ? (
-                <span key={cat} className="inline-flex items-center gap-1 rounded-full border border-primary bg-primary-soft/60 py-1 pl-3 pr-1">
+                <span key={cat} className="inline-flex items-center gap-1 rounded-md border border-brass bg-primary-soft py-1 pl-3 pr-1">
                   <input
                     autoFocus
                     className="w-32 bg-transparent text-[0.8rem] font-semibold text-primary-ink outline-none"
@@ -122,26 +165,68 @@ export default function Settings() {
                     onKeyDown={(e) => { if (e.key === 'Enter') commitRename(); if (e.key === 'Escape') setEditingCat(null); }}
                     aria-label={`Rename ${cat}`}
                   />
-                  <button onClick={commitRename} className="rounded-full p-1 text-primary hover:bg-white" aria-label="Confirm rename"><Check size={13} strokeWidth={2.6} /></button>
-                  <button onClick={() => setEditingCat(null)} className="rounded-full p-1 text-muted hover:bg-white" aria-label="Cancel rename"><X size={13} strokeWidth={2.4} /></button>
+                  <button onClick={commitRename} className="rounded-full p-1 text-primary hover:bg-card" aria-label="Confirm rename"><Check size={13} strokeWidth={2.6} /></button>
+                  <button onClick={() => setEditingCat(null)} className="rounded-full p-1 text-muted hover:bg-card" aria-label="Cancel rename"><X size={13} strokeWidth={2.4} /></button>
                 </span>
               ) : (
-                <button key={cat} onClick={() => setEditingCat({ old: cat, value: cat })} title="Click to rename" className="group inline-flex items-center gap-1.5 rounded-full border border-line-2 bg-white py-1.5 pl-3 pr-2 text-[0.78rem] font-semibold text-ink-2 transition-all hover:border-primary hover:text-primary">
+                  <button key={cat} onClick={() => setEditingCat({ old: cat, value: cat })} title="Click to rename" className="group inline-flex items-center gap-1.5 rounded-md border border-line-2 bg-card py-1.5 pl-3 pr-2 text-[0.78rem] font-semibold text-ink-2 transition-all hover:border-brass hover:text-ink">
                   {cat}
                   <Pencil size={11} strokeWidth={2.2} className="text-faint transition-colors group-hover:text-primary" />
                 </button>
               ),
             )}
           </div>
-          <form onSubmit={submitCategory} className="mt-3 flex items-center gap-2 border-t border-line pt-4">
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+          <form onSubmit={submitCategory} className="flex min-w-0 flex-1 items-center gap-2">
             <input className="field h-9 flex-1 sm:max-w-64" placeholder="New category — e.g. Photography" value={newCategory} onChange={(e) => setNewCategory(e.target.value)} aria-label="New category" />
             <Button type="submit" variant="outline" size="md"><Plus size={15} strokeWidth={2.4} /> Add</Button>
           </form>
+          <CsvImport
+            title="Import catalogue categories"
+            description="Add multiple category names at once. Existing names and duplicates are rejected."
+            templateName="poster-categories-template.csv"
+            headers={['Category Name']}
+            example={['Photography']}
+            normalizeRow={(row) => {
+              const name = String(row.categoryname || row.category || row.name || '').trim();
+              if (!name) throw new Error('Category Name is required.');
+              if (categories.some((category) => category.toLowerCase() === name.toLowerCase())) throw new Error(`${name} already exists.`);
+              return { name };
+            }}
+            onImport={importCategoryRows}
+            buttonLabel="Import CSV"
+          />
+          </div>
         </section>
       </div>
 
       {/* ---------- Right column ---------- */}
       <div className="space-y-4 sm:space-y-5 xl:col-span-5">
+        <section className="card p-5">
+          <SectionTitle icon={Sun} title="Appearance" sub="Choose how Rang Poster Co. looks on this device" />
+          <div className="mt-4 grid grid-cols-3 gap-2" role="group" aria-label="Theme preference">
+            {[
+              { id: 'light', label: 'Light', Icon: Sun },
+              { id: 'dark', label: 'Dark', Icon: Moon },
+              { id: 'system', label: 'System', Icon: Monitor },
+            ].map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setTheme(id)}
+                aria-pressed={theme === id}
+                className={cn(
+                  'flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-md border px-3 py-3 text-[0.76rem] font-semibold transition-colors',
+                  theme === id ? 'border-brass bg-primary-soft text-primary-ink ring-1 ring-brass/30' : 'border-line bg-card text-muted hover:border-line-2 hover:text-ink',
+                )}
+              >
+                <Icon size={18} strokeWidth={1.9} />{label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-3 text-[0.7rem] leading-relaxed text-muted">System follows your device appearance. Your choice is saved automatically.</p>
+        </section>
+
         {/* Preferences */}
         <section className="card p-5">
           <SectionTitle icon={SlidersHorizontal} title="Shop preferences" sub="Numbers the whole app leans on" />
@@ -165,7 +250,7 @@ export default function Settings() {
           </div>
           <div className="mt-3 border-t border-line pt-3">
             {resetArmed ? (
-              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-danger/25 bg-danger-soft/60 p-3">
+              <div className="flex flex-wrap items-center gap-2 rounded-md border border-danger/25 bg-danger-soft/60 p-3">
                 <p className="w-full text-[0.76rem] font-semibold text-danger">Reset replaces database records with demo data. Your real entries will be lost.</p>
                 <Button variant="danger" size="sm" onClick={async () => { if (!await resetDemoData()) return; setResetArmed(false); pushToast('info', 'Demo data restored', 'Fresh sample shop loaded.'); }}><RotateCcw size={13} /> Yes, reset everything</Button>
                 <Button variant="ghost" size="sm" onClick={() => setResetArmed(false)}>Keep my data</Button>
@@ -176,52 +261,6 @@ export default function Settings() {
           </div>
         </section>
 
-        {/* Backend / API */}
-        <section className="card p-5">
-          <SectionTitle icon={Server} title="Backend — Django REST API" sub="Business data is loaded from the Django API" />
-          <div className="mt-3 flex items-center gap-2">
-            <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.68rem] font-bold', apiMode === 'live' ? 'bg-success-soft text-success' : 'bg-[#f1efe9] text-muted')}>
-              <span className={cn('h-1.5 w-1.5 rounded-full', apiMode === 'live' ? 'bg-success' : 'bg-faint')} />
-              {apiMode === 'live' ? 'Live backend connected' : 'Demo mode — data on this device'}
-            </span>
-            <code className="hidden truncate rounded-md bg-paper px-2 py-1 font-mono text-[0.62rem] text-muted sm:block">VITE_API_BASE_URL{apiMode === 'live' ? ` = ${API_BASE_URL}` : ' = (not set)'}</code>
-          </div>
-          <pre className="scroll-thin mt-3 overflow-x-auto rounded-xl border border-line bg-[#14241F] p-3 font-mono text-[0.62rem] leading-relaxed text-[#A9BFAE]">{`GET    /api/sales/           ?from=&to=&payment=
-POST   /api/sales/           atomic create → stock, log, COGS
-POST   /api/sales/:id/cancel/
-GET    /api/designs/         ?search=D002&category=Anime
-POST   /api/designs/:id/batches/   new print run
-GET    /api/orders/          ?status=waiting-stock
-POST   /api/orders/:id/fulfill/    order → sale
-GET    /api/reports/daily/   ?date=2026-11-23`}</pre>
-          <p className="mt-2 text-[0.68rem] leading-snug text-faint">Configure VITE_API_BASE_URL for your server. Changes are saved to the backend.</p>
-        </section>
-
-        {/* Access */}
-        <section className="card p-5">
-          <SectionTitle icon={ShieldCheck} title="Access &amp; permissions" sub="Owner controls everything; staff get exactly what you allow" />
-          <ul className="mt-4 space-y-2 text-[0.8rem]">
-            <li className="flex items-center justify-between gap-3 rounded-xl border border-primary-soft2 bg-primary-soft/40 px-3.5 py-2.5">
-              <span className="flex items-center gap-2 font-semibold text-primary-ink"><UserRound size={15} strokeWidth={2} /> You — Owner</span>
-              <Badge tone="primary" withDot={false}>Full access</Badge>
-            </li>
-            <li className="rounded-xl border border-line px-3.5 py-2.5">
-              <div className="flex items-center justify-between gap-3">
-                <span className="flex items-center gap-2 font-semibold text-ink"><Lock size={14} strokeWidth={2} className="text-muted" /> Staff accounts</span>
-                <span className="text-[0.66rem] font-semibold uppercase tracking-wide text-faint">Configurable</span>
-              </div>
-              <div className="mt-2 flex flex-wrap gap-1.5 text-[0.66rem] font-semibold">
-                <span className="rounded-md bg-success-soft px-2 py-1 text-success">New Sale</span>
-                <span className="rounded-md bg-success-soft px-2 py-1 text-success">Home Delivery</span>
-                <span className="rounded-md bg-[#f1efe9] px-2 py-1 text-faint line-through">Inventory edit</span>
-                <span className="rounded-md bg-[#f1efe9] px-2 py-1 text-faint line-through">Expenses</span>
-                <span className="rounded-md bg-[#f1efe9] px-2 py-1 text-faint line-through">Financials</span>
-                <span className="rounded-md bg-[#f1efe9] px-2 py-1 text-faint line-through">Settings</span>
-              </div>
-            </li>
-          </ul>
-          <p className="mt-2 text-[0.68rem] text-faint">Roles are enforced by the backend, not just hidden in the UI — staff cannot reach restricted data even via direct URL.</p>
-        </section>
       </div>
     </div>
   );

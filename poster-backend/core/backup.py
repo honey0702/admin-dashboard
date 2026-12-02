@@ -40,6 +40,7 @@ def dump_state():
                        'qty': i.qty, 'unitPrice': float(i.unit_price), 'unitCost': float(i.unit_cost)}
                       for i in s.items.all()],
             'gross': float(s.gross), 'discount': float(s.discount), 'net': float(s.total),
+            'promotionCode': s.promotion_code, 'freeQty': s.free_qty,
             'payment': s.payment, 'note': s.note, 'status': s.status,
             'cancelReason': s.cancel_reason or None, 'createdAt': s.created_at.isoformat(),
         })
@@ -61,6 +62,7 @@ def dump_state():
             'method': METHOD_MAP_INV.get(o.method, o.method),
             'expectedDate': o.expected_date.isoformat() if o.expected_date else None,
             'payment': {'mode': o.payment_mode, 'amount': float(o.payment_amount), 'status': o.payment_status},
+            'discount': float(o.discount), 'promotionCode': o.promotion_code, 'freeQty': o.free_qty,
             'note': o.note,
             'history': [{'at': h.at.isoformat(), 'status': h.status} for h in o.history.all()],
         })
@@ -168,6 +170,7 @@ def restore_state(payload):
         discount = Decimal(str(s.get('discount', 0)))
         sale = Sale.objects.create(
             number=s.get('id') or 'PENDING', date=date, gross=gross, discount=discount, total=total,
+            promotion_code=s.get('promotionCode') or '', free_qty=int(s.get('freeQty') or 0),
             payment=s.get('payment', 'UPI'), status=s.get('status', 'completed'),
             cancel_reason=s.get('cancelReason') or '', note=s.get('note', ''),
         )
@@ -210,6 +213,9 @@ def restore_state(payload):
             payment_mode=payment.get('mode', 'UPI'),
             payment_amount=Decimal(str(payment.get('amount', 0))),
             payment_status=payment.get('status', 'unpaid'),
+            discount=Decimal(str(o.get('discount', 0))),
+            promotion_code=o.get('promotionCode', 'auto') or '',
+            free_qty=int(o.get('freeQty', 0) or 0),
             note=o.get('note', ''),
         )
         for i in o.get('items') or []:

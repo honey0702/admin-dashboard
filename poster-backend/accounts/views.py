@@ -2,6 +2,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.generics import RetrieveUpdateAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenRefreshView
@@ -31,6 +32,32 @@ class LoginView(APIView):
             'refresh': str(refresh),
             'user': UserSerializer(user).data,
         }, 'Signed in successfully')
+
+
+@extend_schema(tags=['Auth'], summary='Create the first owner account', request=RegisterSerializer)
+class SignupView(APIView):
+    """Public first-run signup. Later accounts must be created by an owner."""
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        from django.db import transaction
+
+        with transaction.atomic():
+            if User.objects.exists():
+                return Response(
+                    {'success': False, 'message': 'Sign-up is closed because this business already has an account. Please sign in or contact the owner.'},
+                    status=403,
+                )
+            serializer = RegisterSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            user = serializer.save(role='owner')
+
+        refresh = RefreshToken.for_user(user)
+        return ok({
+            'access': str(refresh.access_token),
+            'refresh': str(refresh),
+            'user': UserSerializer(user).data,
+        }, 'Owner account created', status=201)
 
 
 @extend_schema(tags=['Auth'], summary='Logout (blacklist refresh token)')

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Plus, Search, Trash2, Pencil, Download, Wallet, BadgeInfo, PieChart, CalendarDays, RefreshCcw, Zap,
 } from 'lucide-react';
-import { cn, inr, downloadCSV, formatDay } from '../lib/utils';
+import { cn, inr, downloadCSV, formatDay, parseImportDate } from '../lib/utils';
 import { useApp } from '../context/AppContext';
 import { expensesInRange, expenseTotal } from '../lib/finance';
 import { startOfDay } from '../lib/dates';
@@ -11,15 +12,27 @@ import { Select } from '../components/ui/select';
 import { Badge } from '../components/ui/badge';
 import { Dialog } from '../components/ui/dialog';
 import { EmptyState } from '../components/ui/empty-state';
+import { CsvImport } from '../components/CsvImport';
 
 export default function Expenses() {
-  const { state, addExpense, updateExpense, deleteExpense, pushToast } = useApp();
+  const { state, addExpense, importExpenses, updateExpense, deleteExpense, pushToast } = useApp();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [mode, setMode] = useState('all');
   const [kind, setKind] = useState('all');
   const [editing, setEditing] = useState(null); // expense | 'new' | null
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (location.state?.newExpense) {
+      setEditing('new');
+      const nextState = { ...location.state };
+      delete nextState.newExpense;
+      navigate(location.pathname, { replace: true, state: Object.keys(nextState).length ? nextState : null });
+    }
+  }, [location.state, location.pathname, navigate]);
 
   const { expenses } = state;
 
@@ -58,6 +71,13 @@ export default function Expenses() {
     pushToast('success', 'Expenses exported', `${filtered.length} record${filtered.length === 1 ? '' : 's'} downloaded as CSV.`);
   };
 
+  const importExpenseRows = async (rows) => {
+    const imported = await importExpenses(rows);
+    if (!imported) return false;
+    pushToast('success', 'Expenses imported', `${rows.length} records added to the expense log.`);
+    return true;
+  };
+
   const isNew = editing === 'new';
   const editingExpense = editing && editing !== 'new' ? editing : null;
 
@@ -78,12 +98,12 @@ export default function Expenses() {
               <span className="flex items-center gap-1.5 text-muted"><Zap size={12} strokeWidth={2.2} className="text-warning" /> One-time</span>
               <span className="tnum font-semibold text-ink">{inr(summary.oneTime)}</span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-warning transition-all duration-700" style={{ width: `${summary.total ? (summary.oneTime / summary.total) * 100 : 0}%` }} /></div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-warning transition-all duration-150" style={{ width: `${summary.total ? (summary.oneTime / summary.total) * 100 : 0}%` }} /></div>
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-muted"><RefreshCcw size={12} strokeWidth={2.2} className="text-primary" /> Recurring</span>
               <span className="tnum font-semibold text-ink">{inr(summary.recurring)}</span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-primary transition-all duration-700" style={{ width: `${summary.total ? (summary.recurring / summary.total) * 100 : 0}%` }} /></div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-primary transition-all duration-150" style={{ width: `${summary.total ? (summary.recurring / summary.total) * 100 : 0}%` }} /></div>
           </div>
 
           {summary.cats.length > 0 && (
@@ -102,7 +122,7 @@ export default function Expenses() {
           )}
         </div>
 
-        <div className="flex gap-3 rounded-xl border border-primary-soft2 bg-primary-soft/40 p-3.5">
+        <div className="flex gap-3 rounded-md border border-primary-soft2 bg-primary-soft/40 p-3.5">
           <BadgeInfo size={16} strokeWidth={2} className="mt-0.5 shrink-0 text-primary" />
           <p className="text-[0.72rem] leading-relaxed text-primary-ink"><strong>No double-counting.</strong> Printing &amp; sleeve costs live inside inventory (COGS) and never appear here. This log is only for running the stall — transport, setup, daily bits.</p>
         </div>
@@ -131,6 +151,28 @@ export default function Expenses() {
             <option value="one-time">One-time</option>
             <option value="recurring">Recurring</option>
           </Select>
+          <CsvImport
+            title="Import expenses from CSV"
+            description="Use the expense export or download a template. Every row is validated before any expense is saved."
+            templateName="poster-expenses-template.csv"
+            headers={['Date', 'Category', 'Description', 'Amount', 'Mode', 'Type', 'Note']}
+            example={['2026-11-28', 'Transportation', 'Auto to stall', 350, 'UPI', 'one-time', '']}
+            normalizeRow={(row) => {
+              const get = (...keys) => keys.map((key) => row[key]).find((value) => value !== undefined && value !== '');
+              const description = get('description', 'title');
+              const category = get('category');
+              const amount = Number(get('amount'));
+              const mode = String(get('mode', 'paymentmode') || 'Cash').trim();
+              const kind = String(get('type', 'kind') || 'one-time').trim().toLowerCase();
+              if (!description?.trim()) throw new Error('Description is required.');
+              if (!category?.trim()) throw new Error('Category is required.');
+              if (!Number.isFinite(amount) || amount <= 0) throw new Error('Amount must be greater than zero.');
+              if (!['Cash', 'UPI', 'Card', 'Bank'].includes(mode)) throw new Error('Mode must be Cash, UPI, Card or Bank.');
+              if (!['one-time', 'recurring'].includes(kind)) throw new Error('Type must be one-time or recurring.');
+              return { date: parseImportDate(get('date')), category: category.trim(), title: description.trim(), description: description.trim(), amount, mode, kind, note: get('note') || '' };
+            }}
+            onImport={importExpenseRows}
+          />
           <Button variant="primary" onClick={() => setEditing('new')}><Plus size={16} strokeWidth={2.4} /> Add expense</Button>
         </div>
 
@@ -148,7 +190,7 @@ export default function Expenses() {
             <div className="overflow-x-auto scroll-thin">
               <table className="dense-table w-full min-w-[620px] border-collapse">
                 <thead>
-                  <tr className="bg-[#fcfbf9]"><th className="th">Date</th><th className="th">Category</th><th className="th">Description</th><th className="th">Mode</th><th className="th">Type</th><th className="th text-right">Amount</th><th className="th text-right">Actions</th></tr>
+                  <tr className="bg-card"><th className="th">Date</th><th className="th">Category</th><th className="th">Description</th><th className="th">Mode</th><th className="th">Type</th><th className="th text-right">Amount</th><th className="th text-right">Actions</th></tr>
                 </thead>
                 <tbody>
                   {filtered.map((e) => (
@@ -161,15 +203,15 @@ export default function Expenses() {
                       <td className="td text-right tnum font-semibold text-ink">{inr(e.amount)}</td>
                       <td className="td">
                         <div className="flex items-center justify-end gap-0.5">
-                          <button onClick={() => setEditing(e)} className="rounded-lg p-2 text-muted transition-colors hover:bg-primary-soft hover:text-primary" aria-label="Edit expense" title="Edit"><Pencil size={14} strokeWidth={1.9} /></button>
+                          <button onClick={() => setEditing(e)} className="rounded-md p-2 text-muted transition-colors hover:bg-primary-soft hover:text-primary" aria-label="Edit expense" title="Edit"><Pencil size={14} strokeWidth={1.9} /></button>
                           {confirmDelete === e.id ? (
-                            <span className="inline-flex items-center gap-1 rounded-lg bg-danger-soft px-1.5 py-1">
+                            <span className="inline-flex items-center gap-1 rounded-md bg-danger-soft px-1.5 py-1">
                               <span className="text-[0.65rem] font-bold text-danger">Delete?</span>
                               <button className="rounded px-1 py-0.5 text-[0.68rem] font-bold text-danger hover:underline" onClick={async () => { if (!await deleteExpense(e.id)) return; setConfirmDelete(null); pushToast('info', 'Expense deleted', `${inr(e.amount)} — ${e.category}. Daily summaries recalculated.`); }}>Yes</button>
                               <button className="rounded px-1 py-0.5 text-[0.68rem] font-bold text-muted hover:underline" onClick={() => setConfirmDelete(null)}>No</button>
                             </span>
                           ) : (
-                            <button onClick={() => setConfirmDelete(e.id)} className="rounded-lg p-2 text-muted transition-colors hover:bg-danger-soft hover:text-danger" aria-label="Delete expense" title="Delete"><Trash2 size={14} strokeWidth={1.9} /></button>
+                            <button onClick={() => setConfirmDelete(e.id)} className="rounded-md p-2 text-muted transition-colors hover:bg-danger-soft hover:text-danger" aria-label="Delete expense" title="Delete"><Trash2 size={14} strokeWidth={1.9} /></button>
                           )}
                         </div>
                       </td>
@@ -255,9 +297,9 @@ function ExpenseFormDialog({ open, onClose, expense, isNew, categories, addExpen
           </div>
           <div>
             <span className="label">Type</span>
-            <div className="grid grid-cols-2 gap-1 rounded-lg border border-line bg-paper p-1">
+            <div className="grid grid-cols-2 gap-1 rounded-md border border-line bg-paper p-1">
               {[{ id: 'one-time', label: 'One-time' }, { id: 'recurring', label: 'Recurring' }].map((o) => (
-                <button key={o.id} type="button" onClick={() => setForm((f) => ({ ...f, kind: o.id }))} aria-pressed={form.kind === o.id} className={cn('h-8 rounded-md text-[0.74rem] font-semibold transition-all', form.kind === o.id ? 'bg-white text-primary shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink')}>{o.label}</button>
+                <button key={o.id} type="button" onClick={() => setForm((f) => ({ ...f, kind: o.id }))} aria-pressed={form.kind === o.id} className={cn('h-8 rounded-md text-[0.74rem] font-semibold transition-all', form.kind === o.id ? 'bg-card text-primary ring-1 ring-line' : 'text-muted hover:text-ink')}>{o.label}</button>
               ))}
             </div>
           </div>

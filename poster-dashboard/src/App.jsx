@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
 import { AppProvider } from './context/AppContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { BootSkeleton } from './components/BootSkeleton';
 import Overview from './pages/Overview';
@@ -70,9 +71,11 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <AppProvider>
-        {booted ? <BootedApp /> : <BootSkeleton />}
-      </AppProvider>
+      <ThemeProvider>
+        <AppProvider>
+          {booted ? <BootedApp /> : <BootSkeleton />}
+        </AppProvider>
+      </ThemeProvider>
     </MotionConfig>
   );
 }

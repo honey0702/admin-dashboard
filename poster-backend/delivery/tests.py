@@ -65,3 +65,35 @@ class DeliveryWorkflowTests(TestCase):
         response = self.client.post(f'/api/orders/{order}/status/', {'status':'delivered'}, format='json')
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(Sale.objects.count(), 1)
+
+    def test_empty_order_and_archived_design_are_rejected(self):
+        payload = {'customer': {'name': 'Test Customer', 'phone': '9876543210',
+                                'address': '12, Green Park Society'}, 'items': [],
+                   'method': 'Home Delivery', 'payment_mode': 'Cash'}
+        response = self.client.post('/api/orders/', payload, format='json')
+        self.assertEqual(response.status_code, 400, response.data)
+        self.design.archived = True
+        self.design.save(update_fields=['archived'])
+        payload['items'] = [{'design_code': 'D001', 'qty': 1}]
+        response = self.client.post('/api/orders/', payload, format='json')
+        self.assertEqual(response.status_code, 400, response.data)
+
+    def test_invalid_order_quantity_and_method_are_rejected(self):
+        base = {'customer': {'name': 'Test Customer', 'phone': '9876543210',
+                             'address': '12, Green Park Society'},
+                'items': [{'design_code': 'D001', 'qty': 0}], 'method': 'Home Delivery',
+                'payment_mode': 'Cash'}
+        response = self.client.post('/api/orders/', base, format='json')
+        self.assertEqual(response.status_code, 400, response.data)
+        base['items'][0]['qty'] = 1
+        base['method'] = 'Teleport'
+        response = self.client.post('/api/orders/', base, format='json')
+        self.assertEqual(response.status_code, 400, response.data)
+
+    def test_invalid_expected_date_is_rejected(self):
+        payload = {'customer': {'name': 'Test Customer', 'phone': '9876543210',
+                                'address': '12, Green Park Society'},
+                   'items': [{'design_code': 'D001', 'qty': 1}], 'method': 'Home Delivery',
+                   'expected_date': 'not-a-date'}
+        response = self.client.post('/api/orders/', payload, format='json')
+        self.assertEqual(response.status_code, 400, response.data)
