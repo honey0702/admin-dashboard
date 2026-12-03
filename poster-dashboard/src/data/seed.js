@@ -1,5 +1,5 @@
 /**
- * Realistic sample dataset for Rang Poster Co. — a poster-stall business in
+ * Realistic sample dataset for OwnV!be — a poster-stall business in
  * Surat, India (stall-market fixture), seeded relative to "today" so every
  * view (Today / This week / This month) is always alive.
  *
@@ -386,9 +386,9 @@ export function seedState() {
 
   return {
     version: 1,
-    meta: { seededAt: now.toISOString(), business: 'Rang Poster Co.' },
+    meta: { seededAt: now.toISOString(), business: 'OwnV!be' },
     settings: {
-      businessName: 'Rang Poster Co.',
+      businessName: 'OwnV!be',
       ownerName: 'Aarav Mehta',
       ownerRole: 'Owner',
       phone: '+91 98765 43210',

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Store, SlidersHorizontal, BadgePercent, Tags, DatabaseBackup,
   Plus, Pencil, Check, X, Download, Upload, RotateCcw,
@@ -17,6 +17,8 @@ export default function Settings() {
   const { settings, categories } = state;
   const { theme, setTheme } = useTheme();
   const backupInput = useRef(null);
+  const businessNameDirty = useRef(false);
+  const [businessNameDraft, setBusinessNameDraft] = useState(settings.businessName || '');
   const [resetArmed, setResetArmed] = useState(false);
   const [newCategory, setNewCategory] = useState('');
   const [editingCat, setEditingCat] = useState(null); // { old, value }
@@ -24,6 +26,29 @@ export default function Settings() {
   const [ruleSave, setRuleSave] = useState('');
 
   const set = (key, cast = (v) => v) => (e) => updateSettings({ [key]: cast(e.target.value) });
+
+  useEffect(() => {
+    if (!businessNameDirty.current) setBusinessNameDraft(settings.businessName || '');
+  }, [settings.businessName]);
+
+  const saveBusinessName = async () => {
+    const name = businessNameDraft.trim();
+    if (!name) {
+      businessNameDirty.current = false;
+      setBusinessNameDraft(settings.businessName || '');
+      pushToast('warning', 'Business name required', 'Enter a business name before saving.');
+      return;
+    }
+    if (name === settings.businessName) {
+      businessNameDirty.current = false;
+      setBusinessNameDraft(name);
+      return;
+    }
+
+    const saved = await updateSettings({ businessName: name });
+    businessNameDirty.current = false;
+    setBusinessNameDraft(saved ? name : settings.businessName || '');
+  };
 
   const submitCategory = async (e) => {
     e.preventDefault();
@@ -87,7 +112,7 @@ export default function Settings() {
         if (!await importBackup(String(reader.result))) return;
         pushToast('success', 'Backup restored', `${file.name} imported — everything reloaded.`);
       } catch (err) {
-        pushToast('warning', 'Import failed', err?.message || 'That file is not a Rang Poster Co. backup.');
+        pushToast('warning', 'Import failed', err?.message || 'That file is not an OwnV!be backup.');
       }
     };
     reader.readAsText(file);
@@ -102,7 +127,15 @@ export default function Settings() {
         <section className="card p-5">
           <SectionTitle icon={Store} title="Business profile" sub="Used on summaries and exports" />
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <Field label="Business name"><input className="field" value={settings.businessName} onChange={set('businessName')} /></Field>
+            <Field label="Business name"><input
+              className="field"
+              value={businessNameDraft}
+              maxLength={120}
+              required
+              onChange={(e) => { businessNameDirty.current = true; setBusinessNameDraft(e.target.value); }}
+              onBlur={saveBusinessName}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+            /></Field>
             <Field label="Owner name"><input className="field" value={settings.ownerName} onChange={set('ownerName')} /></Field>
             <Field label="Mobile"><input className="field tnum" value={settings.phone} onChange={set('phone')} /></Field>
             <Field label="Currency"><input className="field bg-paper text-muted" value="INR — Indian Rupee (₹)" disabled aria-label="Currency (locked)" /></Field>
@@ -203,7 +236,7 @@ export default function Settings() {
       {/* ---------- Right column ---------- */}
       <div className="space-y-4 sm:space-y-5 xl:col-span-5">
         <section className="card p-5">
-          <SectionTitle icon={Sun} title="Appearance" sub="Choose how Rang Poster Co. looks on this device" />
+          <SectionTitle icon={Sun} title="Appearance" sub="Choose how OwnV!be looks on this device" />
           <div className="mt-4 grid grid-cols-3 gap-2" role="group" aria-label="Theme preference">
             {[
               { id: 'light', label: 'Light', Icon: Sun },

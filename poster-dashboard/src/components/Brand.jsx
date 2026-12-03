@@ -21,8 +21,7 @@ export function Wordmark({ compact = false }) {
     <div className="flex min-w-0 items-center gap-2.5">
       <BrandMark size={34} />
       <div className="leading-none">
-        <span className="text-[1.05rem] font-bold tracking-[-0.03em] text-ink">Rang</span>
-        <p className="mt-1 text-[0.58rem] font-semibold uppercase tracking-[0.24em] text-muted">Poster Co.</p>
+        <span className="text-[1.05rem] font-bold tracking-[-0.03em] text-ink">OwnV!be</span>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-# Rang Poster Co. — Poster Business Management Dashboard
+# OwnV!be — Poster Business Management Dashboard
 
 A full poster-stall operations app in one calm screen: sales, inventory (with per-batch print + sleeve costing), expenses, daily closing sheets and home-delivery customer orders. Built for a stall market in Surat, India — prices in ₹, brief example bills (₹60/poster, 3 posters save ₹40, 5 save ₹50).
 

@@ -1,19 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import {
-  Plus, Search, Phone, MapPin, Truck, Store, CalendarClock, Package, CircleCheck, CircleX,
-  PackageCheck, PackageOpen, Undo2, Hourglass,
-} from 'lucide-react';
-import { cn, inr, parseImportDate } from '../lib/utils';
-import { useApp, orderStatusMeta } from '../context/AppContext';
-import { inventoryView, posterOffer } from '../lib/finance';
+import { Plus, Search, Truck } from 'lucide-react';
+import { cn, parseImportDate } from '../lib/utils';
+import { useApp } from '../context/AppContext';
+import { inventoryView } from '../lib/finance';
 import { Button } from '../components/ui/button';
 import { Select } from '../components/ui/select';
-import { Badge } from '../components/ui/badge';
 import { EmptyState } from '../components/ui/empty-state';
 import { NewOrderDialog } from '../components/NewOrderDialog';
 import { CsvImport } from '../components/CsvImport';
 import { normalizePhone, validateAddress, validateName, validatePin } from '../lib/validate';
+import { DeliveryCard } from '../components/DeliveryCard';
+import { DeliveryDetailsModal } from '../components/DeliveryDetailsModal';
 
 const TABS = [
   { id: 'pending', label: 'Action queue', match: (s) => ['request-received', 'waiting-stock'].includes(s) },
@@ -32,6 +30,7 @@ export default function HomeDelivery() {
   const [method, setMethod] = useState('all');
   const [tab, setTab] = useState('pending');
   const [newOpen, setNewOpen] = useState(!!location.state?.newOrder);
+  const [selectedOrderId, setSelectedOrderId] = useState(null);
 
   useEffect(() => {
     if (location.state?.newOrder) {
@@ -43,6 +42,9 @@ export default function HomeDelivery() {
 
   const inv = useMemo(() => inventoryView(state.designs, state.sales), [state.designs, state.sales]);
   const stockById = useMemo(() => new Map(inv.map((d) => [d.id, d])), [inv]);
+  const selectedOrder = useMemo(() => state.orders.find((order) => order.id === selectedOrderId) || null, [state.orders, selectedOrderId]);
+  const openOrder = useCallback((order) => setSelectedOrderId(order.id), []);
+  const closeOrder = useCallback(() => setSelectedOrderId(null), []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -181,128 +183,23 @@ export default function HomeDelivery() {
       {filtered.length === 0 ? (
         <EmptyState icon={Truck} title="No orders here" sub="Nothing matches this view yet. New orders you create will show up here." action={<Button variant="primary" size="sm" onClick={() => setNewOpen(true)}><Plus size={14} strokeWidth={2.4} /> New order</Button>} />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
-          {filtered.map((order) => <OrderCard key={order.id} order={order} onMarkReady={markReady} onMarkDelivered={markDelivered} onMarkWaiting={markWaiting} setOrderStatus={setOrderStatus} pushToast={pushToast} stockById={stockById} navigate={navigate} />)}
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {filtered.map((order) => <DeliveryCard key={order.id} order={order} onOpen={openOrder} />)}
         </div>
       )}
 
       <NewOrderDialog open={newOpen} onClose={() => setNewOpen(false)} />
+      <DeliveryDetailsModal
+        order={selectedOrder}
+        stockById={stockById}
+        onClose={closeOrder}
+        onMarkReady={markReady}
+        onMarkDelivered={markDelivered}
+        onMarkWaiting={markWaiting}
+        setOrderStatus={setOrderStatus}
+        pushToast={pushToast}
+        navigate={navigate}
+      />
     </div>
   );
-}
-
-function OrderCard({ order, onMarkReady, onMarkDelivered, onMarkWaiting, setOrderStatus, pushToast, stockById, navigate }) {
-  const meta = orderStatusMeta[order.status] || orderStatusMeta['request-received'];
-  const MethodIcon = order.method === 'Customer Pickup' ? Store : Truck;
-  const done = order.status === 'delivered';
-  const savedPromotionCode = order.promotionCode ?? 'auto';
-  const usesGiftOffer = savedPromotionCode === 'auto' || savedPromotionCode.startsWith('buy-');
-  const offer = usesGiftOffer ? posterOffer((order.items || []).map((item) => {
-    const design = stockById.get(item.designId);
-    return { designId: item.designId, qty: item.qty, unitPrice: design?.price || 0, remaining: design?.remaining ?? 0 };
-  })) : { freeQty: 0, freeLines: [], available: true, discount: 0 };
-  const allStocked = offer.available && (order.items || []).every((i) => (stockById.get(i.designId)?.remaining ?? 0) >= i.qty);
-
-  return (
-    <article className={cn('card flex flex-col p-4', done && 'border-success/25', order.status === 'cancelled' && 'opacity-70')}>
-      {/* Top row */}
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[0.72rem] font-bold text-primary-ink">{order.id}</span>
-        <Badge tone={meta.tone}>{meta.label}</Badge>
-      </div>
-
-      {/* Customer */}
-      <div className="mt-2.5 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[0.92rem] font-semibold leading-tight text-ink">{order.customer?.name}</p>
-          <a href={`tel:${order.customer?.phone}`} className="tnum mt-0.5 inline-flex items-center gap-1 text-[0.74rem] font-semibold text-primary hover:text-primary-2"><Phone size={11} strokeWidth={2.5} />{order.customer?.phone}</a>
-          {(order.customer?.address || order.customer?.area) && (
-            <p className="mt-1 flex items-start gap-1 text-[0.7rem] leading-snug text-muted"><MapPin size={11} strokeWidth={2.2} className="mt-0.5 shrink-0" /><span className="line-clamp-1">{[order.customer?.address, order.customer?.area, order.customer?.pin].filter(Boolean).join(' · ')}</span></p>
-          )}
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-1 text-right">
-          <span className="inline-flex items-center gap-1 rounded-md bg-paper px-2 py-1 text-[0.65rem] font-semibold text-ink-2"><MethodIcon size={11} strokeWidth={2.2} />{order.method === 'Customer Pickup' ? 'Pickup' : 'Delivery'}</span>
-          <span className={cn('text-[0.65rem] font-bold', order.payment?.status === 'paid' ? 'text-success' : 'text-warning')}>{order.payment?.status === 'paid' ? 'Paid' : 'Due'} · {inr(order.payment?.amount || 0)} {order.payment?.mode}</span>
-        </div>
-      </div>
-
-      {/* Items */}
-      <div className="mt-2.5 flex flex-wrap gap-1.5">
-        {(order.items || []).map((item) => {
-          const stock = stockById.get(item.designId)?.remaining;
-          const freeQty = offer.freeLines.find((free) => free.designId === item.designId)?.qty || 0;
-          const short = stock !== undefined && stock < item.qty + freeQty;
-          return (
-            <span key={item.designId} className={cn('inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[0.7rem] font-semibold', short ? 'border-danger/20 bg-danger-soft text-danger' : 'border-line bg-card text-ink-2')}>
-              <Package size={11} strokeWidth={2.2} />{item.designId} <span className="text-faint">×</span> {item.qty}
-              {freeQty > 0 && <span className="font-semibold text-success">+{freeQty} free</span>}
-              {short && <span className="text-[0.58rem] uppercase tracking-wide">· {stock === 0 ? 'out' : `${stock} left`}</span>}
-            </span>
-          );
-        })}
-      </div>
-
-      {order.expectedDate && !done && (
-        <p className="tnum mt-2 flex items-center gap-1.5 text-[0.68rem] font-semibold text-muted"><CalendarClock size={12} strokeWidth={2.2} /> Expected {new Date(order.expectedDate).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</p>
-      )}
-
-      {/* Actions */}
-      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
-        {order.status === 'request-received' && (
-          <>
-            <Button size="sm" variant="primary" onClick={() => onMarkReady(order)} disabled={!allStocked} title={allStocked ? undefined : 'Not enough stock — move to waiting queue'}>
-              <PackageCheck size={14} /> {order.method === 'Customer Pickup' ? 'Ready for pickup' : 'Out for delivery'}
-            </Button>
-            <Button size="sm" variant="soft" onClick={() => onMarkWaiting(order)}><Hourglass size={13} /> Waiting for stock</Button>
-            <CancelButton onCancel={async () => { if (!await setOrderStatus(order.id, 'cancelled')) return; pushToast('info', 'Order cancelled', `${order.id} moved to cancelled — kept in history.`); }} />
-          </>
-        )}
-        {order.status === 'waiting-stock' && (
-          <>
-            <Button size="sm" variant="primary" onClick={() => onMarkReady(order)} disabled={!allStocked} title={allStocked ? 'Stock available — mark ready' : 'Stock not available yet'}>
-              <PackageCheck size={14} /> {allStocked ? 'Stock arrived — mark ready' : 'Awaiting stock…'}
-            </Button>
-            <CancelButton onCancel={async () => { if (!await setOrderStatus(order.id, 'cancelled')) return; pushToast('info', 'Order cancelled', `${order.id} moved to cancelled — kept in history.`); }} />
-          </>
-        )}
-        {order.status === 'ready-pickup' && (
-          <Button size="sm" variant="primary" onClick={() => onMarkDelivered(order)}><CircleCheck size={14} /> Collected — complete sale</Button>
-        )}
-        {order.status === 'out-for-delivery' && (
-          <>
-            <Button size="sm" variant="primary" onClick={() => onMarkDelivered(order)}><CircleCheck size={14} /> Delivered — complete sale</Button>
-            <Button size="sm" variant="danger" onClick={async () => { if (!await setOrderStatus(order.id, 'not-delivered')) return; pushToast('warning', 'Not delivered', `${order.id} marked unsuccessful. No sale created.`); }}><CircleX size={14} /> Not delivered</Button>
-          </>
-        )}
-        {order.status === 'not-delivered' && (
-          <>
-            <Button size="sm" variant="soft" onClick={async () => { if (!await setOrderStatus(order.id, 'out-for-delivery')) return; pushToast('info', 'Retry queued', `${order.id} back out for delivery.`); }}><Undo2 size={13} /> Retry delivery</Button>
-            <CancelButton onCancel={async () => { if (!await setOrderStatus(order.id, 'cancelled')) return; pushToast('info', 'Order cancelled', `${order.id} moved to cancelled — kept in history.`); }} />
-          </>
-        )}
-        {done && (
-          <button onClick={() => navigate('/sales', { state: { openId: order.fulfilledSaleId } })} className="inline-flex items-center gap-1.5 text-[0.74rem] font-semibold text-primary hover:text-primary-2">
-            <CircleCheck size={13} strokeWidth={2.3} /> Delivered — sold as {order.fulfilledSaleId || 'sale'} <span aria-hidden>→</span>
-          </button>
-        )}
-        {order.status === 'cancelled' && (
-          <span className="inline-flex items-center gap-1.5 text-[0.74rem] font-medium text-muted"><PackageOpen size={13} strokeWidth={2} /> Cancelled — not counted in sales or stock.</span>
-        )}
-      </div>
-    </article>
-  );
-}
-
-function CancelButton({ onCancel }) {
-  const [armed, setArmed] = useState(false);
-  if (armed) {
-    return (
-      <span className="inline-flex items-center gap-1.5">
-        <span className="text-[0.7rem] font-semibold text-muted">Cancel order?</span>
-        <Button size="sm" variant="danger" onClick={onCancel}>Yes, cancel</Button>
-        <Button size="sm" variant="ghost" onClick={() => setArmed(false)}>Keep</Button>
-      </span>
-    );
-  }
-  return <Button size="sm" variant="ghost" onClick={() => setArmed(true)}>Cancel</Button>;
 }

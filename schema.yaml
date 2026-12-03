@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
-  title: Rang Poster Co. — Poster Business Management API
+  title: OwnV!be — Poster Business Management API
   version: 1.0.0
-  description: 'REST API powering the Rang Poster Co. stall dashboard: JWT auth, inventory
+  description: 'REST API powering the OwnV!be stall dashboard: JWT auth, inventory
     with per-batch costing, atomic sales, expenses, home delivery, dashboard statistics
     and reports. All monetary values are INR (Decimal).'
 paths:

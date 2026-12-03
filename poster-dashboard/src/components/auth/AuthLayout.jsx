@@ -60,7 +60,7 @@ export default function AuthLayout() {
       <PosterWall />
       <main className="auth-panel">
         <header className="auth-brand">
-          <p className="auth-wordmark">Rang Poster Co.</p>
+          <p className="auth-wordmark">OwnV!be</p>
           <span className="auth-label">Print. Pin. Sell.</span>
         </header>
 

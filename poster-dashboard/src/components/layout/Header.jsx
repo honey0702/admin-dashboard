@@ -139,7 +139,7 @@ export function Header({ onOpenMobileNav, onOpenPalette }) {
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-[0.78rem] font-bold text-paper">{initials}</span>
               <div className="min-w-0">
                 <p className="truncate text-[0.88rem] font-semibold text-ink">{settings.ownerName || 'Owner'}</p>
-                <p className="truncate text-[0.74rem] text-muted">{settings.ownerRole || settings.businessName || 'Rang Poster Co.'}</p>
+                <p className="truncate text-[0.74rem] text-muted">{settings.ownerRole || settings.businessName || 'OwnV!be'}</p>
               </div>
             </div>
             <div className="mb-1 h-px bg-line" />

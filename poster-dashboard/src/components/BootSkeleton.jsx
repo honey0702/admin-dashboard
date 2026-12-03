@@ -4,7 +4,7 @@ import { BrandMark } from './Brand';
 /** First-paint skeleton — the whole shell, softly shimmering, ~600ms. */
 export function BootSkeleton() {
   return (
-    <div className="flex min-h-screen bg-paper font-sans" aria-busy="true" aria-label="Loading Rang Poster Co.">
+    <div className="flex min-h-screen bg-paper font-sans" aria-busy="true" aria-label="Loading OwnV!be">
       {/* Sidebar ghost */}
       <div className="sidebar-shell hidden w-[256px] shrink-0 border-r lg:flex lg:flex-col lg:p-4">
         <div className="flex h-[4.5rem] items-center gap-2.5 border-b border-line pb-4">

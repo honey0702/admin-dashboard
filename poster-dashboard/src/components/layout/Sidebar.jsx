@@ -160,7 +160,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
             <BrandMark size={mini ? 32 : 34} />
             {!mini && (
               <div className="leading-none">
-                <span className="text-[1.02rem] font-bold tracking-[-0.03em] text-[var(--sidebar-ink)]">Rang Poster Co.</span>
+                <span className="text-[1.02rem] font-bold tracking-[-0.03em] text-[var(--sidebar-ink)]">OwnV!be</span>
                 <p className="mt-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-[var(--sidebar-muted)]">Print · Pin · Sell</p>
               </div>
             )}
