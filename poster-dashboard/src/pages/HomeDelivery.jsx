@@ -4,7 +4,7 @@ import {
   Plus, Search, Phone, MapPin, Truck, Store, CalendarClock, Package, CircleCheck, CircleX,
   PackageCheck, PackageOpen, Undo2, Hourglass,
 } from 'lucide-react';
-import { cn, inr, formatTime, parseImportDate } from '../lib/utils';
+import { cn, inr, parseImportDate } from '../lib/utils';
 import { useApp, orderStatusMeta } from '../context/AppContext';
 import { inventoryView, posterOffer } from '../lib/finance';
 import { Button } from '../components/ui/button';
@@ -201,7 +201,6 @@ function OrderCard({ order, onMarkReady, onMarkDelivered, onMarkWaiting, setOrde
     const design = stockById.get(item.designId);
     return { designId: item.designId, qty: item.qty, unitPrice: design?.price || 0, remaining: design?.remaining ?? 0 };
   })) : { freeQty: 0, freeLines: [], available: true, discount: 0 };
-  const giftDiscount = Number(order.discount) > 0 ? order.discount : offer.discount;
   const allStocked = offer.available && (order.items || []).every((i) => (stockById.get(i.designId)?.remaining ?? 0) >= i.qty);
 
   return (
@@ -209,10 +208,7 @@ function OrderCard({ order, onMarkReady, onMarkDelivered, onMarkWaiting, setOrde
       {/* Top row */}
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[0.72rem] font-bold text-primary-ink">{order.id}</span>
-        <div className="flex items-center gap-2">
-          <span className="tnum text-[0.66rem] text-faint">{new Date(order.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · {formatTime(order.date)}</span>
-          <Badge tone={meta.tone}>{meta.label}</Badge>
-        </div>
+        <Badge tone={meta.tone}>{meta.label}</Badge>
       </div>
 
       {/* Customer */}
@@ -245,10 +241,6 @@ function OrderCard({ order, onMarkReady, onMarkDelivered, onMarkWaiting, setOrde
           );
         })}
       </div>
-
-      {offer.freeQty > 0 && <p className="mt-2 text-[0.68rem] font-semibold text-success">Poster offer: {offer.freeQty} free · saves {inr(giftDiscount)}</p>}
-      {savedPromotionCode.startsWith('rule-') && Number(order.discount) > 0 && <p className="mt-2 text-[0.68rem] font-semibold text-success">Discount rule applied · saves {inr(order.discount)}</p>}
-      {order.note && <p className="mt-2 rounded-md bg-warning-soft/60 px-2.5 py-1.5 text-[0.7rem] font-medium leading-snug text-warning">“{order.note}”</p>}
 
       {order.expectedDate && !done && (
         <p className="tnum mt-2 flex items-center gap-1.5 text-[0.68rem] font-semibold text-muted"><CalendarClock size={12} strokeWidth={2.2} /> Expected {new Date(order.expectedDate).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</p>

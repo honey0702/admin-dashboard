@@ -1,40 +1,58 @@
+/*
+ * Rang Poster Co. — design tokens
+ * One brand accent (#EA0044), warm neutrals, Inter everywhere.
+ * Hierarchy comes from weight, size and tracking — not extra fonts or colours.
+ */
 :root {
   color-scheme: light;
 
-  /* Core palette */
-  --studio-page: #F5F5F5;
-  --studio-card: #FFFFFF;
-  --studio-raised: #FAFAFA;
-  --studio-field: #FFFFFF;
-  --studio-border: #E7E7E7;
-  --studio-border-strong: #D4D4D4;
-  --studio-ink: #111111;
-  --studio-action: #8B001B;
+  /* Brand */
+  --studio-action: #EA0044;
+  --studio-action-hover: #C9003A;
   --studio-action-ink: #FFFFFF;
+  --studio-action-soft: #FDE8EE;
+  --studio-brass: #EA0044;      /* legacy alias used by components */
   --studio-on-brass: #FFFFFF;
-  --studio-secondary: #555555;
-  --studio-muted: #888888;
-  --studio-sidebar: #111111;
-  --studio-sidebar-icon: #A7A7A7;
-  --studio-brass: #8B001B;
-  --studio-good: #287348;
-  --studio-warning: #A46400;
-  --studio-danger: #C62828;
-  --studio-on-ink: #FFFFFF;
-  --studio-good-soft: #EAF4EE;
-  --studio-warning-soft: #FBF2E4;
-  --studio-danger-soft: #FBEAEA;
-  --studio-sidebar-line: #303030;
-  --studio-overlay: rgb(0 0 0 / 48%);
 
-  /* Type, spacing, shape, and motion */
-  --studio-font-display: "Newsreader", Georgia, "Times New Roman", serif;
-  --studio-font-body: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  /* Surfaces — warm off-white paper */
+  --studio-page: #F6F4F0;
+  --studio-card: #FFFFFF;
+  --studio-raised: #F1EEE9;
+  --studio-field: #FFFFFF;
+  --studio-border: #E7E2DA;
+  --studio-border-strong: #D3CCC1;
+
+  /* Text */
+  --studio-ink: #161514;
+  --studio-secondary: #57534E;
+  --studio-muted: #8A847C;
+  --studio-on-ink: #FFFFFF;
+
+  /* Sidebar — deep charcoal in both themes */
+  --studio-sidebar: #141312;
+  --studio-sidebar-raised: #1F1D1B;
+  --studio-sidebar-line: #2A2826;
+  --studio-sidebar-icon: #9C968E;
+
+  /* Status */
+  --studio-good: #1F7A4A;
+  --studio-warning: #9A5B00;
+  --studio-danger: #D1003C;
+  --studio-good-soft: #E7F3EC;
+  --studio-warning-soft: #FAF0E0;
+  --studio-danger-soft: #FCE9EE;
+  --studio-overlay: rgb(20 19 18 / 52%);
+
+  /* Type — Inter only */
+  --studio-font-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --studio-font-display: var(--studio-font-body);
   --studio-font-size-xs: 0.6875rem;
   --studio-font-size-sm: 0.8125rem;
   --studio-font-size-md: 0.9375rem;
   --studio-font-size-lg: 1.125rem;
   --studio-font-size-xl: 1.5rem;
+
+  /* Space, shape, depth, motion */
   --studio-space-1: 0.25rem;
   --studio-space-2: 0.5rem;
   --studio-space-3: 0.75rem;
@@ -42,41 +60,45 @@
   --studio-space-5: 1.5rem;
   --studio-space-6: 2rem;
   --studio-radius-sm: 8px;
-  --studio-radius: 12px;
+  --studio-radius: 14px;
   --studio-radius-pill: 999px;
-  --studio-shadow-card: 0 2px 10px rgb(17 17 17 / 4%);
-  --studio-shadow-lift: 0 12px 28px rgb(17 17 17 / 8%);
-  --studio-shadow-pop: 0 20px 56px rgb(17 17 17 / 16%);
+  --studio-shadow-card: 0 1px 0 rgb(22 21 20 / 3%), 0 1px 2px rgb(22 21 20 / 4%);
+  --studio-shadow-lift: 0 1px 0 rgb(22 21 20 / 3%), 0 14px 32px -12px rgb(22 21 20 / 16%);
+  --studio-shadow-pop: 0 28px 64px -20px rgb(22 21 20 / 32%);
+  --studio-ease: cubic-bezier(.22, 1, .36, 1);
   --studio-transition: 160ms;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --studio-page: #151515;
-  --studio-card: #202020;
-  --studio-raised: #292929;
-  --studio-field: #242424;
-  --studio-border: #353535;
-  --studio-border-strong: #4A4A4A;
-  --studio-ink: #F5F5F5;
-  --studio-action: #8B001B;
-  --studio-action-ink: #FFFFFF;
-  --studio-on-brass: #FFFFFF;
-  --studio-secondary: #C2C2C2;
-  --studio-muted: #929292;
-  --studio-sidebar: #101010;
-  --studio-sidebar-icon: #A7A7A7;
-  --studio-brass: #8B001B;
-  --studio-good: #71B78E;
-  --studio-warning: #D4A04D;
-  --studio-danger: #F08080;
-  --studio-on-ink: #FFFFFF;
-  --studio-good-soft: #20352A;
-  --studio-warning-soft: #392E1D;
-  --studio-danger-soft: #3D2424;
-  --studio-sidebar-line: #303030;
+  --studio-action: #FF1F5A;       /* lifted slightly so it holds contrast on charcoal */
+  --studio-action-hover: #FF4775;
+  --studio-action-soft: #3A1520;
+  --studio-brass: #FF1F5A;
+
+  --studio-page: #121110;
+  --studio-card: #1A1918;
+  --studio-raised: #232120;
+  --studio-field: #1E1C1B;
+  --studio-border: #2E2B29;
+  --studio-border-strong: #423E3A;
+
+  --studio-ink: #F4F1EC;
+  --studio-secondary: #BDB6AC;
+  --studio-muted: #8C857C;
+
+  --studio-sidebar: #0D0C0B;
+  --studio-sidebar-raised: #1A1817;
+  --studio-sidebar-line: #242220;
+
+  --studio-good: #6CC193;
+  --studio-warning: #E0A852;
+  --studio-danger: #FF4D7A;
+  --studio-good-soft: #17291F;
+  --studio-warning-soft: #33271A;
+  --studio-danger-soft: #3A1621;
   --studio-overlay: rgb(0 0 0 / 66%);
-  --studio-shadow-card: 0 2px 12px rgb(0 0 0 / 12%);
-  --studio-shadow-lift: 0 12px 28px rgb(0 0 0 / 24%);
-  --studio-shadow-pop: 0 20px 56px rgb(0 0 0 / 42%);
+  --studio-shadow-card: 0 1px 0 rgb(0 0 0 / 20%);
+  --studio-shadow-lift: 0 16px 36px -14px rgb(0 0 0 / 60%);
+  --studio-shadow-pop: 0 28px 64px -18px rgb(0 0 0 / 70%);
 }

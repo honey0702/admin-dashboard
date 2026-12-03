@@ -17,7 +17,7 @@ export function RecentSales() {
   return (
     <section className="card p-5 sm:p-5" aria-label="Recent transactions">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-[0.94rem] font-semibold tracking-tight text-ink">Recent sales</h2>
+        <h2 className="text-[1.05rem] font-bold tracking-[-0.02em] text-ink">Recent sales</h2>
         <button onClick={() => navigate('/sales')} className="group inline-flex items-center gap-1 text-[0.72rem] font-semibold text-primary transition-colors hover:text-primary-2">
           View all <ArrowRight size={13} strokeWidth={2.4} className="transition-transform duration-150 group-hover:translate-x-0.5" />
         </button>

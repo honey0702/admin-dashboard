@@ -269,7 +269,7 @@ export default function Settings() {
 function SectionTitle({ icon: Icon, title, sub }) {
   return (
     <div>
-      <h2 className="flex items-center gap-2 text-[0.9rem] font-semibold tracking-tight text-ink"><Icon size={16} strokeWidth={2} className="text-primary" />{title}</h2>
+      <h2 className="flex items-center gap-2 text-[1.05rem] font-bold tracking-[-0.02em] text-ink"><Icon size={16} strokeWidth={2} className="text-primary" />{title}</h2>
       {sub && <p className="mt-0.5 text-[0.7rem] text-muted">{sub}</p>}
     </div>
   );

@@ -12,7 +12,7 @@ function ChartTip({ active, payload }) {
   const point = payload[0].payload;
   const date = new Date(point.date).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
   return (
-    <div className="rounded-md border border-line bg-card px-3 py-2 ">
+    <div className="rounded-lg border border-line bg-card px-3 py-2 shadow-lift">
       <p className="text-[0.64rem] font-bold uppercase tracking-[0.1em] text-muted">{date}</p>
       <p className="tnum mt-0.5 text-[0.92rem] font-semibold text-ink">{inr(point.revenue)}</p>
     </div>
@@ -27,7 +27,12 @@ export function SalesChart({ className, days = 30, onDaysChange }) {
   return (
     <section className={`card flex flex-col p-5 sm:p-6 ${className || ''}`} aria-label="Sales trend">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="text-[0.95rem] font-semibold tracking-tight text-ink">Sales trend</h2>
+        <div>
+          <h2 className="text-[1.05rem] font-bold tracking-[-0.02em] text-ink">Sales trend</h2>
+          <p className="mt-1 text-[0.8rem] text-muted">
+            <span className="tnum font-semibold text-ink">{inr(data.reduce((sum, point) => sum + point.revenue, 0))}</span> net revenue in this period
+          </p>
+        </div>
         <Select className="w-32" value={days} onChange={(event) => onDaysChange?.(Number(event.target.value))} aria-label="Sales period">
           <option value={1}>Today</option>
           <option value={7}>7 days</option>
@@ -49,8 +54,8 @@ export function SalesChart({ className, days = 30, onDaysChange }) {
               type="monotone"
               dataKey="revenue"
               name="Net revenue"
-              stroke="var(--studio-ink)"
-              strokeWidth={1.5}
+              stroke="var(--studio-action)"
+              strokeWidth={2}
               dot={false}
               activeDot={{ r: 3.5, strokeWidth: 1, fill: 'var(--studio-brass)', stroke: 'var(--studio-card)' }}
               animationDuration={150}

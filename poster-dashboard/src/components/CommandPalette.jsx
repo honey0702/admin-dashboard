@@ -137,7 +137,7 @@ export function CommandPalette({ open, onClose }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-            className="relative flex max-h-[62vh] w-full max-w-xl flex-col overflow-hidden rounded-md border border-line bg-card"
+            className="relative flex max-h-[62vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-pop"
           >
             <div className="flex items-center gap-3 border-b border-line px-4">
               <Search size={17} className="shrink-0 text-muted" strokeWidth={2} />

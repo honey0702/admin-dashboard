@@ -1,7 +1,7 @@
 .new-sale-page {
   --sale-accent: var(--studio-action);
-  --sale-shadow: 0 12px 32px rgb(17 17 17 / 6%);
-  --sale-shadow-hover: 0 16px 34px rgb(17 17 17 / 11%);
+  --sale-shadow: var(--studio-shadow-card);
+  --sale-shadow-hover: var(--studio-shadow-lift);
 }
 
 :root[data-theme="dark"] .new-sale-page {
@@ -10,14 +10,14 @@
 }
 
 .new-sale-toolbar { box-shadow: var(--sale-shadow); }
-.new-sale-search { border-radius: 10px; box-shadow: inset 0 1px 2px rgb(17 17 17 / 3%); }
+.new-sale-search { border-radius: 12px; box-shadow: inset 0 1px 2px rgb(17 17 17 / 3%); }
 .new-sale-search:focus { border-color: var(--sale-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sale-accent) 13%, transparent); }
 .new-sale-categories { scrollbar-width: none; mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%); }
 .new-sale-categories::-webkit-scrollbar { display: none; }
 .new-sale-categories .chip { border-radius: 999px; padding-inline: 0.9rem; }
-.new-sale-categories .chip-active { color: #fff; background: var(--sale-accent); border-color: var(--sale-accent); }
+.new-sale-categories .chip-active { color: var(--studio-action-ink); background: var(--sale-accent); border-color: var(--sale-accent); }
 
-.poster-card { border-radius: 12px; box-shadow: var(--sale-shadow); transition: transform 180ms cubic-bezier(.2,.75,.25,1), border-color 180ms ease, box-shadow 180ms ease; }
+.poster-card { border-radius: 14px; box-shadow: var(--studio-shadow-card); transition: transform 180ms cubic-bezier(.2,.75,.25,1), border-color 180ms ease, box-shadow 180ms ease; }
 .poster-card:not(.is-sold-out):hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--sale-accent) 35%, var(--studio-border)); box-shadow: var(--sale-shadow-hover); }
 .poster-card:focus-within { outline: 2px solid var(--sale-accent); outline-offset: 2px; }
 .poster-card.is-sold-out { opacity: 0.62; box-shadow: none; }
@@ -25,10 +25,10 @@
 .poster-art::before, .poster-art::after { position: absolute; content: ""; border: 1px solid color-mix(in srgb, var(--sale-accent) 27%, transparent); transform: rotate(-14deg); }
 .poster-art::before { width: 56px; height: 78px; border-radius: 2px; }
 .poster-art::after { width: 36px; height: 56px; border-radius: 1px; }
-.poster-art-mark { z-index: 1; color: var(--sale-accent); font: 500 1.2rem/1 var(--studio-font-display); }
+.poster-art-mark { z-index: 1; color: var(--sale-accent); font: 750 1.15rem/1 var(--studio-font-body); letter-spacing: -0.03em; }
 .poster-sold-badge { position: absolute; z-index: 2; right: 8px; top: 8px; border-radius: 999px; background: var(--studio-ink); padding: 4px 8px; color: var(--studio-card); font-size: 0.59rem; font-weight: 700; letter-spacing: 0.04em; }
-.poster-add { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid var(--sale-accent); border-radius: 8px; background: var(--sale-accent); color: #fff; transition: transform 150ms ease, background 150ms ease; }
-.poster-add:hover { transform: scale(1.04); background: color-mix(in srgb, var(--sale-accent) 86%, #000); }
+.poster-add { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid var(--sale-accent); border-radius: 8px; background: var(--sale-accent); color: var(--studio-action-ink); transition: transform 150ms ease, background 150ms ease; }
+.poster-add:hover { transform: scale(1.04); background: var(--studio-action-hover); }
 .poster-stepper { display: inline-flex; height: 40px; align-items: center; gap: 2px; border: 1px solid var(--studio-border-strong); border-radius: 8px; background: var(--studio-card); }
 .poster-stepper button { display: grid; width: 32px; height: 36px; place-items: center; border-radius: 6px; color: var(--studio-ink); }
 .poster-stepper button:hover { color: var(--sale-accent); background: var(--studio-raised); }
@@ -43,12 +43,12 @@
 .profit-details summary { width: fit-content; cursor: pointer; color: var(--studio-secondary); font-size: 0.68rem; font-weight: 600; }
 .profit-details summary:hover { color: var(--sale-accent); }
 .new-sale-checkout .field:focus { border-color: var(--sale-accent); }
-.sale-complete-button { border-radius: 8px !important; background: var(--sale-accent) !important; color: #fff !important; }
-.sale-complete-button:not(:disabled):hover { background: color-mix(in srgb, var(--sale-accent) 86%, #000) !important; }
+.sale-complete-button { border-radius: 12px !important; background: var(--sale-accent) !important; color: var(--studio-action-ink) !important; }
+.sale-complete-button:not(:disabled):hover { background: var(--studio-action-hover) !important; }
 .new-sale-checkout button:focus-visible, .poster-card button:focus-visible { outline: 2px solid var(--sale-accent); outline-offset: 2px; }
 .new-sale-checkout > .card { box-shadow: var(--sale-shadow); border-radius: 12px; }
 .new-sale-checkout [aria-label="Poster offers"] { max-height: 22rem; overflow-y: auto; }
-.new-sale-checkout [aria-label="Payment method"] button[aria-pressed="true"] { border-color: var(--sale-accent); background: var(--sale-accent); color: #fff; }
+.new-sale-checkout [aria-label="Payment method"] button[aria-pressed="true"] { border-color: var(--sale-accent); background: var(--sale-accent); color: var(--studio-action-ink); }
 .new-sale-checkout button:disabled { opacity: 0.48; }
 
 body:has(.new-sale-page) .sidebar-shell [aria-current="page"] > span:first-child { background: var(--sale-accent); }

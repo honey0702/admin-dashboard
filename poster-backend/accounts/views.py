@@ -9,7 +9,6 @@ from rest_framework_simplejwt.views import TokenRefreshView
 from drf_spectacular.utils import extend_schema
 
 from core.responses import ok
-from .models import User
 from .permissions import IsOwner
 from .serializers import ChangePasswordSerializer, RegisterSerializer, UserSerializer
 
@@ -34,20 +33,15 @@ class LoginView(APIView):
         }, 'Signed in successfully')
 
 
-@extend_schema(tags=['Auth'], summary='Create the first owner account', request=RegisterSerializer)
+@extend_schema(tags=['Auth'], summary='Create an owner account', request=RegisterSerializer)
 class SignupView(APIView):
-    """Public first-run signup. Later accounts must be created by an owner."""
+    """Public sign-up for an owner account."""
     permission_classes = [AllowAny]
 
     def post(self, request):
         from django.db import transaction
 
         with transaction.atomic():
-            if User.objects.exists():
-                return Response(
-                    {'success': False, 'message': 'Sign-up is closed because this business already has an account. Please sign in or contact the owner.'},
-                    status=403,
-                )
             serializer = RegisterSerializer(data=request.data)
             serializer.is_valid(raise_exception=True)
             user = serializer.save(role='owner')

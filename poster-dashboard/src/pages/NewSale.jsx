@@ -262,7 +262,7 @@ export default function NewSale() {
           <div className="flex shrink-0 items-center justify-between gap-3 bg-ink px-4 py-3.5 text-paper sm:px-5">
             <div>
               <p className="text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-paper/65">Checkout</p>
-              <h2 className="mt-0.5 flex items-center gap-2 text-[0.94rem] font-semibold"><ReceiptText size={16} strokeWidth={1.7} /> Current sale</h2>
+              <h2 className="mt-0.5 flex items-center gap-2 text-[1.05rem] font-bold tracking-[-0.02em]"><ReceiptText size={16} strokeWidth={1.7} /> Current sale</h2>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-right text-[0.69rem] leading-tight text-paper/75"><span className="block tnum text-[0.86rem] font-semibold text-paper">{num(paidPosters)}</span>selected</span>

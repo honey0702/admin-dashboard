@@ -24,7 +24,7 @@ export function ToastViewport() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, x: 48, transition: { duration: 0.18 } }}
               transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-              className="pointer-events-auto flex items-start gap-3 rounded-md border border-line bg-card p-3 "
+              className="pointer-events-auto flex items-start gap-3 rounded-xl border border-line bg-card p-3.5 shadow-lift"
               role="status"
             >
               <span className={cn('mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md', cls)}>

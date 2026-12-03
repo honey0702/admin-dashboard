@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  Menu, Search, Plus, Truck,
+  Menu, Search, Plus, Truck, ChevronDown,
   Settings, LogOut, Download,
   Sun, Moon, Monitor,
 } from 'lucide-react';
@@ -41,7 +41,9 @@ function DropdownPanel({ open, children, className }) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 4, scale: 0.98 }}
           transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          className={cn('absolute right-0 z-50 mt-2 overflow-hidden rounded-md border border-line bg-card', className)}
+          style={{ transformOrigin: 'top right' }}
+          className={cn('absolute right-0 z-50 mt-2 overflow-hidden rounded-xl border border-line bg-card shadow-pop', className)}
+          role="menu"
         >
           {children}
         </motion.div>
@@ -49,6 +51,8 @@ function DropdownPanel({ open, children, className }) {
     </AnimatePresence>
   );
 }
+
+const itemCls = 'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[0.83rem] font-medium text-ink-2 transition-colors hover:bg-elevated hover:text-ink';
 
 export function Header({ onOpenMobileNav, onOpenPalette }) {
   const { pathname } = useLocation();
@@ -66,73 +70,100 @@ export function Header({ onOpenMobileNav, onOpenPalette }) {
   useEffect(() => {
     setProfileOpen(false);
   }, [pathname]);
+  useEffect(() => {
+    if (!profileOpen) return;
+    const onKey = (e) => e.key === 'Escape' && setProfileOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [profileOpen]);
 
   const initials = (settings.ownerName || 'R P').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   const ThemeIcon = theme === 'dark' ? Moon : theme === 'light' ? Sun : Monitor;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-paper">
-      <div className="mx-auto flex h-[4.5rem] max-w-[1640px] items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-10 2xl:px-12">
+    <header className="sticky top-0 z-30 border-b border-line bg-paper/85 backdrop-blur-md supports-[backdrop-filter]:bg-paper/75">
+      <div className="mx-auto flex h-[4.75rem] max-w-[1640px] items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-10 2xl:px-12">
         {/* Mobile nav trigger */}
         <button
           onClick={onOpenMobileNav}
           aria-label="Open menu"
-          className="rounded-md p-2 text-ink-2 transition-colors duration-150 hover:bg-elevated hover:text-ink lg:hidden"
+          className="-ml-1 flex h-10 w-10 items-center justify-center rounded-[10px] text-ink-2 transition-colors duration-150 hover:bg-elevated hover:text-ink lg:hidden"
         >
           <Menu size={20} strokeWidth={1.9} />
         </button>
 
         {/* Page title and date */}
         <div className="min-w-0 flex-1">
-          <p className="hidden truncate text-[0.68rem] text-muted sm:block">{fullDate(now)}</p>
-          <h1 className="truncate font-display text-[1.25rem] font-medium leading-tight tracking-tight text-ink sm:text-[1.45rem]">
+          <p className="eyebrow hidden truncate sm:block">{fullDate(now)}</p>
+          <h1 className="truncate text-[1.3rem] font-bold leading-tight tracking-[-0.03em] text-ink sm:mt-0.5 sm:text-[1.6rem]">
             {title}
           </h1>
         </div>
 
+        {/* Search (opens command palette) */}
+        <button
+          onClick={onOpenPalette}
+          aria-label="Search (Ctrl+K)"
+          title="Search (Ctrl+K)"
+          className="hidden h-10 w-56 items-center gap-2.5 rounded-[10px] border border-line bg-card px-3 text-[0.82rem] text-faint shadow-card transition-colors hover:border-line-2 hover:text-ink-2 xl:flex"
+        >
+          <Search size={16} strokeWidth={1.8} />
+          <span className="flex-1 text-left">Search…</span>
+          <span className="kbd">Ctrl K</span>
+        </button>
+        <button onClick={onOpenPalette} aria-label="Search (Ctrl+K)" title="Search (Ctrl+K)" className="flex h-10 w-10 items-center justify-center rounded-[10px] text-ink-2 transition-colors hover:bg-elevated hover:text-ink xl:hidden">
+          <Search size={18} strokeWidth={1.8} />
+        </button>
+
         {/* Quick actions */}
         <div className="hidden items-center gap-2 md:flex">
           <Button variant="outline" onClick={() => navigate('/home-delivery', { state: { newOrder: true } })}>
-            <Truck size={16} strokeWidth={2} /> <span className="hidden lg:inline">Home Delivery</span>
+            <Truck size={16} strokeWidth={1.9} /> <span className="hidden lg:inline">Home Delivery</span>
           </Button>
           {pathname !== '/sales/new' && <Button variant="primary" onClick={() => navigate('/sales/new')}>
             <Plus size={16} strokeWidth={2.4} /> New Sale
           </Button>}
         </div>
 
-        {/* Open the command palette */}
-        <button onClick={onOpenPalette} aria-label="Search (Ctrl+K)" title="Search (Ctrl+K)" className="flex h-10 w-10 items-center justify-center rounded-md text-ink-2 transition-colors hover:bg-elevated hover:text-ink">
-          <Search size={18} strokeWidth={1.5} />
-        </button>
-
-        {/* Divider + profile */}
-        <div className="hidden h-6 w-px bg-line-2 sm:block" />
+        {/* Profile */}
+        <div className="hidden h-7 w-px bg-line sm:block" />
         <div className="relative" ref={profileRef}>
-          <button onClick={() => setProfileOpen((v) => !v)} className="flex items-center rounded-md p-1 transition-colors hover:bg-elevated" aria-haspopup="true" aria-expanded={profileOpen}>
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-[0.72rem] font-bold tracking-wide text-on-ink">
+          <button onClick={() => setProfileOpen((v) => !v)} className="flex items-center gap-2 rounded-full p-1 pr-1 transition-colors hover:bg-elevated sm:pr-2" aria-haspopup="menu" aria-expanded={profileOpen} aria-label="Account menu">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-[0.72rem] font-bold tracking-wide text-paper">
               {initials}
             </span>
+            <ChevronDown size={14} strokeWidth={2} className={cn('hidden text-faint transition-transform sm:block', profileOpen && 'rotate-180')} />
           </button>
-          <DropdownPanel open={profileOpen} className="w-56 py-1.5">
+          <DropdownPanel open={profileOpen} className="w-64 p-1.5">
+            <div className="flex items-center gap-3 px-3 pb-3 pt-2.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-[0.78rem] font-bold text-paper">{initials}</span>
+              <div className="min-w-0">
+                <p className="truncate text-[0.88rem] font-semibold text-ink">{settings.ownerName || 'Owner'}</p>
+                <p className="truncate text-[0.74rem] text-muted">{settings.ownerRole || settings.businessName || 'Rang Poster Co.'}</p>
+              </div>
+            </div>
+            <div className="mb-1 h-px bg-line" />
             <button
+              role="menuitem"
               onClick={() => setTheme(theme === 'system' ? 'light' : theme === 'light' ? 'dark' : 'system')}
-              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-[0.82rem] font-medium text-ink-2 transition-colors hover:bg-paper hover:text-ink"
+              className={itemCls}
               aria-label={`Theme preference: ${theme}. Click to change.`}
             >
-              <ThemeIcon size={15} strokeWidth={1.9} /> Theme: {theme[0].toUpperCase() + theme.slice(1)}
+              <ThemeIcon size={15} strokeWidth={1.9} /> Theme
+              <span className="ml-auto rounded-md bg-elevated px-1.5 py-0.5 text-[0.68rem] font-semibold text-muted">{theme[0].toUpperCase() + theme.slice(1)}</span>
             </button>
-            <div className="my-1.5 h-px bg-line" />
-            <button onClick={() => { setProfileOpen(false); navigate('/settings'); }} className="flex w-full items-center gap-2.5 px-3.5 py-2 text-[0.82rem] font-medium text-ink-2 transition-colors hover:bg-paper hover:text-ink">
+            <button role="menuitem" onClick={() => { setProfileOpen(false); navigate('/settings'); }} className={itemCls}>
               <Settings size={15} strokeWidth={1.9} /> Shop settings
             </button>
             <button
+              role="menuitem"
               onClick={() => { setProfileOpen(false); downloadJSON('rang-poster-co-backup.json', state); pushToast('success', 'Backup downloaded', 'A JSON snapshot of all data was saved.'); }}
-              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-[0.82rem] font-medium text-ink-2 transition-colors hover:bg-paper hover:text-ink"
+              className={itemCls}
             >
               <Download size={15} strokeWidth={1.9} /> Export backup
             </button>
-            <div className="my-1.5 h-px bg-line" />
-            <button onClick={() => { setProfileOpen(false); logout(); }} className="flex w-full items-center gap-2.5 px-3.5 py-2 text-[0.82rem] font-medium text-danger transition-colors hover:bg-danger-soft/50">
+            <div className="my-1 h-px bg-line" />
+            <button role="menuitem" onClick={() => { setProfileOpen(false); logout(); }} className={cn(itemCls, 'text-danger hover:bg-danger-soft hover:text-danger')}>
               <LogOut size={15} strokeWidth={1.9} /> Sign out
             </button>
           </DropdownPanel>

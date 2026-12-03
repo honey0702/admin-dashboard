@@ -9,17 +9,26 @@ import { cn, inr } from '../../lib/utils';
 import { useApp } from '../../context/AppContext';
 import { salesInRange, totals } from '../../lib/finance';
 import { BrandMark } from '../Brand';
-import { Button } from '../ui/button';
 
-const NAV = [
-  { to: '/', label: 'Overview', icon: LayoutDashboard },
-  { to: '/inventory', label: 'Inventory', icon: Boxes },
-  { to: '/sales', label: 'Sales', icon: ReceiptText },
-  { to: '/home-delivery', label: 'Home Delivery', icon: Truck, badge: 'orders' },
-  { to: '/expenses', label: 'Expenses', icon: Wallet },
-  { to: '/daily-summary', label: 'Daily Summary', icon: CalendarDays },
-  { to: '/settings', label: 'Settings', icon: Settings },
+const GROUPS = [
+  {
+    label: 'Shop floor',
+    items: [
+      { to: '/', label: 'Overview', icon: LayoutDashboard },
+      { to: '/sales', label: 'Sales', icon: ReceiptText },
+      { to: '/home-delivery', label: 'Home Delivery', icon: Truck, badge: 'orders' },
+    ],
+  },
+  {
+    label: 'Back office',
+    items: [
+      { to: '/inventory', label: 'Inventory', icon: Boxes },
+      { to: '/expenses', label: 'Expenses', icon: Wallet },
+      { to: '/daily-summary', label: 'Daily Summary', icon: CalendarDays },
+    ],
+  },
 ];
+const SETTINGS = { to: '/settings', label: 'Settings', icon: Settings };
 
 function useMonthNet() {
   const { state } = useApp();
@@ -30,57 +39,67 @@ function useMonthNet() {
   }, [state.sales]);
 }
 
-function NavItems({ collapsed, indicatorId, onNavigate }) {
+function NavItem({ item, active, collapsed, badge, onClick }) {
+  const Icon = item.icon;
+  return (
+    <button
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      title={collapsed ? item.label : undefined}
+      className={cn(
+        'group relative flex h-10 w-full items-center gap-3 rounded-[10px] px-3 text-[0.84rem] font-medium tracking-[-0.01em] outline-none transition-colors duration-150',
+        active
+          ? 'bg-[var(--sidebar-raised)] text-[var(--sidebar-ink)]'
+          : 'text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-raised)]/60 hover:text-[var(--sidebar-ink)]',
+        collapsed && 'justify-center px-0',
+      )}
+    >
+      {active && <span className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-primary" aria-hidden="true" />}
+      <Icon size={18} strokeWidth={active ? 2 : 1.6} className={cn('shrink-0 transition-colors', active ? 'text-primary' : 'group-hover:text-[var(--sidebar-ink)]')} />
+      {!collapsed && <span className="truncate">{item.label}</span>}
+      {!collapsed && badge && (
+        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[0.65rem] font-bold text-white tnum">{badge}</span>
+      )}
+      {collapsed && badge && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary ring-2 ring-[var(--sidebar-bg)]" />}
+      {collapsed && (
+        <span className="pointer-events-none absolute left-full z-50 ml-3 -translate-x-1 whitespace-nowrap rounded-lg bg-[#F4F1EC] px-2.5 py-1.5 text-[0.74rem] font-semibold text-[#161514] opacity-0 shadow-lg transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
+          {item.label}
+        </span>
+      )}
+    </button>
+  );
+}
+
+function NavItems({ collapsed, onNavigate }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { state } = useApp();
   const pendingOrders = state.orders.filter((o) => ['request-received', 'waiting-stock'].includes(o.status)).length;
-
   const isActive = (to) => (to === '/' ? pathname === '/' : pathname.startsWith(to));
+  const go = (to) => { navigate(to); onNavigate?.(); };
 
   return (
-    <nav className="flex flex-col gap-0.5 px-3" aria-label="Primary">
-      {NAV.map((item) => {
-        const active = isActive(item.to);
-        const Icon = item.icon;
-        const badge = item.badge === 'orders' && pendingOrders > 0 ? pendingOrders : null;
-        return (
-          <button
-            key={item.to}
-            onClick={() => {
-              navigate(item.to);
-              onNavigate?.();
-            }}
-            aria-current={active ? 'page' : undefined}
-            className={cn(
-              'group relative flex h-11 items-center gap-3 rounded-md px-2.5 text-[0.83rem] font-medium outline-none transition-colors duration-150',
-              active ? 'text-ink' : 'text-ink-2 hover:bg-elevated hover:text-ink',
-              collapsed && 'justify-center px-0',
-            )}
-            title={collapsed ? item.label : undefined}
-          >
-            {active && (
-              <span className="absolute inset-y-2 left-0 w-0.5 bg-brass" />
-            )}
-            <span className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center">
-              <Icon size={19} strokeWidth={1.5} className={active ? 'text-brass' : 'text-muted transition-colors group-hover:text-ink'} />
-            </span>
-            {!collapsed && <span className="relative z-10 truncate">{item.label}</span>}
-            {!collapsed && badge && (
-              <span className="relative z-10 ml-auto flex h-5 min-w-5 items-center justify-center rounded-md bg-elevated px-1.5 text-[0.62rem] font-bold text-ink">
-                {badge}
-              </span>
-            )}
-            {collapsed && badge && <span className="absolute right-1.5 top-1.5 z-10 h-2 w-2 rounded-full bg-primary" />}
-            {/* Collapsed hover tooltip */}
-            {collapsed && (
-              <span className="pointer-events-none absolute left-full z-50 ml-3 -translate-x-1 whitespace-nowrap rounded-md bg-card px-2.5 py-1.5 text-[0.72rem] font-medium text-ink opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100">
-                {item.label}
-              </span>
-            )}
-          </button>
-        );
-      })}
+    <nav className="flex flex-col gap-6 px-3" aria-label="Primary">
+      {GROUPS.map((group) => (
+        <div key={group.label} className="flex flex-col gap-0.5">
+          {collapsed
+            ? <span className="mx-auto mb-2 h-px w-6 bg-[var(--sidebar-line)]" aria-hidden="true" />
+            : <p className="mb-2 px-3 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-[var(--sidebar-muted)]/70">{group.label}</p>}
+          {group.items.map((item) => (
+            <NavItem
+              key={item.to}
+              item={item}
+              active={isActive(item.to)}
+              collapsed={collapsed}
+              badge={item.badge === 'orders' && pendingOrders > 0 ? pendingOrders : null}
+              onClick={() => go(item.to)}
+            />
+          ))}
+        </div>
+      ))}
+      <div className="flex flex-col gap-0.5">
+        <NavItem item={SETTINGS} active={isActive(SETTINGS.to)} collapsed={collapsed} onClick={() => go(SETTINGS.to)} />
+      </div>
     </nav>
   );
 }
@@ -94,21 +113,21 @@ function BreakEvenMini({ collapsed }) {
   if (collapsed) {
     return (
       <div className="flex justify-center px-3 pb-2">
-        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary-soft text-primary" title={`Break-even: ${inr(monthNet)} of ${inr(target)}`}>
+        <div className="relative flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--sidebar-raised)] text-primary" title={`Break-even: ${inr(monthNet)} of ${inr(target)}`}>
           <Target size={17} strokeWidth={1.9} />
         </div>
       </div>
     );
   }
   return (
-    <div className="mx-3 mb-2 rounded-md border border-line bg-card p-3">
+    <div className="mx-3 mb-3 rounded-xl border border-[var(--sidebar-line)] bg-[var(--sidebar-raised)] p-3.5">
       <div className="flex items-center justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-[0.66rem] font-bold uppercase tracking-[0.09em] text-muted">
+        <p className="flex items-center gap-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-[var(--sidebar-muted)]">
           <Target size={12} strokeWidth={2.2} className="text-primary" /> Break-even
         </p>
-        <span className="text-[0.68rem] font-semibold tnum text-ink-2">{Math.round(progress)}%</span>
+        <span className="text-[0.75rem] font-bold tnum text-[var(--sidebar-ink)]">{Math.round(progress)}%</span>
       </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
+      <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-[var(--sidebar-line)]">
         <motion.div
           className="h-full rounded-full bg-primary"
           initial={{ width: 0 }}
@@ -116,8 +135,8 @@ function BreakEvenMini({ collapsed }) {
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
         />
       </div>
-      <p className="mt-1.5 text-[0.68rem] leading-snug text-muted tnum">
-        {inr(monthNet)} <span className="text-faint">of</span> {inr(target)} <span className="text-faint">this month</span>
+      <p className="mt-2 text-[0.7rem] leading-snug tnum text-[var(--sidebar-muted)]">
+        <span className="font-semibold text-[var(--sidebar-ink)]">{inr(monthNet)}</span> of {inr(target)} this month
       </p>
     </div>
   );
@@ -131,60 +150,67 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
     return () => window.removeEventListener('keydown', onKey);
   }, [onCloseMobile]);
 
-  const body = (indicatorId, isMobile) => (
-    <div className="flex h-full flex-col">
-      {/* Brand */}
-      <div className={cn('flex h-[4.5rem] shrink-0 items-center border-b border-line px-4', collapsed ? 'justify-center px-2' : 'justify-between')}>
-        {collapsed ? (
-          <BrandMark size={30} />
-        ) : (
-          <div className="flex items-center gap-2.5">
-            <BrandMark size={32} />
-            <div className="leading-none">
-              <span className="font-display text-[1.22rem] font-semibold tracking-tight text-ink">Rang</span>
-              <p className="mt-[3px] text-[0.52rem] font-bold uppercase tracking-[0.34em] text-muted">Poster Co.</p>
-            </div>
+  const body = (isMobile) => {
+    const mini = collapsed && !isMobile;
+    return (
+      <div className="flex h-full flex-col">
+        {/* Brand */}
+        <div className={cn('flex h-[4.5rem] shrink-0 items-center px-5', mini ? 'justify-center px-2' : 'justify-between')}>
+          <div className="flex items-center gap-3">
+            <BrandMark size={mini ? 32 : 34} />
+            {!mini && (
+              <div className="leading-none">
+                <span className="text-[1.02rem] font-bold tracking-[-0.03em] text-[var(--sidebar-ink)]">Rang Poster Co.</span>
+                <p className="mt-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-[var(--sidebar-muted)]">Print · Pin · Sell</p>
+              </div>
+            )}
           </div>
-        )}
-        {isMobile && (
-          <button onClick={onCloseMobile} aria-label="Close menu" className="rounded-md p-2 text-muted hover:bg-elevated hover:text-ink">
-            <X size={18} />
-          </button>
-        )}
-      </div>
+          {isMobile && (
+            <button onClick={onCloseMobile} aria-label="Close menu" className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-raised)] hover:text-[var(--sidebar-ink)]">
+              <X size={18} />
+            </button>
+          )}
+        </div>
 
-      {/* Nav */}
-      <div className="scroll-thin grow overflow-y-auto py-4">
-        <NavItems collapsed={collapsed && !isMobile} indicatorId={indicatorId} onNavigate={isMobile ? onCloseMobile : undefined} />
-      </div>
+        {/* Nav */}
+        <div className="scroll-thin grow overflow-y-auto py-4">
+          <NavItems collapsed={mini} onNavigate={isMobile ? onCloseMobile : undefined} />
+        </div>
 
-      {/* Footer */}
-      <div className="shrink-0 border-t border-line pt-2">
-        <BreakEvenMini collapsed={collapsed && !isMobile} />
-        <div className={cn('flex px-3 pb-3', collapsed && !isMobile ? 'justify-center' : 'justify-end')}>
+        {/* Footer */}
+        <div className="shrink-0 pt-2">
+          <BreakEvenMini collapsed={mini} />
           {!isMobile && (
-            <Button variant="ghost" size="iconSm" onClick={onToggleCollapse} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
-              {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
-            </Button>
+            <div className={cn('flex border-t border-[var(--sidebar-line)] px-3 py-2.5', mini ? 'justify-center' : 'justify-between items-center')}>
+              {!mini && <span className="pl-2 text-[0.68rem] text-[var(--sidebar-muted)]/70">Collapse</span>}
+              <button
+                onClick={onToggleCollapse}
+                aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-raised)] hover:text-[var(--sidebar-ink)]"
+              >
+                {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+              </button>
+            </div>
           )}
         </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <>
       {/* Desktop / laptop sidebar */}
       <aside
         className={cn(
-          'sidebar-shell fixed inset-y-0 left-0 z-40 hidden border-r transition-[width] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] lg:block',
-          collapsed ? 'w-[72px]' : 'w-[248px]',
+          'sidebar-shell fixed inset-y-0 left-0 z-40 hidden border-r transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] lg:block',
+          collapsed ? 'w-[76px]' : 'w-[256px]',
         )}
       >
-        {body('nav-active-desktop', false)}
+        {body(false)}
       </aside>
 
-      {/* Mobile drawer */}
+      {/* Mobile / tablet drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -199,13 +225,14 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
             />
             <motion.aside
               key="drawer"
-              initial={reduce ? { opacity: 0 } : { y: '100%' }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={reduce ? { opacity: 0 } : { y: '100%' }}
-              transition={{ duration: 0.15, ease: 'easeOut' }}
-              className="sidebar-shell fixed inset-x-0 bottom-0 z-50 h-[min(80dvh,620px)] w-full rounded-t-md border-t lg:hidden"
+              initial={reduce ? { opacity: 0 } : { x: '-100%' }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={reduce ? { opacity: 0 } : { x: '-100%' }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="sidebar-shell fixed inset-y-0 left-0 z-50 w-[min(86vw,300px)] border-r lg:hidden"
+              aria-label="Navigation"
             >
-              {body('nav-active-mobile', true)}
+              {body(true)}
             </motion.aside>
           </>
         )}

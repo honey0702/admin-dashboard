@@ -1,6 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { apiFetch, api } from '../lib/api';
 import { seedState } from '../data/seed';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import AuthLayout from '../components/auth/AuthLayout';
+import Login from '../components/auth/Login';
+import Signup from '../components/auth/Signup';
 
 const AppContext = createContext(null);
 const tokenKey = 'rang-poster-co:token';
@@ -122,59 +126,20 @@ export function AppProvider({ children }) {
     resetDemoData: () => mutate(() => call('/demo/reset/','POST',{})),
   };
   const value = {state,toasts,pushToast,dismissToast,...actions,logout};
-  if (!signedIn) return <Login onLogin={login} onSignup={signup} loading={loading} error={error}/>;
+  if (!signedIn) return (
+    <HashRouter>
+      <Routes>
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<Login onLogin={login} loading={loading} error={error} />} />
+          <Route path="/signup" element={<Signup onSignup={signup} loading={loading} error={error} />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    </HashRouter>
+  );
   if (loading && !state.designs.length) return <div className="p-8">Loading business data…</div>;
   if (error && !state.designs.length) return <div className="p-8">Could not load business data: {error} <button onClick={logout}>Sign out</button> <button onClick={() => {setLoading(true);reload().then(()=>setError('')).catch(e=>setError(e.message)).finally(()=>setLoading(false));}}>Retry</button></div>;
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
-}
-function Login({ onLogin, onSignup, loading, error }) {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [mode, setMode] = useState('login');
-  const [formError, setFormError] = useState('');
-  const signupMode = mode === 'signup';
-
-  const submit = (event) => {
-    event.preventDefault();
-    setFormError('');
-    if (signupMode && password !== confirmPassword) {
-      setFormError('Passwords do not match.');
-      return;
-    }
-    (signupMode ? onSignup : onLogin)(username.trim(), password);
-  };
-
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-paper p-5">
-      <form className="w-full max-w-sm space-y-5 border border-line bg-card p-6 sm:p-8" onSubmit={submit}>
-        <div>
-          <h1 className="font-display text-3xl font-medium text-ink">Rang Poster Co.</h1>
-          <p className="mt-1 text-sm text-muted">{signupMode ? 'Create the first owner account' : 'Sign in to your business dashboard'}</p>
-        </div>
-        <label className="block text-sm text-ink-2">Username
-          <input className="field mt-1" value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" required />
-        </label>
-        <label className="block text-sm text-ink-2">Password
-          <input className="field mt-1" type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={signupMode ? 'new-password' : 'current-password'} minLength={signupMode ? 8 : undefined} required />
-        </label>
-        {signupMode && <label className="block text-sm text-ink-2">Confirm password
-          <input className="field mt-1" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" minLength={8} required />
-        </label>}
-        {(formError || error) && <p role="alert" className="text-sm text-danger">{formError || error}</p>}
-        <button className="w-full rounded-md bg-primary p-3 text-sm font-medium text-on-ink" disabled={loading}>
-          {loading ? 'Please wait…' : signupMode ? 'Create account' : 'Sign in'}
-        </button>
-        <p className="text-center text-sm text-muted">
-          {signupMode ? 'Already have an account?' : 'New to the dashboard?'}{' '}
-          <button type="button" className="font-medium text-primary underline underline-offset-4" onClick={() => { setFormError(''); setMode(signupMode ? 'login' : 'signup'); }}>
-            {signupMode ? 'Sign in' : 'Sign up'}
-          </button>
-        </p>
-        {signupMode && <p className="text-center text-xs text-muted">Public sign-up creates the initial owner account. Existing businesses require owner-created accounts.</p>}
-      </form>
-    </main>
-  );
 }
 export function useApp(){const ctx=useContext(AppContext);if(!ctx) throw new Error('useApp must be used inside AppProvider');return ctx;}
 export const orderStatusMeta = {

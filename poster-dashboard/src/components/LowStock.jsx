@@ -16,7 +16,7 @@ export function LowStock() {
   return (
     <section className="card p-5" aria-label="Low stock designs">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-[1.2rem] font-medium text-ink">Low stock</h2>
+        <h2 className="text-[1.05rem] font-bold tracking-[-0.02em] text-ink">Low stock</h2>
         <button onClick={() => navigate('/inventory')} className="inline-flex items-center gap-1 text-[0.72rem] font-medium text-ink-2 hover:text-brass">
           View all <ArrowRight size={13} strokeWidth={1.5} />
         </button>

@@ -20,7 +20,7 @@ export function BestSellers({ days = 30 }) {
   return (
     <section className="card p-5 sm:p-5" aria-label="Best selling designs">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-[1.2rem] font-medium text-ink">Top 5 designs</h2>
+        <h2 className="text-[1.05rem] font-bold tracking-[-0.02em] text-ink">Top 5 designs</h2>
         <span className="text-[0.64rem] font-semibold text-faint">{days === 1 ? 'Today' : `Last ${days} days`}</span>
       </div>
       <ol className="mt-3 space-y-3">

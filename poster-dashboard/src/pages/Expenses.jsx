@@ -87,7 +87,7 @@ export default function Expenses() {
       <aside className="space-y-4 xl:col-span-4 2xl:col-span-3">
         <div className="card p-5">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-[0.9rem] font-semibold tracking-tight text-ink"><Wallet size={15} className="text-primary" strokeWidth={2} /> This month</h2>
+            <h2 className="flex items-center gap-2 text-[1.05rem] font-bold tracking-[-0.02em] text-ink"><Wallet size={15} className="text-primary" strokeWidth={2} /> This month</h2>
             <Badge tone="outline" withDot={false}><CalendarDays size={11} className="mr-1" />{new Date().toLocaleDateString('en-IN', { month: 'long' })}</Badge>
           </div>
           <p className="tnum mt-3 font-display text-[1.9rem] font-semibold leading-none tracking-tight text-ink">{inr(summary.total)}</p>

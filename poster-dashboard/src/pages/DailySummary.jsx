@@ -55,7 +55,7 @@ export default function DailySummary() {
       <section className="xl:col-span-5">
         <div className="card p-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-[0.95rem] font-semibold tracking-tight text-ink"><CalendarDays size={16} className="text-primary" strokeWidth={2} /> Day closing</h2>
+            <h2 className="flex items-center gap-2 text-[1.05rem] font-bold tracking-[-0.02em] text-ink"><CalendarDays size={16} className="text-primary" strokeWidth={2} /> Day closing</h2>
             <div className="flex items-center gap-1.5">
               <button className={cn('chip', isToday && 'chip-active')} onClick={() => setSelected(startOfDay(new Date()))}>Today</button>
               <button className="chip" onClick={() => setSelected(subDays(startOfDay(new Date()), 1))}>Yesterday</button>
@@ -134,7 +134,7 @@ export default function DailySummary() {
         <div className="card overflow-hidden">
           <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3 sm:px-5">
             <div>
-              <h2 className="text-[0.9rem] font-semibold tracking-tight text-ink">Last 14 days</h2>
+              <h2 className="text-[1.05rem] font-bold tracking-[-0.02em] text-ink">Last 14 days</h2>
               <p className="mt-0.5 text-[0.68rem] text-muted">Tap a day to open its full closing view</p>
             </div>
             <Button variant="outline" size="sm" onClick={exportCSV}><Download size={14} strokeWidth={2} /> Export</Button>
