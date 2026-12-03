@@ -27,7 +27,7 @@ class HealthView(APIView):
             db = 'ok'
         except Exception:
             db = 'unavailable'
-        return Response({'success': True, 'message': 'Rang Poster Co. API is running',
+        return Response({'success': True, 'message': 'OwnV!be API is running',
                          'data': {'status': 'ok' if db == 'ok' else 'degraded', 'database': db}})
 
 

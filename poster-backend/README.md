@@ -1,4 +1,4 @@
-# Rang Poster Co. backend
+# OwnV!be backend
 
 Django REST Framework backend for the poster dashboard, using MySQL/MariaDB. **The React dashboard now uses the API and requires owner sign-in. Do not use this as a production system yet.** The OpenAPI schema currently has incomplete request/response descriptions, and further security, concurrency, data validation, and end-to-end review is required.
 
@@ -17,7 +17,7 @@ cp .env.example .env
 
 Create the database and a least-privileged account in the MySQL shell (`sudo mysql` or `mysql -u root -p`). Replace `CHOOSE_A_STRONG_PASSWORD` with your own password, then put the same credentials in `.env`:
 
-```sql
+``
 CREATE DATABASE rang_poster_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'rang_poster'@'localhost' IDENTIFIED BY 'CHOOSE_A_STRONG_PASSWORD';
 GRANT ALL PRIVILEGES ON rang_poster_db.* TO 'rang_poster'@'localhost';

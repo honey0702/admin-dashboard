@@ -1,4 +1,4 @@
-"""Django settings for Rang Poster Co. backend — driven by environment variables."""
+"""Django settings for OwnV!be backend — driven by environment variables."""
 import os
 from datetime import timedelta
 from pathlib import Path
@@ -144,9 +144,9 @@ SIMPLE_JWT = {
 
 # ---- drf-spectacular (Swagger / OpenAPI) ----
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'Rang Poster Co. — Poster Business Management API',
+    'TITLE': 'OwnV!be — Poster Business Management API',
     'DESCRIPTION': (
-        'REST API powering the Rang Poster Co. stall dashboard: JWT auth, '
+        'REST API powering the OwnV!be stall dashboard: JWT auth, '
         'inventory with per-batch costing, atomic sales, expenses, home delivery, '
         'dashboard statistics and reports. All monetary values are INR (Decimal).'
     ),

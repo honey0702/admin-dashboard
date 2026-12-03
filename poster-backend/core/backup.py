@@ -87,7 +87,7 @@ def dump_state():
 @transaction.atomic
 def restore_state(payload):
     if not isinstance(payload, dict) or payload.get('version') != 1:
-        raise ValueError('Not a valid Rang Poster Co. backup (version must be 1).')
+        raise ValueError('Not a valid OwnV!be backup (version must be 1).')
     required = ('designs', 'sales', 'expenses', 'orders', 'settings', 'rules')
     missing = [k for k in required if k not in payload]
     if missing:
@@ -101,7 +101,7 @@ def restore_state(payload):
     st = payload.get('settings') or {}
     ShopProfile.objects.create(
         pk=1,
-        business_name=st.get('businessName', 'Rang Poster Co.'),
+        business_name=st.get('businessName', 'OwnV!be'),
         owner_name=st.get('ownerName', owner_name),
         owner_role=st.get('ownerRole', 'Owner'),
         phone=st.get('phone', ''), address=st.get('address', ''),

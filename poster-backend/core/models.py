@@ -58,7 +58,7 @@ class Category(TimeStampedModel):
 
 class ShopProfile(TimeStampedModel):
     """Singleton row holding the business profile / shop preferences."""
-    business_name = models.CharField(max_length=120, default='Rang Poster Co.')
+    business_name = models.CharField(max_length=120, default='OwnV!be')
     owner_name = models.CharField(max_length=120, default='Owner')
     owner_role = models.CharField(max_length=60, default='Owner')
     phone = models.CharField(max_length=20, blank=True)
