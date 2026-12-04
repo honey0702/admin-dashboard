@@ -98,10 +98,8 @@ class CategoryViewSet(ModelViewSet):
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
-        if instance.designs.exists():
-            from rest_framework.exceptions import ValidationError
-            raise ValidationError({'category': 'This category has designs and cannot be deleted.'})
-        instance.delete()
+        instance.is_active = False
+        instance.save(update_fields=['is_active', 'updated_at'])
         return ok(None, 'Category deleted')
 
 
@@ -109,7 +107,7 @@ class CategoryViewSet(ModelViewSet):
 class DiscountRuleViewSet(ModelViewSet):
     serializer_class = DiscountRuleSerializer
     pagination_class = None
-    queryset = DiscountRule.objects.all().order_by('min_qty')
+    queryset = DiscountRule.objects.all().order_by('min_qty', 'rule_type')
 
     def get_permissions(self):
         if self.action in ('list', 'retrieve'):

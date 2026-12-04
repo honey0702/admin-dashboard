@@ -5,7 +5,6 @@ import {
   Sun, Moon, Monitor,
 } from 'lucide-react';
 import { cn, downloadJSON, inr } from '../lib/utils';
-import { POSTER_PROMOTIONS } from '../lib/finance';
 import { useApp } from '../context/AppContext';
 import { Button } from '../components/ui/button';
 import { Select } from '../components/ui/select';
@@ -23,8 +22,10 @@ export default function Settings() {
   const [resetArmed, setResetArmed] = useState(false);
   const [newCategory, setNewCategory] = useState('');
   const [editingCat, setEditingCat] = useState(null); // { old, value }
+  const [ruleType, setRuleType] = useState('amount');
   const [ruleQty, setRuleQty] = useState('');
   const [ruleSave, setRuleSave] = useState('');
+  const [ruleFreeQty, setRuleFreeQty] = useState('');
 
   const set = (key, cast = (v) => v) => (e) => updateSettings({ [key]: cast(e.target.value) });
 
@@ -80,19 +81,31 @@ export default function Settings() {
     e.preventDefault();
     const qty = Number(ruleQty);
     const save = Number(ruleSave);
-    if (!Number.isInteger(qty) || qty < 1 || !Number.isFinite(save) || save <= 0) {
-      pushToast('warning', 'Check the discount rule', 'Enter a whole poster quantity and a discount greater than zero.');
+    const freeQty = Number(ruleFreeQty);
+    const validAmountRule = ruleType === 'amount' && Number.isFinite(save) && save > 0;
+    const validFreeRule = ruleType === 'free' && Number.isInteger(freeQty) && freeQty > 0;
+    if (!Number.isInteger(qty) || qty < 1 || (!validAmountRule && !validFreeRule)) {
+      pushToast('warning', 'Check the discount rule', ruleType === 'free'
+        ? 'Enter a whole poster quantity and at least one free poster.'
+        : 'Enter a whole poster quantity and a discount greater than zero.');
       return;
     }
-    if (state.rules.some((rule) => Number(rule.qty) === qty)) {
-      pushToast('warning', 'Quantity already has a rule', `There is already a discount rule for ${qty} posters.`);
+    if (state.rules.some((rule) => Number(rule.qty) === qty && (rule.type || 'amount') === ruleType)) {
+      pushToast('warning', 'Rule already exists', `There is already a ${ruleType === 'free' ? 'free-poster' : 'amount-off'} rule for ${qty} posters.`);
       return;
     }
-    if (!await addRule({ qty, save })) return;
+    if (!await addRule({ qty, type: ruleType, save: ruleType === 'amount' ? save : 0, freeQty: ruleType === 'free' ? freeQty : 0 })) return;
     setRuleQty('');
     setRuleSave('');
-    pushToast('success', 'Discount rule added', `Buy ${qty} or more posters and save ${inr(save)}.`);
+    setRuleFreeQty('');
+    pushToast('success', 'Discount rule added', ruleType === 'free'
+      ? `Buy ${qty} posters and get ${freeQty} free.`
+      : `Buy ${qty} or more posters and save ${inr(save)}.`);
   };
+
+  const ruleDescription = (rule) => rule.type === 'free'
+    ? `Buy ${rule.qty} or more, get ${rule.freeQty} free`
+    : `Buy ${rule.qty} or more, save ${inr(rule.save)}`;
 
   const toggleDiscountRule = async (rule) => {
     if (!await updateRule(rule.id, { enabled: !rule.enabled })) return;
@@ -144,29 +157,20 @@ export default function Settings() {
           </div>
         </StaggerSection>
 
-        {/* Fixed buy/get promotion */}
         <StaggerSection className="card p-6">
-          <SectionTitle icon={BadgePercent} title="Poster promotion" sub="Applied automatically when the exact selected quantity matches" />
-          <ul className="mt-4 divide-y divide-line">
-            {POSTER_PROMOTIONS.map((offer) => (
-              <li key={offer.buy} className="flex items-center gap-3 py-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary-soft font-mono text-[0.78rem] font-bold text-primary-ink tnum">{offer.buy}</span>
-                <div>
-                  <p className="text-[0.84rem] font-semibold text-ink">Buy {offer.buy} posters, get {offer.free} free</p>
-                  <p className="text-[0.68rem] text-muted">Requires exactly {offer.quantity} selected posters. Free copies use the lowest-priced design.</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </StaggerSection>
-
-        <StaggerSection className="card p-6">
-          <SectionTitle icon={BadgePercent} title="Discount rules" sub="Set a savings amount for a minimum poster quantity. The highest-saving eligible rule is preselected at checkout." />
-          <form onSubmit={submitDiscountRule} className="mt-4 grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
-            <Field label="Minimum posters"><input className="field tnum" type="number" min="1" step="1" value={ruleQty} onChange={(e) => setRuleQty(e.target.value)} placeholder="e.g. 3" required /></Field>
-            <Field label="Discount amount ₹"><input className="field tnum" type="number" min="0.01" step="0.01" value={ruleSave} onChange={(e) => setRuleSave(e.target.value)} placeholder="e.g. 40" required /></Field>
+          <SectionTitle icon={BadgePercent} title="Discount rules" sub="Choose a flat rupee discount or a buy-and-get-free offer. The best eligible saving is preselected at checkout." />
+          <form onSubmit={submitDiscountRule} className="mt-4 grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+            <Field label="Discount type">
+              <Select value={ruleType} onChange={(e) => setRuleType(e.target.value)}>
+                <option value="amount">Amount off</option>
+                <option value="free">Buy posters, get free</option>
+              </Select>
+            </Field>
+            <Field label={ruleType === 'free' ? 'Paid posters needed' : 'Minimum posters'}><input className="field tnum" type="number" min="1" step="1" value={ruleQty} onChange={(e) => setRuleQty(e.target.value)} placeholder="e.g. 1" required /></Field>
+            {ruleType === 'amount' ? (<Field label="Discount amount ₹"><input className="field tnum" type="number" min="0.01" step="0.01" value={ruleSave} onChange={(e) => setRuleSave(e.target.value)} placeholder="e.g. 40" required /></Field>) : <Field label="Free posters"><input className="field tnum" type="number" min="1" step="1" value={ruleFreeQty} onChange={(e) => setRuleFreeQty(e.target.value)} placeholder="e.g. 3" required /></Field>}
             <Button type="submit" variant="primary"><Plus size={15} /> Add rule</Button>
           </form>
+          <p className="mt-2 text-[0.68rem] text-muted">{ruleType === 'free' ? 'Example: buy 1 poster and get 3 free for 4 posters total.' : 'Example: buy 1 poster and take ₹60 off.'}</p>
           <div className="mt-4 divide-y divide-line border-t border-line">
             {state.rules.length === 0 ? (
               <p className="py-4 text-[0.78rem] text-muted">No custom discount rules yet.</p>
@@ -174,7 +178,7 @@ export default function Settings() {
               <div key={rule.id} className="flex flex-wrap items-center gap-3 py-3">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-soft text-[0.78rem] font-bold text-primary tnum">{rule.qty}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[0.82rem] font-semibold text-ink">Buy {rule.qty} or more, save {inr(rule.save)}</p>
+                  <p className="text-[0.82rem] font-semibold text-ink">{ruleDescription(rule)}</p>
                   <p className="text-[0.68rem] text-muted">{rule.enabled ? 'Available at New Sale and Home Delivery checkout' : 'Paused'}</p>
                 </div>
                 <Button type="button" size="sm" variant="outline" onClick={() => toggleDiscountRule(rule)}>{rule.enabled ? 'Pause' : 'Enable'}</Button>

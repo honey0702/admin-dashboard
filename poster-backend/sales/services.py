@@ -15,6 +15,25 @@ POSTER_PROMOTIONS = (
 )
 
 
+def allocate_free_posters(items, requested_qty):
+    """Allocate gifts to the cheapest selected designs that have extra stock."""
+    remaining_qty = max(0, int(requested_qty))
+    free_by_code = {}
+    free_value = Decimal('0')
+    candidates = sorted(items, key=lambda row: (row['design'].price, row['design'].code))
+    for item in candidates:
+        if not remaining_qty:
+            break
+        design = item['design']
+        available_qty = max(0, design.quantity - item['paid_qty'])
+        free_qty = min(remaining_qty, available_qty)
+        if free_qty:
+            free_by_code[design.code] = free_qty
+            free_value += Decimal(free_qty) * design.price
+            remaining_qty -= free_qty
+    return free_by_code, free_value, remaining_qty == 0
+
+
 def free_poster_count(paid_count: int) -> int:
     """Return the free quantity for an exact selected-cart quantity."""
     rule = next((rule for rule in POSTER_PROMOTIONS if rule['quantity'] == paid_count), None)
@@ -29,7 +48,8 @@ class SaleValidationError(Exception):
 
 
 @transaction.atomic
-def create_sale(*, lines, payment, note='', discount=None, promotion_code='auto', created_by=None, date=None):
+def create_sale(*, lines, payment, note='', discount=None, discount_override=None, free_qty_override=None,
+                promotion_code='auto', created_by=None, date=None):
     """
     lines: iterable of {'design_code': 'D001', 'qty': 2}
     Cart quantities count selected posters. Exact promotion freebies are added
@@ -68,6 +88,7 @@ def create_sale(*, lines, payment, note='', discount=None, promotion_code='auto'
     eligible_rule = next((rule for rule in POSTER_PROMOTIONS if rule['quantity'] == poster_count), None)
     selected_code = ''
     custom_discount = Decimal('0')
+    custom_free_qty = 0
     if promotion_code == 'auto':
         selected_rule = eligible_rule
         selected_code = selected_rule['code'] if selected_rule else ''
@@ -76,14 +97,23 @@ def create_sale(*, lines, payment, note='', discount=None, promotion_code='auto'
     elif str(promotion_code).startswith('rule-'):
         selected_rule = None
         try:
-            min_qty = int(str(promotion_code).removeprefix('rule-'))
+            rule_parts = str(promotion_code).removeprefix('rule-').split('-')
+            if len(rule_parts) not in (1, 2):
+                raise ValueError
+            min_qty = int(rule_parts[0])
         except ValueError as exc:
             raise SaleValidationError('Unknown discount rule.', 'promotion_code') from exc
-        configured_rule = DiscountRule.objects.filter(min_qty=min_qty, enabled=True).first()
+        rules = DiscountRule.objects.filter(min_qty=min_qty, enabled=True)
+        if len(rule_parts) == 2:
+            rules = rules.filter(rule_type=rule_parts[1])
+        configured_rule = rules.first()
         if configured_rule is None or poster_count < configured_rule.min_qty:
             raise SaleValidationError('This discount rule is unavailable for the selected poster quantity.', 'promotion_code')
-        custom_discount = min(paid_gross, configured_rule.save_amount)
-        selected_code = f'rule-{configured_rule.min_qty}'
+        if configured_rule.rule_type == 'free':
+            custom_free_qty = configured_rule.free_qty
+        else:
+            custom_discount = min(paid_gross, configured_rule.save_amount)
+        selected_code = f'rule-{configured_rule.min_qty}-{configured_rule.rule_type}'
     else:
         selected_rule = next((rule for rule in POSTER_PROMOTIONS if rule['code'] == promotion_code), None)
         if selected_rule is None:
@@ -91,18 +121,19 @@ def create_sale(*, lines, payment, note='', discount=None, promotion_code='auto'
         if eligible_rule is None or selected_rule['code'] != eligible_rule['code']:
             raise SaleValidationError('This promotion does not match the selected poster quantity.', 'promotion_code')
         selected_code = selected_rule['code']
-    free_qty = selected_rule['free'] if selected_rule else 0
+    free_qty = selected_rule['free'] if selected_rule else custom_free_qty
+    if free_qty_override is not None:
+        free_qty = int(free_qty_override)
+        if free_qty < 0:
+            raise SaleValidationError('Free poster quantity cannot be negative.', 'promotion_code')
     free_value = Decimal('0')
     free_by_code = {}
     if free_qty:
-        lowest = min(items, key=lambda row: (row['design'].price, row['design'].code))
-        design = lowest['design']
-        if design.quantity < lowest['paid_qty'] + free_qty:
+        free_by_code, free_value, available = allocate_free_posters(items, free_qty)
+        if not available:
             raise SaleValidationError(
-                f'Not enough stock of {design.code} ({design.name}) to fulfil the free poster offer.',
+                'Not enough stock among the selected designs to fulfil the free poster offer.',
                 'stock')
-        free_by_code[design.code] = free_qty
-        free_value = Decimal(free_qty) * design.price
 
     gross = paid_gross + free_value
     sale_discount = free_value + custom_discount
@@ -113,6 +144,10 @@ def create_sale(*, lines, payment, note='', discount=None, promotion_code='auto'
         if extra_discount < 0:
             raise SaleValidationError('Discount cannot be negative.', 'discount')
         sale_discount += extra_discount
+    if discount_override is not None:
+        sale_discount = Decimal(str(discount_override))
+        if sale_discount < 0:
+            raise SaleValidationError('Discount cannot be negative.', 'discount')
     sale_discount = min(sale_discount, gross)
     total = gross - sale_discount
 

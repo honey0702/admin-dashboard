@@ -1,8 +1,9 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Search, Plus, Download, Upload, PackagePlus, ShieldAlert, Pencil, Archive, ArchiveRestore,
-  ArrowUpDown, ArrowUp, ArrowDown, X, MoreHorizontal, ChevronDown,
+  ArrowUpDown, ArrowUp, ArrowDown, X, MoreHorizontal, ChevronDown, Trash2,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { cn, inr, num, downloadCSV, parseImportDate } from '../lib/utils';
@@ -37,7 +38,7 @@ const sortTh = (label, key, sort, setSort, className) => (
 );
 
 export default function Inventory() {
-  const { state, addDesign, importDesigns, importBatches, importDamage, updateDesign, archiveDesign, recordDamage, pushToast } = useApp();
+  const { state, addDesign, addCategory, removeCategory, importDesigns, importBatches, importDamage, updateDesign, archiveDesign, recordDamage, pushToast } = useApp();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -158,20 +159,19 @@ export default function Inventory() {
     return next;
   });
 
+  const archiveDesignRow = async (design) => {
+    if (!await archiveDesign(design.id, !design.archived)) return;
+    pushToast('info', design.archived ? `${design.id} restored` : `${design.id} archived`, design.archived ? 'Back in the active catalogue.' : 'Sales history is kept; hidden from billing.');
+  };
+
   const actionMenu = (design) => (
-    <details className="group relative inline-block">
-      <summary className="flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded-md text-ink-2 hover:bg-elevated" aria-label={`Actions for ${design.id}`}>
-        <MoreHorizontal size={17} strokeWidth={1.5} />
-      </summary>
-      <div className="absolute right-0 z-20 mt-1 min-w-40 border border-line bg-card p-1 ">
-        <MenuAction onClick={() => setRestockId(design.id)} icon={PackagePlus}>Add stock</MenuAction>
-        <MenuAction onClick={() => setDamageId(design.id)} icon={ShieldAlert}>Log damage</MenuAction>
-        <MenuAction onClick={() => { setEditing(design); setFormOpen(true); }} icon={Pencil}>Edit design</MenuAction>
-        <MenuAction onClick={async () => { if (!await archiveDesign(design.id, !design.archived)) return; pushToast('info', design.archived ? `${design.id} restored` : `${design.id} archived`, design.archived ? 'Back in the active catalogue.' : 'Sales history is kept; hidden from billing.'); }} icon={design.archived ? ArchiveRestore : Archive}>
-          {design.archived ? 'Restore design' : 'Archive design'}
-        </MenuAction>
-      </div>
-    </details>
+    <InventoryActionMenu
+      design={design}
+      onAddStock={() => setRestockId(design.id)}
+      onLogDamage={() => setDamageId(design.id)}
+      onEdit={() => { setEditing(design); setFormOpen(true); }}
+      onArchive={() => archiveDesignRow(design)}
+    />
   );
 
   return (
@@ -376,7 +376,7 @@ export default function Inventory() {
         )}
       </StaggerItem>
       {/* Add / edit dialog */}
-      <DesignFormDialog open={formOpen} onClose={() => setFormOpen(false)} design={editing} categories={state.categories} addDesign={addDesign} updateDesign={updateDesign} defaultPrice={state.settings.defaultPrice} designs={state.designs} pushToast={pushToast} />
+      <DesignFormDialog open={formOpen} onClose={() => setFormOpen(false)} design={editing} categories={[...new Set([...state.categories, ...(editing?.category ? [editing.category] : [])])]} activeCategories={state.categories} addCategory={addCategory} removeCategory={removeCategory} addDesign={addDesign} updateDesign={updateDesign} defaultPrice={state.settings.defaultPrice} designs={state.designs} pushToast={pushToast} />
 
       {/* Restock dialog (shared) */}
       <RestockDialog designId={restockId} open={!!restockId} onClose={() => setRestockId(null)} />
@@ -400,9 +400,97 @@ function StatChip({ label, value }) {
 
 function MenuAction({ icon: Icon, onClick, children }) {
   return (
-    <button onClick={onClick} className="flex w-full items-center gap-2 px-2.5 py-2 text-left text-[0.72rem] text-ink-2 hover:bg-elevated">
+    <button type="button" role="menuitem" onClick={onClick} className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-left text-[0.72rem] text-ink-2 transition-colors hover:bg-elevated hover:text-ink">
       <Icon size={14} strokeWidth={1.5} />{children}
     </button>
+  );
+}
+
+function InventoryActionMenu({ design, onAddStock, onLogDamage, onEdit, onArchive }) {
+  const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setPosition(null);
+      return undefined;
+    }
+
+    const updatePosition = () => {
+      const trigger = triggerRef.current?.getBoundingClientRect();
+      const menu = menuRef.current?.getBoundingClientRect();
+      if (!trigger || !menu) return;
+
+      const gap = 8;
+      const left = Math.max(gap, Math.min(trigger.right - menu.width, window.innerWidth - menu.width - gap));
+      const spaceBelow = window.innerHeight - trigger.bottom - gap;
+      const spaceAbove = trigger.top - gap;
+      const top = spaceBelow >= menu.height || spaceBelow >= spaceAbove
+        ? trigger.bottom + gap
+        : trigger.top - menu.height - gap;
+      setPosition({ left, top: Math.max(gap, Math.min(top, window.innerHeight - menu.height - gap)) });
+    };
+    const closeOnOutsideClick = (event) => {
+      if (!triggerRef.current?.contains(event.target) && !menuRef.current?.contains(event.target)) setOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
+    updatePosition();
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [open]);
+
+  const runAction = (action) => () => {
+    setOpen(false);
+    action();
+  };
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={`Actions for ${design.id}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="flex h-8 w-8 items-center justify-center rounded-md text-ink-2 hover:bg-elevated"
+      >
+        <MoreHorizontal size={17} strokeWidth={1.5} />
+      </button>
+      {open && createPortal(
+        <div
+          ref={menuRef}
+          role="menu"
+          aria-label={`Actions for ${design.id}`}
+          className="scroll-thin fixed z-[79] max-h-[calc(100dvh-1rem)] min-w-40 overflow-y-auto rounded-md border border-line bg-card p-1 shadow-lg"
+          style={position ? { left: position.left, top: position.top } : { visibility: 'hidden' }}
+        >
+          <MenuAction onClick={runAction(onAddStock)} icon={PackagePlus}>Add stock</MenuAction>
+          <MenuAction onClick={runAction(onLogDamage)} icon={ShieldAlert}>Log damage</MenuAction>
+          <MenuAction onClick={runAction(onEdit)} icon={Pencil}>Edit design</MenuAction>
+          <MenuAction onClick={runAction(onArchive)} icon={design.archived ? ArchiveRestore : Archive}>
+            {design.archived ? 'Restore design' : 'Archive design'}
+          </MenuAction>
+        </div>,
+        document.body,
+      )}
+    </>
   );
 }
 
@@ -477,20 +565,32 @@ function DesignDetails({ design }) {
 
 /* ---------- Add / edit design ---------- */
 
-function DesignFormDialog({ open, onClose, design, categories, addDesign, updateDesign, defaultPrice, designs, pushToast }) {
+function DesignFormDialog({ open, onClose, design, categories, activeCategories, addCategory, removeCategory, addDesign, updateDesign, defaultPrice, designs, pushToast }) {
   const isEdit = !!design;
   const [form, setForm] = useState({});
   const [saving, setSaving] = useState(false);
+  const [idError, setIdError] = useState('');
+  const [nameError, setNameError] = useState('');
+  const [customCategory, setCustomCategory] = useState('');
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const categoriesRef = useRef(categories);
+  const designsRef = useRef(designs);
+  categoriesRef.current = categories;
+  designsRef.current = designs;
   const savingRef = useRef(false);
 
   useEffect(() => {
     if (!open) return;
+    setCustomCategory('');
+    setCategoryOpen(false);
     setForm(
       design
         ? { id: design.id, name: design.name, category: design.category, price: String(design.price), notes: design.notes || '', rights: design.rights || '' }
-        : { id: nextDesignId(designs), name: '', category: categories[0] || 'Anime', price: String(defaultPrice), copies: '30', printCost: '10', sleeveCost: '2', notes: '', rights: 'Original artwork — rights cleared' },
+        : { id: nextDesignId(designsRef.current), name: '', category: categoriesRef.current[0] || '', price: String(defaultPrice), copies: '30', printCost: '10', sleeveCost: '2', notes: '', rights: 'Original artwork — rights cleared' },
     );
-  }, [open, design, categories, defaultPrice, designs]);
+    setIdError('');
+    setNameError('');
+  }, [open, design, defaultPrice]);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -498,32 +598,68 @@ function DesignFormDialog({ open, onClose, design, categories, addDesign, update
     e.preventDefault();
     if (savingRef.current) return;
     if (!form.name?.trim()) { pushToast('warning', 'Name required', 'Enter a design name before saving.'); return; }
+    const normalizedName = form.name.trim().replace(/\s+/g, ' ').toLowerCase();
+    const duplicateName = designs.some((d) =>
+      d.id !== design?.id && d.name.trim().replace(/\s+/g, ' ').toLowerCase() === normalizedName
+    );
+    if (duplicateName) {
+      setNameError('A design with this name already exists.');
+      return;
+    }
+    setNameError('');
+    if (!isEdit) {
+      if (!String(form.id || '').trim() || form.id.trim().length > 12) { pushToast('warning', 'Invalid Design ID', 'Enter a Design ID up to 12 characters long.'); return; }
+      if (designs.some((d) => d.id.toLowerCase() === form.id.trim().toLowerCase())) {
+        setIdError('This Design ID is already in use.');
+        return;
+      }
+    }
+    setIdError('');
     const price = Number(form.price);
     if (form.price === '' || !Number.isFinite(price) || price < 0) { pushToast('warning', 'Invalid price', 'Enter a price of 0 or more.'); return; }
-    if (!categories.includes(form.category)) { pushToast('warning', 'Choose a category', 'Select a category from the list.'); return; }
+    if (form.category === '__new__' && !customCategory.trim()) { pushToast('warning', 'Category required', 'Enter a name for the new category.'); return; }
+    if (form.category !== '__new__' && !categories.includes(form.category)) { pushToast('warning', 'Choose a category', 'Select a category from the list.'); return; }
     if (!isEdit) {
       const copies = Number(form.copies);
       const printCost = Number(form.printCost);
       const sleeveCost = Number(form.sleeveCost);
-      if (!String(form.id || '').trim() || form.id.trim().length > 12) { pushToast('warning', 'Invalid Design ID', 'Enter a Design ID up to 12 characters long.'); return; }
       if (!Number.isInteger(copies) || copies < 1) { pushToast('warning', 'Invalid copy count', 'Initial copies must be a whole number of at least 1.'); return; }
       if (form.printCost === '' || !Number.isFinite(printCost) || printCost < 0 || form.sleeveCost === '' || !Number.isFinite(sleeveCost) || sleeveCost < 0) { pushToast('warning', 'Invalid unit cost', 'Print and sleeve costs must be 0 or more.'); return; }
-      if (designs.some((d) => d.id.toLowerCase() === form.id.trim().toLowerCase())) { pushToast('warning', 'Design ID exists', 'Choose a Design ID that is not already in use.'); return; }
     }
     savingRef.current = true;
     setSaving(true);
+    let finalCategory = form.category;
+    if (form.category === '__new__') {
+      const cleanName = customCategory.trim().replace(/\s+/g, ' ');
+      const existing = activeCategories.find((category) => category.toLowerCase() === cleanName.toLowerCase());
+      if (existing) finalCategory = existing;
+      else {
+        const savedCategory = await addCategory(cleanName);
+        if (!savedCategory) { savingRef.current = false; setSaving(false); return; }
+        finalCategory = savedCategory.name || cleanName;
+      }
+    }
     if (isEdit) {
-      if (!await updateDesign(design.id, { name: form.name.trim(), category: form.category, price, notes: form.notes.trim(), rights: form.rights.trim() })) { savingRef.current = false; setSaving(false); return; }
+      if (!await updateDesign(design.id, { name: form.name.trim(), category: finalCategory, price, notes: form.notes.trim(), rights: form.rights.trim() })) { savingRef.current = false; setSaving(false); return; }
       pushToast('success', `${design.id} updated`, 'Catalogue details saved.');
     } else {
       const idTaken = designs.some((d) => d.id.toLowerCase() === form.id.trim().toLowerCase());
-      if (idTaken) { pushToast('warning', 'Design ID exists', `${form.id.trim()} is already used — pick another.`); return; }
-      if (!await addDesign({ id: form.id.trim(), name: form.name.trim(), category: form.category, price: String(price), copies: form.copies, printCost: form.printCost, sleeveCost: form.sleeveCost, notes: form.notes.trim(), rights: form.rights.trim() })) { savingRef.current = false; setSaving(false); return; }
+      if (idTaken) { setIdError('This Design ID is already in use.'); savingRef.current = false; setSaving(false); return; }
+      if (!await addDesign({ id: form.id.trim(), name: form.name.trim(), category: finalCategory, price: String(price), copies: form.copies, printCost: form.printCost, sleeveCost: form.sleeveCost, notes: form.notes.trim(), rights: form.rights.trim() })) { savingRef.current = false; setSaving(false); return; }
       pushToast('success', `${form.id.trim()} added`, 'Print batch recorded and linked to inventory.');
     }
     onClose();
     savingRef.current = false;
     setSaving(false);
+  };
+
+  const handleRemoveCategory = async (name) => {
+    if (!await removeCategory(name)) return;
+    pushToast('info', 'Category removed', `${name} was removed from the category list.`);
+    if (form.category === name) {
+      const nextCategory = categories.find((category) => category !== name && activeCategories.includes(category)) || '';
+      setForm((current) => ({ ...current, category: nextCategory }));
+    }
   };
 
   return (
@@ -532,17 +668,61 @@ function DesignFormDialog({ open, onClose, design, categories, addDesign, update
         <div className="grid gap-3 sm:grid-cols-[7.5rem_1fr]">
           <div>
             <label className="label" htmlFor="df-id">Design ID</label>
-            <input id="df-id" className="field font-mono font-semibold disabled:bg-paper disabled:text-muted" value={form.id || ''} onChange={set('id')} disabled={isEdit} required />
+            <input id="df-id" className="field font-mono font-semibold disabled:bg-paper disabled:text-muted" value={form.id || ''} onChange={(e) => { setIdError(''); set('id')(e); }} disabled={isEdit} required aria-invalid={idError ? 'true' : undefined} />
+            {idError && <p className="mt-1 text-xs text-danger">{idError}</p>}
           </div>
           <div>
             <label className="label" htmlFor="df-name">Name / description</label>
-            <input id="df-name" className="field" value={form.name || ''} onChange={set('name')} placeholder="e.g. Midnight Tokyo Skyline" autoFocus required />
+            <input id="df-name" className="field" value={form.name || ''} onChange={(e) => { setNameError(''); set('name')(e); }} placeholder="e.g. Midnight Tokyo Skyline" autoFocus required aria-invalid={nameError ? 'true' : undefined} />
+            {nameError && <p className="mt-1 text-xs text-danger">{nameError}</p>}
           </div>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="df-cat">Category</label>
-            <Select id="df-cat" value={form.category || ''} onChange={set('category')}>{categories.map((c) => <option key={c} value={c}>{c}</option>)}</Select>
+            <div className="relative" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setCategoryOpen(false); }}>
+              <button
+                id="df-cat"
+                type="button"
+                aria-haspopup="true"
+                aria-expanded={categoryOpen}
+                onClick={() => setCategoryOpen((open) => !open)}
+                onKeyDown={(event) => { if (event.key === 'Escape') setCategoryOpen(false); }}
+                className="field flex w-full cursor-pointer items-center justify-between gap-2 text-left font-medium"
+              >
+                <span className="truncate">{form.category === '__new__' ? '+ New category…' : form.category || 'Select category'}</span>
+                <ChevronDown size={15} strokeWidth={2} className="shrink-0 text-faint" />
+              </button>
+              {categoryOpen && (
+                <div role="group" aria-label="Design categories" className="absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-md border border-line bg-card p-1 shadow-lg">
+                  {categories.map((category) => (
+                    <div key={category} className="flex items-center gap-1 rounded-md hover:bg-paper">
+                      <button
+                        type="button"
+                        aria-current={form.category === category ? 'true' : undefined}
+                        onClick={() => { setForm((current) => ({ ...current, category })); setCategoryOpen(false); }}
+                        className="min-h-9 min-w-0 flex-1 truncate rounded-md px-2.5 text-left text-[0.78rem] font-medium text-ink"
+                      >{category}</button>
+                      {activeCategories.includes(category) && (
+                        <button
+                          type="button"
+                          aria-label={`Remove ${category} category`}
+                          title="Remove category"
+                          onClick={() => handleRemoveCategory(category)}
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-faint transition-colors hover:bg-danger-soft hover:text-danger"
+                        ><Trash2 size={13} /></button>
+                      )}
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => { setCustomCategory(''); setForm((current) => ({ ...current, category: '__new__' })); setCategoryOpen(false); }}
+                    className="flex min-h-9 w-full items-center rounded-md px-2.5 text-left text-[0.78rem] font-medium text-muted hover:bg-paper hover:text-ink"
+                  >+ New category…</button>
+                </div>
+              )}
+            </div>
+            {form.category === '__new__' && <input className="field mt-2" autoFocus placeholder="Category name" value={customCategory} onChange={(e) => setCustomCategory(e.target.value)} required aria-label="New category name" />}
           </div>
           <div>
             <label className="label" htmlFor="df-price">Selling price ₹</label>

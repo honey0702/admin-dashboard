@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  Plus, Search, Trash2, Pencil, Download, Wallet, BadgeInfo, PieChart, CalendarDays, RefreshCcw, Zap,
+  Plus, Search, Trash2, Pencil, Download, Wallet, BadgeInfo, PieChart, CalendarDays, RefreshCcw, Zap, ChevronDown,
 } from 'lucide-react';
 import { cn, inr, downloadCSV, formatDay, parseImportDate } from '../lib/utils';
 import { useApp } from '../context/AppContext';
@@ -17,7 +17,7 @@ import { MotionRow, Stagger, StaggerSection, StaggerAside } from '../components/
 import { ConfirmDialog } from '../components/ui/confirm-dialog';
 
 export default function Expenses() {
-  const { state, addExpense, importExpenses, updateExpense, deleteExpense, pushToast } = useApp();
+  const { state, addExpense, addExpenseCategory, removeExpenseCategory, importExpenses, updateExpense, deleteExpense, pushToast } = useApp();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [mode, setMode] = useState('all');
@@ -168,12 +168,12 @@ export default function Expenses() {
               const amount = Number(get('amount'));
               const mode = String(get('mode', 'paymentmode') || 'Cash').trim();
               const kind = String(get('type', 'kind') || 'one-time').trim().toLowerCase();
-              if (!description?.trim()) throw new Error('Description is required.');
               if (!category?.trim()) throw new Error('Category is required.');
               if (!Number.isFinite(amount) || amount <= 0) throw new Error('Amount must be greater than zero.');
               if (!['Cash', 'UPI', 'Card', 'Bank'].includes(mode)) throw new Error('Mode must be Cash, UPI, Card or Bank.');
               if (!['one-time', 'recurring'].includes(kind)) throw new Error('Type must be one-time or recurring.');
-              return { date: parseImportDate(get('date')), category: category.trim(), title: description.trim(), description: description.trim(), amount, mode, kind, note: get('note') || '' };
+              const cleanDescription = String(description || '').trim();
+              return { date: parseImportDate(get('date')), category: category.trim(), title: cleanDescription || 'Expense', description: cleanDescription, amount, mode, kind, note: get('note') || '' };
             }}
             onImport={importExpenseRows}
           />
@@ -244,8 +244,11 @@ export default function Expenses() {
         onClose={() => setEditing(null)}
         expense={editingExpense}
         isNew={isNew}
-        categories={[...new Set([...categories])]}
+        categories={[...new Set([...(state.expenseCategories || categories), ...(editingExpense?.category ? [editingExpense.category] : [])])]}
+        activeCategories={state.expenseCategories || categories}
         addExpense={addExpense}
+        addExpenseCategory={addExpenseCategory}
+        removeExpenseCategory={removeExpenseCategory}
         updateExpense={updateExpense}
         pushToast={pushToast}
       />
@@ -253,30 +256,51 @@ export default function Expenses() {
   );
 }
 
-function ExpenseFormDialog({ open, onClose, expense, isNew, categories, addExpense, updateExpense, pushToast }) {
+function ExpenseFormDialog({ open, onClose, expense, isNew, categories, activeCategories, addExpense, addExpenseCategory, removeExpenseCategory, updateExpense, pushToast }) {
   const [form, setForm] = useState({});
   const [customCat, setCustomCat] = useState("");
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const categoriesRef = useRef(categories);
+  categoriesRef.current = categories;
+  const todayISO = localDateInputValue();
 
   useEffect(() => {
     if (!open) return;
     setCustomCat('');
-    const today = new Date();
-    const pad = (n) => String(n).padStart(2, '0');
-    const iso = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+    setCategoryOpen(false);
+    const iso = localDateInputValue();
     setForm(
       expense
         ? { date: new Date(expense.date).toISOString().slice(0, 10), category: expense.category, description: expense.description, amount: String(expense.amount), mode: expense.mode, kind: expense.kind, note: expense.note || '' }
-        : { date: iso, category: categories[0] || '', description: '', amount: '', mode: 'Cash', kind: 'one-time', note: '' },
+        : { date: iso, category: categoriesRef.current[0] || '', description: '', amount: '', mode: 'Cash', kind: 'one-time', note: '' },
     );
-  }, [open, expense, categories]);
+  }, [open, expense]);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const finalCategory = form.category === '__new__' ? customCat.trim() : form.category;
 
   const submit = async (e) => {
     e.preventDefault();
     const amount = Number(form.amount);
-    if (!form.description?.trim() || !amount || amount <= 0 || !finalCategory) return;
+    if (!amount || amount <= 0 || !form.date) return;
+    if (form.date > todayISO) {
+      pushToast('warning', 'Date cannot be in the future', 'Choose today or an earlier date.');
+      return;
+    }
+
+    let finalCategory = form.category;
+    if (form.category === '__new__') {
+      const name = customCat.trim().replace(/\s+/g, ' ');
+      if (!name) return;
+      const existing = categories.find((category) => category.toLowerCase() === name.toLowerCase());
+      if (existing) finalCategory = existing;
+      else {
+        const savedCategory = await addExpenseCategory(name);
+        if (!savedCategory) return;
+        finalCategory = savedCategory.name || name;
+      }
+    }
+    if (!finalCategory) return;
+
     const payload = { date: new Date(form.date).toISOString(), category: finalCategory, description: form.description.trim(), amount, mode: form.mode, kind: form.kind, note: form.note?.trim() || '' };
     if (isNew) {
       if (!await addExpense(payload)) return;
@@ -288,22 +312,69 @@ function ExpenseFormDialog({ open, onClose, expense, isNew, categories, addExpen
     onClose();
   };
 
+  const removeCategory = async (name) => {
+    if (!await removeExpenseCategory(name)) return;
+    pushToast('info', 'Category removed', `${name} was removed from the category list.`);
+    if (isNew && form.category === name) {
+      const nextCategory = categories.find((category) => category !== name && activeCategories.includes(category)) || '';
+      setForm((current) => ({ ...current, category: nextCategory }));
+    }
+  };
+
   return (
     <Dialog open={open} onClose={onClose} size="sm" title={isNew ? 'Add expense' : 'Edit expense'} subtitle="Daily summary and net profit update instantly.">
       <form onSubmit={submit} className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
-          <div><label className="label" htmlFor="exp-date">Date</label><input id="exp-date" type="date" className="field" value={form.date || ''} onChange={set('date')} required /></div>
+          <div><label className="label" htmlFor="exp-date">Date</label><input id="exp-date" type="date" className="field" value={form.date || ''} max={todayISO} onChange={set('date')} required /></div>
           <div><label className="label" htmlFor="exp-amount">Amount ₹</label><input id="exp-amount" type="number" min="0" step="1" className="field tnum" placeholder="0" value={form.amount || ''} onChange={set('amount')} required autoFocus={!isNew} /></div>
         </div>
         <div>
           <label className="label" htmlFor="exp-cat">Category</label>
-          <Select id="exp-cat" value={form.category || ''} onChange={set('category')}>
-            {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-            <option value="__new__">+ New category…</option>
-          </Select>
+          <div className="relative" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setCategoryOpen(false); }}>
+            <button
+              id="exp-cat"
+              type="button"
+              aria-haspopup="true"
+              aria-expanded={categoryOpen}
+              onClick={() => setCategoryOpen((open) => !open)}
+              onKeyDown={(event) => { if (event.key === 'Escape') setCategoryOpen(false); }}
+              className="field flex w-full cursor-pointer items-center justify-between gap-2 text-left font-medium"
+            >
+              <span className="truncate">{form.category === '__new__' ? '+ New category…' : form.category || 'Select category'}</span>
+              <ChevronDown size={15} strokeWidth={2} className="shrink-0 text-faint" />
+            </button>
+            {categoryOpen && (
+              <div role="group" aria-label="Expense categories" className="absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-md border border-line bg-card p-1 shadow-lg">
+                {categories.map((category) => (
+                  <div key={category} className="flex items-center gap-1 rounded-md hover:bg-paper">
+                    <button
+                      type="button"
+                      aria-current={form.category === category ? 'true' : undefined}
+                      onClick={() => { setForm((current) => ({ ...current, category })); setCategoryOpen(false); }}
+                      className="min-h-9 min-w-0 flex-1 truncate rounded-md px-2.5 text-left text-[0.78rem] font-medium text-ink"
+                    >{category}</button>
+                    {activeCategories.includes(category) && (
+                      <button
+                        type="button"
+                        aria-label={`Remove ${category} category`}
+                        title="Remove category"
+                        onClick={() => removeCategory(category)}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-faint transition-colors hover:bg-danger-soft hover:text-danger"
+                      ><Trash2 size={13} /></button>
+                    )}
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => { setForm((current) => ({ ...current, category: '__new__' })); setCategoryOpen(false); }}
+                  className="flex min-h-9 w-full items-center rounded-md px-2.5 text-left text-[0.78rem] font-medium text-muted hover:bg-paper hover:text-ink"
+                >+ New category…</button>
+              </div>
+            )}
+          </div>
           {form.category === '__new__' && <input className="field mt-2" autoFocus placeholder="Category name — e.g. Sticker Sleeves" value={customCat} onChange={(e) => setCustomCat(e.target.value)} required aria-label="New category name" />}
         </div>
-        <div><label className="label" htmlFor="exp-desc">Description</label><input id="exp-desc" className="field" placeholder="e.g. Auto to stall and back" value={form.description || ''} onChange={set('description')} required autoFocus={isNew} /></div>
+        <div><label className="label" htmlFor="exp-desc">Description <span className="normal-case text-faint">(optional)</span></label><input id="exp-desc" className="field" placeholder="e.g. Auto to stall and back" value={form.description || ''} onChange={set('description')} autoFocus={isNew} /></div>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="label" htmlFor="exp-mode">Payment mode</label>
@@ -326,4 +397,9 @@ function ExpenseFormDialog({ open, onClose, expense, isNew, categories, addExpen
       </form>
     </Dialog>
   );
+}
+
+function localDateInputValue(date = new Date()) {
+  const pad = (value) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }

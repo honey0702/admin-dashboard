@@ -205,14 +205,10 @@ export function freePosterCount(paidQty) {
 }
 
 /**
- * Allocate free posters to the lowest-priced selected design. The backend
- * requires that exact design to have enough stock, keeping order quotes stable.
+ * Allocate free posters to the lowest-priced selected designs with stock.
  */
-export function posterOffer(lines = []) {
-  const paidQty = lines.reduce((sum, line) => sum + Number(line.qty || 0), 0);
-  const rule = POSTER_PROMOTIONS.find((tier) => paidQty === tier.quantity) || null;
-  const freeQty = rule?.free || 0;
-  const freeLines = [];
+export function allocateFreePosters(lines = [], requestedQty = 0) {
+  let remainingQty = Math.max(0, Math.floor(Number(requestedQty) || 0));
   const merged = new Map();
   for (const line of lines) {
     const current = merged.get(line.designId);
@@ -223,34 +219,69 @@ export function posterOffer(lines = []) {
     Number(a.unitPrice || 0) - Number(b.unitPrice || 0)
     || String(a.designId).localeCompare(String(b.designId))
   );
+  const freeLines = [];
+  let discount = 0;
+  for (const line of candidates) {
+    if (!remainingQty) break;
+    const availableQty = line.remaining == null
+      ? remainingQty
+      : Math.max(0, Number(line.remaining) - Number(line.qty || 0));
+    const freeQty = Math.min(remainingQty, availableQty);
+    if (freeQty > 0) {
+      freeLines.push({ designId: line.designId, qty: freeQty });
+      discount += freeQty * Number(line.unitPrice || 0);
+      remainingQty -= freeQty;
+    }
+  }
+  return { freeLines, discount, available: remainingQty === 0 };
+}
 
-  const lowest = candidates[0];
-  if (lowest && freeQty > 0) freeLines.push({ designId: lowest.designId, qty: freeQty });
-  const discount = lowest ? freeQty * Number(lowest.unitPrice || 0) : 0;
-  const available = freeQty === 0 || (lowest && (lowest.remaining == null
-    || Number(lowest.remaining) >= Number(lowest.qty || 0) + freeQty));
+export function posterOffer(lines = []) {
+  const paidQty = lines.reduce((sum, line) => sum + Number(line.qty || 0), 0);
+  const rule = POSTER_PROMOTIONS.find((tier) => paidQty === tier.quantity) || null;
+  const freeQty = rule?.free || 0;
+  const allocation = allocateFreePosters(lines, freeQty);
 
   return {
     paidQty,
     rule,
     freeQty,
-    freeLines,
-    discount,
-    available: Boolean(available),
+    freeLines: allocation.freeLines,
+    discount: allocation.discount,
+    available: allocation.available,
   };
 }
 
-/** Best enabled saved tier for a cart. Discounts are flat rupee amounts. */
-export function configuredDiscountOffer(lines = [], rules = []) {
+/** Calculate one saved rule, including gifts and their stock requirement. */
+export function discountRuleOffer(lines = [], rule) {
   const paidQty = lines.reduce((sum, line) => sum + Number(line.qty || 0), 0);
   const gross = lines.reduce((sum, line) => sum + Number(line.qty || 0) * Number(line.unitPrice || 0), 0);
-  const rule = (rules || [])
-    .filter((candidate) => candidate.enabled !== false && Number(candidate.qty) > 0 && Number(candidate.qty) <= paidQty)
-    .sort((a, b) => Number(b.save) - Number(a.save) || Number(b.qty) - Number(a.qty))[0] || null;
+  const eligible = Boolean(rule && rule.enabled !== false && Number(rule.qty) > 0 && Number(rule.qty) <= paidQty);
+  const freeQty = eligible && rule.type === 'free' ? Math.max(0, Number(rule.freeQty) || 0) : 0;
+  const allocation = allocateFreePosters(lines, freeQty);
+  const discount = rule?.type === 'free'
+    ? allocation.discount
+    : Math.min(gross, Math.max(0, Number(rule?.save) || 0));
   return {
     paidQty,
     gross,
     rule,
-    discount: rule ? Math.min(gross, Math.max(0, Number(rule.save) || 0)) : 0,
+    eligible,
+    available: allocation.available,
+    freeQty,
+    freeLines: allocation.freeLines,
+    discount: eligible && allocation.available ? discount : 0,
   };
+}
+
+/** Best enabled saved tier for a cart, measured by the discount it gives. */
+export function configuredDiscountOffer(lines = [], rules = []) {
+  const paidQty = lines.reduce((sum, line) => sum + Number(line.qty || 0), 0);
+  const gross = lines.reduce((sum, line) => sum + Number(line.qty || 0) * Number(line.unitPrice || 0), 0);
+  const offers = (rules || [])
+    .map((rule) => discountRuleOffer(lines, rule))
+    .filter((offer) => offer.eligible && offer.available)
+    .sort((a, b) => b.discount - a.discount || Number(b.rule.qty) - Number(a.rule.qty));
+  const best = offers[0];
+  return best || { paidQty, gross, rule: null, discount: 0, freeQty: 0, freeLines: [], available: true, eligible: false };
 }

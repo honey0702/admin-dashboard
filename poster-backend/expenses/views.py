@@ -139,7 +139,8 @@ class ExpenseCategoryViewSet(ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
         if instance.expenses.exists():
-            from rest_framework.exceptions import ValidationError
-            raise ValidationError({'category': 'This category has expenses and cannot be deleted. Disable it instead.'})
+            instance.is_active = False
+            instance.save(update_fields=['is_active', 'updated_at'])
+            return ok({'id': instance.id, 'is_active': False}, 'Category removed from the dropdown')
         instance.delete()
         return ok(None, 'Category deleted')

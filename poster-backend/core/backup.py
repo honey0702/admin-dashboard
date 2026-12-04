@@ -19,7 +19,7 @@ from delivery.models import Order, OrderItem, OrderStatusHistory
 
 def dump_state():
     profile = ShopProfile.load()
-    categories = list(Category.objects.values_list('name', flat=True))
+    categories = list(Category.objects.filter(is_active=True).values_list('name', flat=True))
     designs = []
     for d in Design.objects.prefetch_related('batches').select_related('category'):
         designs.append({
@@ -66,8 +66,9 @@ def dump_state():
             'note': o.note,
             'history': [{'at': h.at.isoformat(), 'status': h.status} for h in o.history.all()],
         })
-    rules = [{'id': f'rule-{r.min_qty}', 'qty': r.min_qty, 'save': float(r.save_amount), 'enabled': r.enabled}
-             for r in DiscountRule.objects.order_by('min_qty')]
+    rules = [{'id': f'rule-{r.min_qty}-{r.rule_type}', 'qty': r.min_qty, 'type': r.rule_type,
+              'save': float(r.save_amount), 'freeQty': r.free_qty, 'enabled': r.enabled}
+             for r in DiscountRule.objects.order_by('min_qty', 'rule_type')]
     return {
         'version': 1,
         'meta': {'seededAt': timezone.now().isoformat(), 'business': profile.business_name,
@@ -118,7 +119,8 @@ def restore_state(payload):
 
     for rule in payload.get('rules') or []:
         DiscountRule.objects.create(
-            min_qty=int(rule.get('qty', 0)), save_amount=Decimal(str(rule.get('save', 0))),
+            min_qty=int(rule.get('qty', 0)), rule_type=rule.get('type', 'amount'),
+            save_amount=Decimal(str(rule.get('save', 0))), free_qty=int(rule.get('freeQty', 0)),
             enabled=bool(rule.get('enabled', True)),
         )
 

@@ -15,6 +15,8 @@ class ExpenseSerializer(serializers.ModelSerializer):
     id = serializers.CharField(source='code', read_only=True)
     code = serializers.CharField(read_only=True)
     category = serializers.CharField(max_length=80)
+    title = serializers.CharField(max_length=160, required=False, allow_blank=True)
+    description = serializers.CharField(required=False, allow_blank=True)
     amount = serializers.DecimalField(max_digits=12, decimal_places=2)
     receipt_url = serializers.SerializerMethodField()
 
@@ -34,6 +36,12 @@ class ExpenseSerializer(serializers.ModelSerializer):
             return request.build_absolute_uri(obj.receipt.url) if request else obj.receipt.url
         return None
 
+    def validate(self, attrs):
+        expense_date = attrs.get('date', self.instance.date if self.instance else None)
+        if expense_date and timezone.localtime(expense_date).date() > timezone.localdate():
+            raise serializers.ValidationError({'date': 'Expense date cannot be in the future.'})
+        return attrs
+
     @staticmethod
     def _category_obj(name):
         clean = ' '.join(name.split()).strip()
@@ -42,6 +50,9 @@ class ExpenseSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         validated_data['category'] = self._category_obj(validated_data.pop('category'))
+        description = validated_data.get('description', '').strip()
+        title = validated_data.get('title', '').strip()
+        validated_data['title'] = title or description or 'Expense'
         validated_data['code'] = next_expense_code()
         validated_data.setdefault('date', timezone.now())
         return super().create(validated_data)
@@ -49,5 +60,7 @@ class ExpenseSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         if 'category' in validated_data:
             validated_data['category'] = self._category_obj(validated_data.pop('category'))
+        if 'title' in validated_data and not validated_data['title'].strip():
+            validated_data['title'] = validated_data.get('description', instance.description).strip() or 'Expense'
         return super().update(instance, validated_data)
 

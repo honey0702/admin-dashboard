@@ -83,6 +83,17 @@ class DesignViewSet(ModelViewSet):
         if len(codes) != len(set(codes)) or any(Design.objects.filter(code__iexact=code).exists() for code in codes):
             from rest_framework.exceptions import ValidationError
             raise ValidationError({'code': 'The CSV contains a duplicate Design ID, or an ID that already exists.'})
+        names = [
+            ' '.join(str(row.get('name', '')).split()).casefold()
+            for row in rows if isinstance(row, dict) and row.get('name')
+        ]
+        existing_names = {
+            ' '.join(name.split()).casefold()
+            for name in Design.objects.values_list('name', flat=True)
+        }
+        if len(names) != len(set(names)) or any(name in existing_names for name in names):
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({'name': 'The CSV contains a duplicate design name, or a name that already exists.'})
         with transaction.atomic():
             serializer = DesignWriteSerializer(data=rows, many=True)
             serializer.is_valid(raise_exception=True)

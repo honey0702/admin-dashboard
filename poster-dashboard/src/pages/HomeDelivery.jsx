@@ -9,7 +9,6 @@ import { Stagger, StaggerItem } from '../components/ui/motion';
 import { useApp } from '../context/AppContext';
 import { inventoryView } from '../lib/finance';
 import { Button } from '../components/ui/button';
-import { Select } from '../components/ui/select';
 import { EmptyState } from '../components/ui/empty-state';
 import { NewOrderDialog } from '../components/NewOrderDialog';
 import { CsvImport } from '../components/CsvImport';
@@ -19,7 +18,7 @@ import { DeliveryDetailsModal } from '../components/DeliveryDetailsModal';
 
 const TABS = [
   { id: 'pending', label: 'Action queue', match: (s) => ['request-received', 'waiting-stock'].includes(s) },
-  { id: 'progress', label: 'Ready / Out', match: (s) => ['ready-pickup', 'out-for-delivery'].includes(s) },
+  { id: 'progress', label: 'Out for delivery', match: (s) => s === 'out-for-delivery' },
   { id: 'delivered', label: 'Delivered', match: (s) => s === 'delivered' },
   { id: 'unsuccessful', label: 'Not delivered', match: (s) => ['not-delivered', 'cancelled'].includes(s) },
   { id: 'all', label: 'All orders', match: () => true },
@@ -31,7 +30,6 @@ export default function HomeDelivery() {
   const navigate = useNavigate();
 
   const [query, setQuery] = useState(location.state?.highlightId || '');
-  const [method, setMethod] = useState('all');
   const [tab, setTab] = useState('pending');
   const [newOpen, setNewOpen] = useState(!!location.state?.newOrder);
   const [selectedOrderId, setSelectedOrderId] = useState(null);
@@ -46,34 +44,33 @@ export default function HomeDelivery() {
 
   const inv = useMemo(() => inventoryView(state.designs, state.sales), [state.designs, state.sales]);
   const stockById = useMemo(() => new Map(inv.map((d) => [d.id, d])), [inv]);
-  const selectedOrder = useMemo(() => state.orders.find((order) => order.id === selectedOrderId) || null, [state.orders, selectedOrderId]);
+  const homeDeliveryOrders = useMemo(() => state.orders.filter((order) => order.method === 'Home Delivery'), [state.orders]);
+  const selectedOrder = useMemo(() => homeDeliveryOrders.find((order) => order.id === selectedOrderId) || null, [homeDeliveryOrders, selectedOrderId]);
   const openOrder = useCallback((order) => setSelectedOrderId(order.id), []);
   const closeOrder = useCallback(() => setSelectedOrderId(null), []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const tabDef = TABS.find((t) => t.id === tab);
-    return [...state.orders]
+    return [...homeDeliveryOrders]
       .filter((o) => tabDef.match(o.status))
-      .filter((o) => (method === 'all' ? true : o.method === method))
       .filter((o) => {
         if (!q) return true;
         const hay = [o.id, o.customer?.name, o.customer?.phone, o.customer?.pin, o.customer?.area, ...(o.items || []).map((i) => i.designId)].join(' ').toLowerCase();
         return hay.includes(q);
       })
       .sort((a, b) => new Date(b.date) - new Date(a.date));
-  }, [state.orders, query, method, tab]);
+  }, [homeDeliveryOrders, query, tab]);
 
   const counts = useMemo(() => {
     const c = {};
-    for (const t of TABS) c[t.id] = state.orders.filter((o) => t.match(o.status)).length;
+    for (const t of TABS) c[t.id] = homeDeliveryOrders.filter((o) => t.match(o.status)).length;
     return c;
-  }, [state.orders]);
+  }, [homeDeliveryOrders]);
 
   const markReady = async (order) => {
-    const next = order.method === 'Customer Pickup' ? 'ready-pickup' : 'out-for-delivery';
-    if (!await setOrderStatus(order.id, next)) return;
-    pushToast('success', order.method === 'Customer Pickup' ? 'Marked ready for pickup' : 'Out for delivery', `${order.id} — ${order.customer?.name}`);
+    if (!await setOrderStatus(order.id, 'out-for-delivery')) return;
+    pushToast('success', 'Out for delivery', `${order.id} — ${order.customer?.name}`);
   };
 
   const markDelivered = async (order) => {
@@ -113,8 +110,8 @@ export default function HomeDelivery() {
           title="Import delivery orders from CSV"
           description="Use one row per design line. Repeat an Order Group value to combine lines into the same order. Imports are validated and saved together."
           templateName="poster-delivery-orders-template.csv"
-          headers={['Order Group', 'Customer Name', 'Phone', 'Address', 'Area', 'City', 'PIN', 'Design ID', 'Quantity', 'Method', 'Payment Mode', 'Payment Amount', 'Payment Status', 'Expected Date', 'Note']}
-          example={['ORDER-1', 'Aarav Patel', '9876543210', '12 River Road', 'Adajan', 'Surat', '395009', 'D001', 2, 'Home Delivery', 'UPI', 300, 'unpaid', '2026-12-01', 'Call on arrival']}
+          headers={['Order Group', 'Customer Name', 'Phone', 'Address', 'Area', 'City', 'PIN', 'Design ID', 'Quantity', 'Payment Mode', 'Payment Amount', 'Payment Status', 'Expected Date', 'Note']}
+          example={['ORDER-1', 'Aarav Patel', '9876543210', '12 River Road', 'Adajan', 'Surat', '395009', 'D001', 2, 'UPI', 300, 'unpaid', '2026-12-01', 'Call on arrival']}
           normalizeRow={(row) => {
             const get = (...keys) => keys.map((key) => row[key]).find((value) => value !== undefined && value !== '');
             const name = get('customername', 'name') || '';
@@ -124,8 +121,6 @@ export default function HomeDelivery() {
             const pin = get('pin', 'pincode') || '';
             const designId = get('designid', 'designcode', 'code') || '';
             const quantity = Number(get('quantity', 'qty'));
-            const methodInput = String(get('method', 'fulfilment') || 'Home Delivery').trim().toLowerCase();
-            const method = ['pickup', 'customer pickup', 'customer-pickup'].includes(methodInput) ? 'Customer Pickup' : ['home delivery', 'home-delivery', 'delivery'].includes(methodInput) ? 'Home Delivery' : '';
             const paymentMode = String(get('paymentmode', 'payment') || 'Cash').trim();
             const paymentStatus = String(get('paymentstatus') || 'unpaid').trim().toLowerCase();
             const paymentAmount = Number(get('paymentamount', 'amount') || 0);
@@ -136,11 +131,10 @@ export default function HomeDelivery() {
             if (validatePin(pin)) throw new Error(validatePin(pin));
             if (!design) throw new Error(`Unknown active design ${designId}.`);
             if (!Number.isInteger(quantity) || quantity < 1) throw new Error('Quantity must be a whole number greater than zero.');
-            if (!method) throw new Error('Method must be Home Delivery or Customer Pickup.');
             if (!['Cash', 'UPI', 'Card', 'Bank', 'Other'].includes(paymentMode)) throw new Error('Payment Mode is invalid.');
             if (!['paid', 'unpaid'].includes(paymentStatus)) throw new Error('Payment Status must be paid or unpaid.');
             if (!Number.isFinite(paymentAmount) || paymentAmount < 0) throw new Error('Payment Amount must be zero or greater.');
-            const order = { customer: { name: name.trim(), phone: normalizedPhone.value, address: address.trim(), area: get('area') || '', city: get('city') || 'Surat', pin: pin.trim() }, method,
+            const order = { customer: { name: name.trim(), phone: normalizedPhone.value, address: address.trim(), area: get('area') || '', city: get('city') || 'Surat', pin: pin.trim() }, method: 'Home Delivery',
               payment_mode: paymentMode, payment_amount: paymentAmount, payment_status: paymentStatus,
               expected_date: get('expecteddate') ? parseImportDate(get('expecteddate')).slice(0, 10) : null, note: get('note') || '' };
             return { import_group: String(get('ordergroup', 'group', 'orderid') || '').trim(), order, customer: order.customer,
@@ -154,16 +148,9 @@ export default function HomeDelivery() {
       {/* Tabs + filters */}
       <StaggerItem className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <Tabs id="orders" aria-label="Order status" value={tab} onChange={setTab} tabs={TABS.map((t) => ({ id: t.id, label: t.label, count: counts[t.id] }))} />
-        <div className="flex gap-2">
-          <div className="relative flex-1 xl:w-72">
-            <Search size={15} strokeWidth={2.1} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Customer, phone, PIN or design…" className="field pl-9" aria-label="Search orders" />
-          </div>
-          <Select value={method} onChange={(e) => setMethod(e.target.value)} aria-label="Fulfilment method">
-            <option value="all">All methods</option>
-            <option value="Home Delivery">Home Delivery</option>
-            <option value="Customer Pickup">Pickup at stall</option>
-          </Select>
+        <div className="relative flex-1 xl:w-72">
+          <Search size={15} strokeWidth={2.1} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Customer, phone, PIN or design…" className="field pl-9" aria-label="Search orders" />
         </div>
       </StaggerItem>
 
