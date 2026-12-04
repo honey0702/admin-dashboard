@@ -13,7 +13,7 @@ from .models import Order, OrderItem, OrderStatusHistory, TERMINAL_STATUSES
 def create_order(*, customer, items, method, payment_mode, payment_amount, payment_status,
                  expected_date=None, note='', promotion_code='auto', created_by=None):
     from inventory.models import Design
-    from sales.services import POSTER_PROMOTIONS
+    from sales.services import POSTER_PROMOTIONS, allocate_free_posters
     merged_items = {}
     for item in items:
         code = item['design_code']
@@ -41,21 +41,36 @@ def create_order(*, customer, items, method, payment_mode, payment_amount, payme
         selected_code = selected_rule['code'] if selected_rule else ''
     if selected_code.startswith('rule-'):
         try:
-            min_qty = int(selected_code.removeprefix('rule-'))
+            rule_parts = selected_code.removeprefix('rule-').split('-')
+            if len(rule_parts) not in (1, 2):
+                raise ValueError
+            min_qty = int(rule_parts[0])
         except ValueError as exc:
             raise ValidationError({'promotion_code': 'Unknown discount rule.'}) from exc
-        rule = DiscountRule.objects.filter(min_qty=min_qty, enabled=True).first()
+        rules = DiscountRule.objects.filter(min_qty=min_qty, enabled=True)
+        if len(rule_parts) == 2:
+            rules = rules.filter(rule_type=rule_parts[1])
+        rule = rules.first()
         if rule is None or poster_count < rule.min_qty:
             raise ValidationError({'promotion_code': 'This discount rule is unavailable for the selected poster quantity.'})
-        discount = min(paid_gross, rule.save_amount)
-        selected_code = f'rule-{rule.min_qty}'
+        if rule.rule_type == 'free':
+            free_qty = rule.free_qty
+            gift_items = [{'design': designs[code], 'paid_qty': qty} for code, qty in merged_items.items()]
+            _, discount, available = allocate_free_posters(gift_items, free_qty)
+            if not available:
+                raise ValidationError({'promotion_code': 'Not enough stock among the selected designs for the free posters.'})
+        else:
+            discount = min(paid_gross, rule.save_amount)
+        selected_code = f'rule-{rule.min_qty}-{rule.rule_type}'
     elif selected_code:
         gift_rule = next((rule for rule in POSTER_PROMOTIONS if rule['code'] == selected_code), None)
         if gift_rule is None or gift_rule['quantity'] != poster_count:
             raise ValidationError({'promotion_code': 'This poster offer does not match the selected quantity.'})
         free_qty = gift_rule['free']
-        lowest = min((designs[code] for code in merged_items), key=lambda design: (design.price, design.code))
-        discount = lowest.price * free_qty
+        gift_items = [{'design': designs[code], 'paid_qty': qty} for code, qty in merged_items.items()]
+        _, discount, available = allocate_free_posters(gift_items, free_qty)
+        if not available:
+            raise ValidationError({'promotion_code': 'Not enough stock among the selected designs for the free posters.'})
     else:
         selected_code = ''
 
@@ -119,7 +134,8 @@ def fulfill_order(order, *, created_by=None):
     try:
         if order.promotion_code.startswith('rule-'):
             sale = create_sale(lines=lines, payment=order.payment_mode, note=f'Home delivery · {order.number}',
-                               discount=order.discount, promotion_code='', created_by=created_by)
+                               discount_override=order.discount, free_qty_override=order.free_qty,
+                               promotion_code='', created_by=created_by)
             sale.promotion_code = order.promotion_code
             sale.save(update_fields=['promotion_code', 'updated_at'])
         else:

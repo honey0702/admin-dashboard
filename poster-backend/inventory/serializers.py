@@ -84,9 +84,14 @@ class DesignWriteSerializer(serializers.ModelSerializer):
         return value
 
     def validate_name(self, value):
-        value = value.strip()
+        value = ' '.join(value.split()).strip()
         if not value:
             raise serializers.ValidationError('Name is required.')
+        matches = Design.objects.filter(name__iexact=value)
+        if self.instance:
+            matches = matches.exclude(pk=self.instance.pk)
+        if matches.exists():
+            raise serializers.ValidationError('A design with this name already exists.')
         return value
 
     def validate_code(self, value):
@@ -134,6 +139,11 @@ class DesignWriteSerializer(serializers.ModelSerializer):
             )
             services.apply_batch(batch)
         return design
+
+    def update(self, instance, validated_data):
+        if 'category' in validated_data:
+            validated_data['category'] = self._category(validated_data['category'])
+        return super().update(instance, validated_data)
 
 
 class DamageSerializer(serializers.Serializer):

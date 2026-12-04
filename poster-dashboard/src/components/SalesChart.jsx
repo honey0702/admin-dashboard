@@ -25,11 +25,11 @@ export function SalesChart({ className, days = 30, onDaysChange }) {
   const peak = data.reduce((top, point) => point.revenue > (top?.revenue ?? -Infinity) ? point : top, null);
 
   return (
-    <section className={`card flex flex-col p-5 sm:p-6 ${className || ''}`} aria-label="Sales trend">
+    <section className={`card flex flex-col p-6 ${className || ''}`} aria-label="Sales trend">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-[1.05rem] font-bold tracking-[-0.02em] text-ink">Sales trend</h2>
-          <p className="mt-1 text-[0.8rem] text-muted">
+          <h2 className="t-section text-ink">Sales trend</h2>
+          <p className="t-caption mt-1.5 text-muted">
             <span className="tnum font-semibold text-ink">{inr(data.reduce((sum, point) => sum + point.revenue, 0))}</span> net revenue in this period
           </p>
         </div>

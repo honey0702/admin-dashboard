@@ -1,4 +1,7 @@
-/* Auth pages share the app's design tokens (src/styles/tokens.css). */
+
+/*s share the app's design tokens (src/styles/tokens.css). */
+
+/* Auth pages share the app design tokens (src/styles/tokens.css) and font pair. */
 
 /* ============ Tokens ============ */
 .auth {
@@ -16,7 +19,7 @@
   --frame: var(--black);
 
   /* single family: hierarchy via weight + tracking */
-  --serif: var(--studio-font-body);
+  --serif: var(--studio-font-display);
   --sans: var(--studio-font-body);
 
   display: grid;

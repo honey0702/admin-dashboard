@@ -86,15 +86,26 @@ class ShopProfile(TimeStampedModel):
 
 
 class DiscountRule(TimeStampedModel):
-    """Tiered combo discount: buy `min_qty` posters, save `save_amount` rupees."""
-    min_qty = models.PositiveIntegerField(unique=True)
-    save_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    """A saved rupee discount or buy-and-get-free poster offer."""
+    RULE_TYPES = [
+        ('amount', 'Amount off'),
+        ('free', 'Buy posters, get free'),
+    ]
+    min_qty = models.PositiveIntegerField()
+    rule_type = models.CharField(max_length=12, choices=RULE_TYPES, default='amount')
+    save_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    free_qty = models.PositiveIntegerField(default=0)
     enabled = models.BooleanField(default=True)
 
     class Meta:
-        ordering = ['min_qty']
+        ordering = ['min_qty', 'rule_type']
+        constraints = [
+            models.UniqueConstraint(fields=['min_qty', 'rule_type'], name='unique_discount_rule_type_per_quantity'),
+        ]
 
     def __str__(self):
+        if self.rule_type == 'free':
+            return f'{self.min_qty}+ posters get {self.free_qty} free'
         return f'{self.min_qty}+ posters save ₹{self.save_amount}'
 
 

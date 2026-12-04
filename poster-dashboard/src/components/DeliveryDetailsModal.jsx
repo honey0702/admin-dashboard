@@ -3,12 +3,13 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   CalendarClock, CheckCircle2, CircleCheck, CircleX, Clock3, CreditCard, MapPin,
-  Package, PackageCheck, PackageOpen, Phone, Store, Truck, Undo2, X,
+  Package, PackageCheck, PackageOpen, Phone, Truck, Undo2, X,
 } from 'lucide-react';
 import { cn, inr } from '../lib/utils';
 import { orderStatusMeta } from '../context/AppContext';
-import { posterOffer } from '../lib/finance';
+import { allocateFreePosters, posterOffer } from '../lib/finance';
 import { Badge } from './ui/badge';
+import { ConfirmDialog } from './ui/confirm-dialog';
 import { Button } from './ui/button';
 
 export function DeliveryDetailsModal({
@@ -83,11 +84,21 @@ export function DeliveryDetailsModal({
   const offer = useMemo(() => {
     if (!order) return { freeQty: 0, freeLines: [], available: true };
     const promotionCode = order.promotionCode ?? 'auto';
-    if (promotionCode !== 'auto' && !promotionCode.startsWith('buy-')) return { freeQty: 0, freeLines: [], available: true };
-    return posterOffer(orderItems.map((item) => {
+    const lines = orderItems.map((item) => {
       const design = stockById.get(item.designId);
       return { designId: item.designId, qty: item.qty, unitPrice: design?.price || 0, remaining: design?.remaining ?? 0 };
-    }));
+    });
+    if (promotionCode.startsWith('rule-') && Number(order.freeQty) > 0) {
+      const freeQty = Number(order.freeQty);
+      const allocation = allocateFreePosters(lines, freeQty);
+      return {
+        freeQty,
+        freeLines: allocation.freeLines,
+        available: allocation.available,
+      };
+    }
+    if (promotionCode !== 'auto' && !promotionCode.startsWith('buy-')) return { freeQty: 0, freeLines: [], available: true };
+    return posterOffer(lines);
   }, [order, orderItems, stockById]);
 
   if (!order) {
@@ -165,21 +176,20 @@ export function DeliveryDetailsModal({
           </header>
 
           <div className="scroll-thin min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-7">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className={cn('grid gap-3', order.dispatchedAt || order.deliveredAt ? 'sm:grid-cols-2' : 'grid-cols-1')}>
               <DetailSection title="Customer">
                 <p className="text-[0.92rem] font-semibold text-ink">{order.customer?.name || 'Customer'}</p>
                 <a href={`tel:${order.customer?.phone || ''}`} className="mt-1.5 inline-flex items-center gap-1.5 text-[0.78rem] font-semibold text-primary hover:text-primary-2"><Phone size={13} />{order.customer?.phone || 'No phone number'}</a>
                 <p className="mt-3 flex items-start gap-2 text-[0.76rem] leading-relaxed text-ink-2"><MapPin size={14} className="mt-0.5 shrink-0 text-muted" /><span>{fullAddress || 'Address not provided'}</span></p>
-                <p className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-paper px-2.5 py-1.5 text-[0.72rem] font-semibold text-ink-2"><DeliveryIcon method={order.method} />{order.method === 'Customer Pickup' ? 'Pickup at stall' : 'Home delivery'}</p>
+                <p className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-paper px-2.5 py-1.5 text-[0.72rem] font-semibold text-ink-2"><Truck size={13} />Home delivery</p>
               </DetailSection>
 
-              <DetailSection title="Delivery details">
-                <DetailRow label="Method" value={order.method || 'Home Delivery'} />
-                <DetailRow label="Order placed" value={formatDateTime(order.date)} />
-                <DetailRow label="Expected date" value={formatExpectedDate(order.expectedDate)} />
-                {order.dispatchedAt && <DetailRow label="Dispatched" value={formatDateTime(order.dispatchedAt)} />}
-                {order.deliveredAt && <DetailRow label="Delivered" value={formatDateTime(order.deliveredAt)} />}
-              </DetailSection>
+              {(order.dispatchedAt || order.deliveredAt) && (
+                <DetailSection title="Delivery details">
+                  {order.dispatchedAt && <DetailRow label="Dispatched" value={formatDateTime(order.dispatchedAt)} />}
+                  {order.deliveredAt && <DetailRow label="Delivered" value={formatDateTime(order.deliveredAt)} />}
+                </DetailSection>
+              )}
             </div>
 
             <DetailSection title="Items" icon={<Package size={13} />}>
@@ -206,20 +216,16 @@ export function DeliveryDetailsModal({
               ) : <p className="text-[0.76rem] text-muted">No order items recorded.</p>}
             </DetailSection>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <DetailSection title="Payment details" icon={<CreditCard size={13} />}>
-                <div className="mb-2 flex items-center justify-between gap-3">
-                  <span className="text-[0.74rem] text-muted">Status</span>
-                  <Badge tone={isPaid ? 'success' : 'warning'}>{isPaid ? 'Paid' : 'Unpaid'}</Badge>
-                </div>
-                <DetailRow label="Amount" value={inr(order.payment?.amount || 0)} />
-                <DetailRow label="Payment method" value={order.payment?.mode || 'Not specified'} />
-                {Number(order.discount || 0) > 0 && <DetailRow label="Discount" value={inr(order.discount)} />}
-                {freeItemCount > 0 && <DetailRow label="Free items" value={`${freeItemCount} ${freeItemCount === 1 ? 'copy' : 'copies'}`} valueClassName="text-success" />}
-              </DetailSection>
-
-              {order.note && <DetailSection title="Order note"><p className="text-[0.76rem] leading-relaxed text-ink-2">{order.note}</p></DetailSection>}
-            </div>
+            <DetailSection title="Payment details" icon={<CreditCard size={13} />}>
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <span className="text-[0.74rem] text-muted">Status</span>
+                <Badge tone={isPaid ? 'success' : 'warning'}>{isPaid ? 'Paid' : 'Unpaid'}</Badge>
+              </div>
+              <DetailRow label="Amount" value={inr(order.payment?.amount || 0)} />
+              <DetailRow label="Payment method" value={order.payment?.mode || 'Not specified'} />
+              {Number(order.discount || 0) > 0 && <DetailRow label="Discount" value={inr(order.discount)} />}
+              {freeItemCount > 0 && <DetailRow label="Free items" value={`${freeItemCount} ${freeItemCount === 1 ? 'copy' : 'copies'}`} valueClassName="text-success" />}
+            </DetailSection>
 
             <DetailSection title="Order history" icon={<Clock3 size={13} />}>
               {(order.history || []).length > 0 ? (
@@ -249,7 +255,7 @@ export function DeliveryDetailsModal({
               {order.status === 'request-received' && (
                 <>
                   <Button size="sm" variant="primary" onClick={() => onMarkReady(order)} disabled={!allStocked} title={allStocked ? undefined : 'Not enough stock — move to waiting queue'}>
-                    <PackageCheck size={14} />{order.method === 'Customer Pickup' ? 'Ready for pickup' : 'Out for delivery'}
+                    <PackageCheck size={14} />Out for delivery
                   </Button>
                   <Button size="sm" variant="soft" onClick={() => onMarkWaiting(order)}><Clock3 size={13} />Waiting for stock</Button>
                   <CancelButton onCancel={cancelOrder} />
@@ -258,12 +264,11 @@ export function DeliveryDetailsModal({
               {order.status === 'waiting-stock' && (
                 <>
                   <Button size="sm" variant="primary" onClick={() => onMarkReady(order)} disabled={!allStocked} title={allStocked ? 'Stock available — mark ready' : 'Stock not available yet'}>
-                    <PackageCheck size={14} />{allStocked ? (order.method === 'Customer Pickup' ? 'Ready for pickup' : 'Out for delivery') : 'Awaiting stock'}
+                    <PackageCheck size={14} />{allStocked ? 'Out for delivery' : 'Awaiting stock'}
                   </Button>
                   <CancelButton onCancel={cancelOrder} />
                 </>
               )}
-              {order.status === 'ready-pickup' && <Button size="sm" variant="primary" onClick={() => onMarkDelivered(order)}><CircleCheck size={14} />Collected — complete sale</Button>}
               {order.status === 'out-for-delivery' && (
                 <>
                   <Button size="sm" variant="primary" onClick={() => onMarkDelivered(order)}><CircleCheck size={14} />Delivered — complete sale</Button>
@@ -310,23 +315,28 @@ function DetailRow({ label, value, valueClassName }) {
   );
 }
 
-function DeliveryIcon({ method }) {
-  const Icon = method === 'Customer Pickup' ? Store : Truck;
-  return <Icon size={13} />;
-}
-
 function CancelButton({ onCancel }) {
   const [armed, setArmed] = useState(false);
-  if (armed) {
-    return (
-      <span className="inline-flex flex-wrap items-center gap-1.5">
-        <span className="text-[0.7rem] font-semibold text-muted">Cancel order?</span>
-        <Button size="sm" variant="danger" onClick={onCancel}>Yes, cancel</Button>
-        <Button size="sm" variant="ghost" onClick={() => setArmed(false)}>Keep</Button>
-      </span>
-    );
-  }
-  return <Button size="sm" variant="ghost" onClick={() => setArmed(true)}>Cancel</Button>;
+  const [busy, setBusy] = useState(false);
+  const confirm = async () => {
+    setBusy(true);
+    try { await onCancel(); } finally { setBusy(false); setArmed(false); }
+  };
+  return (
+    <>
+      <Button size="sm" variant="ghost" onClick={() => setArmed(true)}>Cancel</Button>
+      <ConfirmDialog
+        open={armed}
+        title="Cancel this order?"
+        message="The order moves to Cancelled and stays in your history. This can't be undone from here."
+        confirmLabel="Yes, cancel order"
+        cancelLabel="Keep order"
+        loading={busy}
+        onCancel={() => setArmed(false)}
+        onConfirm={confirm}
+      />
+    </>
+  );
 }
 
 function formatDateTime(value) {
@@ -334,13 +344,6 @@ function formatDateTime(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return 'Date unavailable';
   return date.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-}
-
-function formatExpectedDate(value) {
-  if (!value) return 'Not scheduled';
-  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00` : value);
-  if (Number.isNaN(date.getTime())) return 'Not scheduled';
-  return date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function statusDot(tone) {

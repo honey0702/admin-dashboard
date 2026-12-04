@@ -6,10 +6,12 @@ import {
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { cn, inr, num } from '../lib/utils';
 import { useApp } from '../context/AppContext';
-import { inventoryView, posterOffer, configuredDiscountOffer, POSTER_PROMOTIONS } from '../lib/finance';
+import { inventoryView, posterOffer, configuredDiscountOffer, discountRuleOffer, POSTER_PROMOTIONS } from '../lib/finance';
 import { Button } from '../components/ui/button';
 import { Select } from '../components/ui/select';
 import { EmptyState } from '../components/ui/empty-state';
+import { Tabs } from '../components/ui/tabs';
+import { EASE } from '../lib/motion';
 import { CsvImport } from '../components/CsvImport';
 import './NewSale.css';
 
@@ -29,6 +31,7 @@ export default function NewSale() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
   const [cart, setCart] = useState([]); // { designId, design snapshot fields, qty }
+  const cartRef = useRef(cart);
   const [selectedPromotionCode, setSelectedPromotionCode] = useState(null);
   const [dismissedPromotionQty, setDismissedPromotionQty] = useState(null);
   const [payment, setPayment] = useState(() => (state.settings.defaultPayment || 'UPI'));
@@ -73,7 +76,8 @@ export default function NewSale() {
     ...line,
     remaining: stockById.get(line.designId)?.remaining ?? 0,
   })));
-  const configuredOffer = configuredDiscountOffer(cart, state.rules);
+  const ruleLines = cart.map((line) => ({ ...line, remaining: stockById.get(line.designId)?.remaining ?? 0 }));
+  const configuredOffer = configuredDiscountOffer(ruleLines, state.rules);
   useEffect(() => {
     const matchingPromotion = POSTER_PROMOTIONS.find((promotion) => promotion.quantity === paidPosters);
     const defaultPromotion = matchingPromotion && offer.available
@@ -81,16 +85,17 @@ export default function NewSale() {
       : configuredOffer.rule?.id || null;
     setSelectedPromotionCode(defaultPromotion);
     setDismissedPromotionQty(null);
-  }, [paidPosters, state.rules, offer.rule?.id, offer.available]);
+  }, [paidPosters, state.rules, offer.rule?.id, offer.available, configuredOffer.rule?.id]);
 
   const discountSelected = Boolean(offer.rule && offer.available && selectedPromotionCode === offer.rule.id
     && dismissedPromotionQty !== paidPosters);
-  const selectedCustomRule = state.rules.find((rule) => rule.id === selectedPromotionCode && rule.enabled && paidPosters >= Number(rule.qty));
-  const customDiscountSelected = Boolean(selectedCustomRule);
-  const appliedOffer = discountSelected ? offer : { ...offer, freeQty: 0, discount: 0, freeLines: [] };
+  const selectedCustomRule = state.rules.find((rule) => rule.id === selectedPromotionCode);
+  const selectedCustomOffer = selectedCustomRule ? discountRuleOffer(ruleLines, selectedCustomRule) : null;
+  const customDiscountSelected = Boolean(selectedCustomOffer?.eligible && selectedCustomOffer.available);
+  const appliedOffer = discountSelected ? offer : customDiscountSelected ? selectedCustomOffer : { freeQty: 0, discount: 0, freeLines: [] };
   const posters = paidPosters + appliedOffer.freeQty;
-  const effectiveDiscount = discountSelected ? appliedOffer.discount : customDiscountSelected ? Math.min(paidGross, Number(selectedCustomRule.save) || 0) : 0;
-  const gross = paidGross + (discountSelected ? appliedOffer.discount : 0);
+  const effectiveDiscount = appliedOffer.discount;
+  const gross = paidGross + (appliedOffer.freeQty > 0 ? appliedOffer.discount : 0);
   const net = gross - effectiveDiscount;
   const inventoryCost = cart.reduce((sum, line) => {
     const freeQty = appliedOffer.freeLines.find((free) => free.designId === line.designId)?.qty || 0;
@@ -98,34 +103,58 @@ export default function NewSale() {
   }, 0);
   const grossProfit = net - inventoryCost;
 
-  const addToCart = (design) => {
-    const stock = stockById.get(design.id)?.remaining ?? 0;
-    if (stock <= 0) return;
-    // Check against current cart *outside* the updater — updaters run during
-    // render and must stay pure (no toasts/setState of other components).
-    const current = cart.find((l) => l.designId === design.id)?.qty || 0;
-    if (current >= stock) {
-      pushToast('warning', `Only ${stock} of ${design.id} left`, 'The full stock is already in this bill.');
+  const commitCart = (nextCart) => {
+    cartRef.current = nextCart;
+    setCart(nextCart);
+  };
+
+  const notifyStockLimit = (designId, stock) => {
+    if (stock <= 0) {
+      pushToast('error', 'Out of stock', `${designId} has no available copies.`);
       return;
     }
-    setCart((prev) => {
-      const line = prev.find((l) => l.designId === design.id);
-      if (line) return prev.map((l) => (l.designId === design.id ? { ...l, qty: Math.min(l.qty + 1, stock) } : l));
-      return [...prev, { designId: design.id, name: design.name, category: design.category, unitPrice: design.price, unitCost: stockById.get(design.id)?.unitCost || 0, qty: 1 }];
-    });
+    pushToast('error', `Only ${stock} of ${designId} left`, 'The full stock is already in this bill.');
+  };
+
+  const addToCart = (design) => {
+    const stock = stockById.get(design.id)?.remaining ?? 0;
+    if (stock <= 0) {
+      notifyStockLimit(design.id, stock);
+      return;
+    }
+    const currentCart = cartRef.current;
+    const current = currentCart.find((l) => l.designId === design.id)?.qty || 0;
+    if (current >= stock) {
+      notifyStockLimit(design.id, stock);
+      return;
+    }
+    const line = currentCart.find((l) => l.designId === design.id);
+    const nextCart = line
+      ? currentCart.map((l) => (l.designId === design.id ? { ...l, qty: Math.min(l.qty + 1, stock) } : l))
+      : [...currentCart, { designId: design.id, name: design.name, category: design.category, unitPrice: design.price, unitCost: stockById.get(design.id)?.unitCost || 0, qty: 1 }];
+    commitCart(nextCart);
   };
 
   const setQty = (designId, qty) => {
     const stock = stockById.get(designId)?.remaining ?? 0;
+    const currentCart = cartRef.current;
+    const currentQty = currentCart.find((line) => line.designId === designId)?.qty || 0;
+    if (qty > currentQty && qty > stock) {
+      notifyStockLimit(designId, stock);
+      return;
+    }
     const clamped = Math.max(0, Math.min(stock, qty));
-    setCart((prev) => (clamped === 0 ? prev.filter((l) => l.designId !== designId) : prev.map((l) => (l.designId === designId ? { ...l, qty: clamped } : l))));
+    const nextCart = clamped === 0
+      ? currentCart.filter((l) => l.designId !== designId)
+      : currentCart.map((l) => (l.designId === designId ? { ...l, qty: clamped } : l));
+    commitCart(nextCart);
   };
 
-  const removeLine = (designId) => setCart((prev) => prev.filter((l) => l.designId !== designId));
-  const clearCart = () => { setCart([]); setNote(''); };
+  const removeLine = (designId) => commitCart(cartRef.current.filter((l) => l.designId !== designId));
+  const clearCart = () => { commitCart([]); setNote(''); };
 
   const importSaleLines = async (rows) => {
-    const next = new Map(cart.map((line) => [line.designId, { ...line }]));
+    const next = new Map(cartRef.current.map((line) => [line.designId, { ...line }]));
     for (const row of rows) {
       const existing = next.get(row.designId);
       const design = stockById.get(row.designId);
@@ -138,7 +167,7 @@ export default function NewSale() {
       });
     }
     const nextCart = [...next.values()];
-    setCart(nextCart);
+    commitCart(nextCart);
     pushToast('success', 'Bill filled from CSV', `${rows.length} design rows added to the current sale.`);
     return true;
   };
@@ -208,23 +237,20 @@ export default function NewSale() {
             </div>
             <span className="shrink-0 text-[0.72rem] text-muted"><span className="tnum font-semibold text-ink">{filtered.length}</span> designs</span>
           </div>
-          <div className="new-sale-categories -mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1" aria-label="Filter by category">
-            {categories.map((c) => (
-              <button key={c} onClick={() => setCategory(c)} aria-pressed={category === c} className={cn('chip', category === c && 'chip-active')}>
-                {c}
-              </button>
-            ))}
-          </div>
+          <Tabs id="sale-category" aria-label="Filter by category" className="new-sale-categories mt-4" value={category} onChange={setCategory} tabs={categories.map((c) => ({ id: c, label: c }))} />
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 2xl:grid-cols-4">
-          {filtered.map((d) => {
+          {filtered.map((d, cardIndex) => {
             const inCart = cart.find((l) => l.designId === d.id)?.qty || 0;
             const soldOut = d.remaining === 0;
             const low = !soldOut && d.remaining <= state.settings.lowStockThreshold;
             return (
-              <div
+              <motion.div
                 key={d.id}
+                initial={reduce ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.32, ease: EASE, delay: Math.min(cardIndex, 12) * 0.03 }}
                 role="group"
                 className={cn(
                   'poster-card group relative flex min-h-[250px] flex-col rounded-xl border p-3 text-left transition-all duration-150 sm:min-h-[276px] sm:p-4',
@@ -250,15 +276,15 @@ export default function NewSale() {
                     </span>
                   ) : <button type="button" onClick={() => addToCart(d)} className="poster-add" aria-label={`Add ${d.name} to sale`}><Plus size={19} strokeWidth={2} /></button>)}
                 </span>
-              </div>
+              </motion.div>
             );
           })}
         </div>
         {filtered.length === 0 && <div className="card mt-3"><EmptyState icon={Search} title="No designs found" sub={`Nothing matches “${query}”. Try another name, ID, or category.`} /></div>}
       </section>
 
-      <aside className="new-sale-checkout min-w-0 xl:sticky xl:top-20 xl:h-[calc(100vh-6rem)] xl:min-h-[42rem]">
-        <div className="card flex max-h-none flex-col overflow-hidden border-ink xl:h-full">
+      <aside className="new-sale-checkout min-w-0 xl:sticky xl:top-20 xl:h-[calc(100dvh-6rem)] xl:min-h-0">
+        <div className="card flex max-h-none min-h-0 flex-col overflow-hidden border-ink xl:h-full">
           <div className="flex shrink-0 items-center justify-between gap-3 bg-ink px-4 py-3.5 text-paper sm:px-5">
             <div>
               <p className="text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-paper/65">Checkout</p>
@@ -270,7 +296,7 @@ export default function NewSale() {
             </div>
           </div>
 
-          <div className="scroll-thin min-h-[130px] flex-1 overflow-y-auto px-4 sm:px-5">
+          <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-4 sm:px-5">
             {cart.length === 0 ? (
               <div className="flex h-full min-h-[150px] flex-col items-center justify-center py-8 text-center">
                 <span className="flex h-10 w-10 items-center justify-center rounded-md border border-dashed border-line-2 text-faint"><ReceiptText size={18} strokeWidth={1.6} /></span>
@@ -314,7 +340,7 @@ export default function NewSale() {
             )}
           </div>
 
-          <section className="shrink-0 border-t border-line px-4 py-3 sm:px-5" aria-label="Poster offers">
+          <section className="min-h-0 border-t border-line px-4 py-3 sm:px-5 xl:flex-1" aria-label="Poster offers">
             <div className="mb-2 flex items-center justify-between">
               <p className="text-[0.66rem] font-semibold uppercase tracking-[0.09em] text-muted">Poster offers</p>
               <span className="text-[0.64rem] text-faint">Exact quantity</span>
@@ -357,14 +383,15 @@ export default function NewSale() {
                 <p className="mb-2 text-[0.64rem] font-semibold uppercase tracking-[0.08em] text-muted">Saved discount rules</p>
                 <div className="space-y-1.5">
                   {state.rules.map((rule) => {
+                    const ruleOffer = discountRuleOffer(ruleLines, rule);
                     const required = Number(rule.qty);
-                    const isEligible = rule.enabled && paidPosters >= required;
+                    const isEligible = ruleOffer.eligible && ruleOffer.available;
                     const isSelected = isEligible && selectedPromotionCode === rule.id;
                     const remaining = Math.max(0, required - paidPosters);
                     const progress = Math.min(100, (paidPosters / required) * 100);
                     return (
                       <div key={rule.id} className={cn('offer-card rounded-lg border px-3 py-2.5', isSelected ? 'is-unlocked border-primary bg-paper' : 'border-line bg-card')}>
-                        <span className="min-w-0 text-[0.69rem] font-medium text-ink">Buy {required} or more, save {inr(rule.save)}</span>
+                        <span className="min-w-0 text-[0.69rem] font-medium text-ink">{rule.type === 'free' ? `Buy ${required} or more, get ${rule.freeQty} free` : `Buy ${required} or more, save ${inr(rule.save)}`}</span>
                         <span className={cn('shrink-0 text-[0.62rem] font-semibold', isSelected ? 'text-primary' : isEligible ? 'text-success' : 'text-faint')}>
                           {isSelected ? <span className="inline-flex items-center gap-1"><CircleCheck size={13} /> Selected</span> : !rule.enabled ? 'Paused' : isEligible ? 'Available' : 'Locked'}
                         </span>
@@ -372,7 +399,7 @@ export default function NewSale() {
                           setSelectedPromotionCode(isSelected ? null : rule.id);
                           setDismissedPromotionQty(isSelected ? paidPosters : null);
                         }}>{isSelected ? 'Remove' : 'Apply'}</button>}
-                        <p className="mt-1 text-[0.64rem] text-muted">{!rule.enabled ? 'This rule is paused in Settings' : remaining > 0 ? `Add ${remaining} more to unlock this saving` : `Save up to ${inr(rule.save)} on this bill`}</p>
+                        <p className="mt-1 text-[0.64rem] text-muted">{!rule.enabled ? 'This rule is paused in Settings' : remaining > 0 ? `Add ${remaining} more to unlock this offer` : !ruleOffer.available ? 'Not enough stock for the free posters' : rule.type === 'free' ? `Save ${inr(ruleOffer.discount)} with the free posters` : `Save up to ${inr(ruleOffer.discount)} on this bill`}</p>
                         <div className="offer-progress mt-2" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
                       </div>
                     );

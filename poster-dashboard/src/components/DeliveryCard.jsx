@@ -15,8 +15,8 @@ export function DeliveryCard({ order, onOpen }) {
       onClick={() => onOpen(order)}
       aria-label={`Open order ${order.id} for ${order.customer?.name || 'customer'}`}
       className={cn(
-        'card group flex min-h-[190px] w-full cursor-pointer flex-col rounded-xl p-4 text-left transition-all duration-200',
-        'hover:-translate-y-0.5 hover:border-[#E50914]/60 hover:shadow-[0_10px_24px_-18px_rgba(229,9,20,0.48)]',
+        'card group flex min-h-[190px] w-full cursor-pointer flex-col p-5 text-left',
+        'hover:-translate-y-0.5 hover:border-[#E50914]/60',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914] focus-visible:ring-offset-2 focus-visible:ring-offset-paper',
       )}
     >
@@ -30,7 +30,7 @@ export function DeliveryCard({ order, onOpen }) {
         <p className="tnum mt-1 inline-flex items-center gap-1.5 text-[0.76rem] text-muted"><Phone size={13} />{order.customer?.phone || 'No phone number'}</p>
       </div>
 
-      <p className="mt-3 inline-flex min-w-0 items-center gap-1.5 text-[0.75rem] text-ink-2">
+      <p className="mt-3 mb-4 inline-flex min-w-0 items-center gap-1.5 text-[0.8rem] text-ink-2">
         <MapPin size={14} className="shrink-0 text-muted" />
         <span className="truncate">{location}</span>
       </p>

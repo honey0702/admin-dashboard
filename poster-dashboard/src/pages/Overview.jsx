@@ -7,6 +7,7 @@ import { LowStock } from '../components/LowStock';
 import { useApp } from '../context/AppContext';
 import { expenseTotal, expensesInRange, inventoryView, salesInRange, totals } from '../lib/finance';
 import { startOfDay, subDays } from '../lib/dates';
+import { Stagger, StaggerItem } from '../components/ui/motion';
 
 const deltaPct = (current, previous) => {
   if (!previous || Math.abs(previous) < 1e-9) return undefined;
@@ -41,21 +42,21 @@ export default function Overview() {
   );
 
   return (
-    <div className="space-y-7 pb-3">
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4" aria-label="Business overview">
-        <KpiCard label="Net revenue" value={current.net} format="inr" delta={deltaPct(current.net, previous.net)} icon={IndianRupee} tone="primary" foot={periodLabel} />
-        <KpiCard label="Operating profit" value={operatingProfit} format="inr" delta={deltaPct(operatingProfit, previousOperatingProfit)} icon={PiggyBank} tone={operatingProfit >= 0 ? 'success' : 'danger'} foot={periodLabel} />
-        <KpiCard label="Posters in stock" value={posterStock} format="num" icon={Boxes} tone="ink" foot="across active designs" />
-      </section>
+    <Stagger className="space-y-8 pb-3">
+      <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-3" aria-label="Business overview" role="region">
+        <StaggerItem><KpiCard label="Net revenue" value={current.net} format="inr" delta={deltaPct(current.net, previous.net)} icon={IndianRupee} tone="primary" foot={periodLabel} /></StaggerItem>
+        <StaggerItem><KpiCard label="Operating profit" value={operatingProfit} format="inr" delta={deltaPct(operatingProfit, previousOperatingProfit)} icon={PiggyBank} tone={operatingProfit >= 0 ? 'success' : 'danger'} foot={periodLabel} /></StaggerItem>
+        <StaggerItem><KpiCard label="Posters in stock" value={posterStock} format="num" icon={Boxes} tone="ink" foot="across active designs" /></StaggerItem>
+      </Stagger>
 
-      <p className="-mt-4 text-[0.75rem] text-ink-2">{current.posters.toLocaleString('en-IN')} posters sold {periodLabel}.</p>
+      <StaggerItem as="p" className="t-caption -mt-5 text-ink-2">{current.posters.toLocaleString('en-IN')} posters sold {periodLabel}.</StaggerItem>
 
-      <SalesChart days={days} onDaysChange={setDays} />
+      <StaggerItem><SalesChart days={days} onDaysChange={setDays} /></StaggerItem>
 
-      <section className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2" aria-label="Products and stock">
+      <StaggerItem as="section" className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2" aria-label="Products and stock">
         <BestSellers days={days} />
         <LowStock />
-      </section>
-    </div>
+      </StaggerItem>
+    </Stagger>
   );
 }

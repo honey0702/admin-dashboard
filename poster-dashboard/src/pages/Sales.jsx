@@ -12,6 +12,7 @@ import { Select } from '../components/ui/select';
 import { Badge } from '../components/ui/badge';
 import { Dialog } from '../components/ui/dialog';
 import { EmptyState } from '../components/ui/empty-state';
+import { MotionRow, Stagger, StaggerItem } from '../components/ui/motion';
 
 const PAY_ICON = { Cash: Banknote, UPI: Smartphone, Other: CreditCard };
 
@@ -80,23 +81,23 @@ export default function Sales() {
   };
 
   return (
-    <div className="space-y-4">
+    <Stagger className="space-y-6">
       {/* Stat strip + actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <StaggerItem className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <div><p className="text-[0.62rem] font-bold uppercase tracking-[0.1em] text-faint">This month</p><p className="tnum text-[1.05rem] font-semibold text-ink">{inr(monthStats.net)}</p></div>
+          <div><p className="t-label text-faint">This month</p><p className="font-display tnum text-[1.375rem] text-ink">{inr(monthStats.net)}</p></div>
           <div className="hidden h-8 w-px bg-line-2 sm:block" />
-          <div><p className="text-[0.62rem] font-bold uppercase tracking-[0.1em] text-faint">Transactions</p><p className="tnum text-[1.05rem] font-semibold text-ink">{monthStats.count}</p></div>
+          <div><p className="t-label text-faint">Transactions</p><p className="font-display tnum text-[1.375rem] text-ink">{monthStats.count}</p></div>
           <div className="hidden h-8 w-px bg-line-2 sm:block" />
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="md" onClick={exportCSV}><Download size={15} strokeWidth={2} /> <span className="hidden sm:inline">Export CSV</span></Button>
           <Button variant="primary" onClick={() => navigate('/sales/new')}><Plus size={16} strokeWidth={2.4} /> New Sale</Button>
         </div>
-      </div>
+      </StaggerItem>
 
       {/* Filters */}
-      <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+      <StaggerItem className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <Search size={15} strokeWidth={2.1} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search sale ref, design, or note…" className="field pl-9" aria-label="Search sales" />
@@ -121,10 +122,10 @@ export default function Sales() {
             <option value="cancelled">Cancelled</option>
           </Select>
         </div>
-      </div>
+      </StaggerItem>
 
       {/* Table */}
-      <div className="card overflow-hidden">
+      <StaggerItem className="card overflow-hidden">
         <div className="flex items-center justify-between border-b border-line px-4 py-2.5 sm:px-5">
           <p className="text-[0.74rem] font-semibold text-muted tnum">{filtered.length} of {state.sales.length} sales</p>
           <p className="hidden text-[0.68rem] text-faint sm:block">Cancelled sales are kept for history and never count as revenue.</p>
@@ -149,12 +150,12 @@ export default function Sales() {
                 </tr>
               </thead>
               <tbody>
-                {visible.map((s) => {
+                {visible.map((s, rowIndex) => {
                   const posters = s.lines.reduce((a, l) => a + l.qty, 0);
                   const PayIcon = PAY_ICON[s.payment] || Banknote;
                   const cancelled = s.status === 'cancelled';
                   return (
-                    <tr key={s.id} className={cn(cancelled && 'opacity-55')}>
+                    <MotionRow key={s.id} index={rowIndex} dim={cancelled}>
                       <td className="td"><div className="text-[0.8rem] font-medium text-ink tnum">{formatDateTime(s.date)}</div></td>
                       <td className="td font-mono text-[0.73rem] font-semibold text-primary-ink">{s.id}</td>
                       <td className="td max-w-[180px]"><span className="block truncate text-[0.77rem] text-ink-2">{s.lines.map((l) => l.designId).join(', ')}</span></td>
@@ -169,7 +170,7 @@ export default function Sales() {
                           <button onClick={() => setOpenId(s.id)} className="rounded-md p-2 text-muted transition-colors hover:bg-primary-soft hover:text-primary" aria-label={`View ${s.id}`} title="View sale"><Eye size={15} strokeWidth={1.9} /></button>
                         </div>
                       </td>
-                    </tr>
+                    </MotionRow>
                   );
                 })}
               </tbody>
@@ -181,7 +182,7 @@ export default function Sales() {
             Show {filtered.length - visible.length} more <ChevronDown size={14} strokeWidth={2.4} />
           </button>
         )}
-      </div>
+      </StaggerItem>
 
       {/* Sale detail dialog */}
       <Dialog
@@ -243,6 +244,6 @@ export default function Sales() {
           </div>
         )}
       </Dialog>
-    </div>
+    </Stagger>
   );
 }

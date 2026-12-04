@@ -124,6 +124,12 @@ export const api = {
     update: (id, patch) => apiFetch(`/expenses/${id}/`, { method: 'PATCH', body: patch }),
     remove: (id) => apiFetch(`/expenses/${id}/`, { method: 'DELETE' }),
   },
+  expenseCategories: {
+    list: () => apiFetch('/expense-categories/'),
+    create: (payload) => apiFetch('/expense-categories/', { method: 'POST', body: payload }),
+    update: (id, patch) => apiFetch(`/expense-categories/${id}/`, { method: 'PATCH', body: patch }),
+    remove: (id) => apiFetch(`/expense-categories/${id}/`, { method: 'DELETE' }),
+  },
   orders: {
     list: (params) => apiFetch('/orders/', { params }),
     importCSV: (rows) => apiFetch('/orders/import-csv/', { method: 'POST', body: { rows } }),

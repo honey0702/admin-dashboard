@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Plus, Trash2, Minus, Truck, Store, UserRound } from 'lucide-react';
+import { Plus, Trash2, Minus, Truck, UserRound } from 'lucide-react';
 import { Dialog } from './ui/dialog';
 import { Select } from './ui/select';
 import { Button } from './ui/button';
 import { cn, inr } from '../lib/utils';
 import { validateName, validatePhone, validatePin, validateAddress, normalizePhone, sanitizePhoneInput } from '../lib/validate';
 import { useApp } from '../context/AppContext';
-import { configuredDiscountOffer, posterOffer, POSTER_PROMOTIONS } from '../lib/finance';
+import { configuredDiscountOffer, discountRuleOffer, posterOffer, POSTER_PROMOTIONS } from '../lib/finance';
 
 const emptyCustomer = { name: '', phone: '', address: '', area: '', city: 'Surat', pin: '' };
 const emptyErrors = { name: '', phone: '', address: '', pin: '' };
@@ -17,7 +17,6 @@ export function NewOrderDialog({ open, onClose }) {
 
   const [customer, setCustomer] = useState(emptyCustomer);
   const [items, setItems] = useState([{ designId: '', qty: 1 }]);
-  const [method, setMethod] = useState('Home Delivery');
   const [payMode, setPayMode] = useState('Cash');
   const [payStatus, setPayStatus] = useState('unpaid');
   const [amountOverride, setAmountOverride] = useState(null);
@@ -32,7 +31,6 @@ export function NewOrderDialog({ open, onClose }) {
     if (open) {
       setCustomer(emptyCustomer);
       setItems([{ designId: '', qty: 1 }]);
-      setMethod('Home Delivery');
       setPayMode('Cash');
       setPayStatus('unpaid');
       setAmountOverride(null);
@@ -54,20 +52,24 @@ export function NewOrderDialog({ open, onClose }) {
     unitPrice: i.design.price,
     remaining: i.design.quantity,
   })));
-  const pricedLines = priced.filter((i) => i.design).map((i) => ({ qty: i.qty, unitPrice: i.design.price }));
+  const pricedLines = priced.filter((i) => i.design).map((i) => ({
+    designId: i.designId, qty: i.qty, unitPrice: i.design.price, remaining: i.design.quantity,
+  }));
   const configuredOffer = configuredDiscountOffer(pricedLines, state.rules);
   useEffect(() => {
     if (!open) return;
     const defaultGift = POSTER_PROMOTIONS.find((promotion) => promotion.quantity === paidPosters && offer.available);
     setSelectedPromotionCode(defaultGift?.id || configuredOffer.rule?.id || null);
-  }, [open, paidPosters, state.rules, offer.rule?.id, offer.available]);
+  }, [open, paidPosters, state.rules, offer.rule?.id, offer.available, configuredOffer.rule?.id]);
   const giftSelected = Boolean(offer.rule && offer.available && selectedPromotionCode === offer.rule.id);
-  const selectedCustomRule = state.rules.find((rule) => rule.id === selectedPromotionCode && rule.enabled && paidPosters >= Number(rule.qty));
-  const customSelected = Boolean(selectedCustomRule);
-  const posters = paidPosters + (giftSelected ? offer.freeQty : 0);
-  const discount = giftSelected ? offer.discount : customSelected ? Math.min(configuredOffer.gross, Number(selectedCustomRule.save) || 0) : 0;
+  const selectedCustomRule = state.rules.find((rule) => rule.id === selectedPromotionCode);
+  const selectedCustomOffer = selectedCustomRule ? discountRuleOffer(pricedLines, selectedCustomRule) : null;
+  const customSelected = Boolean(selectedCustomOffer?.eligible && selectedCustomOffer.available);
+  const appliedOffer = giftSelected ? offer : customSelected ? selectedCustomOffer : { freeQty: 0, freeLines: [], discount: 0 };
+  const posters = paidPosters + appliedOffer.freeQty;
+  const discount = appliedOffer.discount;
   const paidGross = priced.reduce((a, i) => a + i.lineTotal, 0);
-  const gross = paidGross + (giftSelected ? offer.discount : 0);
+  const gross = paidGross + (appliedOffer.freeQty > 0 ? appliedOffer.discount : 0);
   const payable = amountOverride ?? Math.max(0, gross - discount);
 
   const setItem = (idx, patch) => setItems((arr) => arr.map((it, i) => (i === idx ? { ...it, ...patch } : it)));
@@ -126,7 +128,7 @@ export function NewOrderDialog({ open, onClose }) {
       },
       items: cleanItems,
       promotionCode: selectedPromotionCode,
-      method,
+      method: 'Home Delivery',
       payment: { mode: payMode, amount: payable, status: payStatus },
       note: note.trim(),
       });
@@ -135,7 +137,7 @@ export function NewOrderDialog({ open, onClose }) {
       setSaving(false);
     }
     if (!order) { setError('Order could not be saved. Check the error and try again.'); return; }
-    pushToast('success', `Order ${order.id} created`, `${cleanItems.length} design${cleanItems.length > 1 ? 's' : ''} · ${inr(payable)} · ${method}.`);
+    pushToast('success', `Order ${order.id} created`, `${cleanItems.length} design${cleanItems.length > 1 ? 's' : ''} · ${inr(payable)} · Home Delivery.`);
     onClose();
   };
 
@@ -224,13 +226,14 @@ export function NewOrderDialog({ open, onClose }) {
               );
             })}
             {state.rules.map((rule) => {
-              const eligible = rule.enabled && paidPosters >= Number(rule.qty);
+              const ruleOffer = discountRuleOffer(pricedLines, rule);
+              const eligible = ruleOffer.eligible && ruleOffer.available;
               const selected = eligible && selectedPromotionCode === rule.id;
               return (
                 <div key={rule.id} className={cn('flex items-center gap-3 rounded-md border px-3 py-2.5', selected ? 'border-primary bg-primary-soft/40' : 'border-line bg-card')}>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[0.76rem] font-semibold text-ink">Buy {rule.qty} or more, save {inr(rule.save)}</p>
-                    <p className="text-[0.66rem] text-muted">{!rule.enabled ? 'Paused in Settings' : eligible ? `Save up to ${inr(rule.save)} on this order` : `Add ${Math.max(0, Number(rule.qty) - paidPosters)} more posters to unlock`}</p>
+                    <p className="text-[0.76rem] font-semibold text-ink">{rule.type === 'free' ? `Buy ${rule.qty} or more, get ${rule.freeQty} free` : `Buy ${rule.qty} or more, save ${inr(rule.save)}`}</p>
+                    <p className="text-[0.66rem] text-muted">{!rule.enabled ? 'Paused in Settings' : paidPosters < Number(rule.qty) ? `Add ${Math.max(0, Number(rule.qty) - paidPosters)} more posters to unlock` : !ruleOffer.available ? 'Not enough stock for the free posters' : `Save ${inr(ruleOffer.discount)} on this order`}</p>
                   </div>
                   <button type="button" disabled={!eligible} onClick={() => setSelectedPromotionCode(selected ? null : rule.id)} className="shrink-0 rounded-md border border-line-2 px-2.5 py-1.5 text-[0.68rem] font-semibold text-ink disabled:opacity-45">
                     {selected ? 'Selected' : eligible ? 'Apply' : rule.enabled ? 'Locked' : 'Paused'}
@@ -241,57 +244,31 @@ export function NewOrderDialog({ open, onClose }) {
           </div>
         </fieldset>
 
-        {/* Fulfilment + payment */}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <fieldset>
-            <legend className="label">Fulfilment</legend>
-            <div className="grid grid-cols-2 gap-1 rounded-md border border-line bg-paper p-1">
-              {[
-                { id: 'Home Delivery', icon: Truck, label: 'Home Delivery' },
-                { id: 'Customer Pickup', icon: Store, label: 'Pickup at stall' },
-              ].map((opt) => {
-                const Icon = opt.icon;
-                const active = method === opt.id;
-                return (
-                  <button
-                    key={opt.id} type="button" onClick={() => setMethod(opt.id)}
-                    aria-pressed={active}
-                    className={cn(
-                      'flex h-9 items-center justify-center gap-1.5 rounded-md text-[0.75rem] font-semibold transition-all duration-150',
-                      active ? 'bg-card text-primary ring-1 ring-line' : 'text-muted hover:text-ink',
-                    )}
-                  >
-                    <Icon size={14} strokeWidth={2} /> {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend className="label">Payment</legend>
-            <div className="grid grid-cols-2 gap-2">
-              <Select value={payMode} onChange={(e) => setPayMode(e.target.value)} aria-label="Payment mode">
-                <option>Cash</option>
-                <option>UPI</option>
-                <option>Other</option>
-              </Select>
-              <Select value={payStatus} onChange={(e) => setPayStatus(e.target.value)} aria-label="Payment status">
-                <option value="unpaid">Due on delivery</option>
-                <option value="paid">Paid in advance</option>
-              </Select>
-            </div>
-            <div className="mt-2 flex items-center justify-between gap-2 rounded-md border border-line bg-paper px-3 py-2">
-              <span className="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-muted">Payable</span>
-              <input
-                type="number" min="0" step="1"
-                className="tnum w-24 bg-transparent text-right text-[0.95rem] font-bold text-ink outline-none"
-                value={payable}
-                onChange={(e) => setAmountOverride(e.target.value === '' ? null : Math.max(0, Number(e.target.value)))}
-                aria-label="Payable amount"
-              />
-            </div>
-          </fieldset>
-        </div>
+        {/* Payment */}
+        <fieldset>
+          <legend className="label">Payment</legend>
+          <div className="grid grid-cols-2 gap-2">
+            <Select value={payMode} onChange={(e) => setPayMode(e.target.value)} aria-label="Payment mode">
+              <option>Cash</option>
+              <option>UPI</option>
+              <option>Other</option>
+            </Select>
+            <Select value={payStatus} onChange={(e) => setPayStatus(e.target.value)} aria-label="Payment status">
+              <option value="unpaid">Due on delivery</option>
+              <option value="paid">Paid in advance</option>
+            </Select>
+          </div>
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-md border border-line bg-paper px-3 py-2">
+            <span className="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-muted">Payable</span>
+            <input
+              type="number" min="0" step="1"
+              className="tnum w-24 bg-transparent text-right text-[0.95rem] font-bold text-ink outline-none"
+              value={payable}
+              onChange={(e) => setAmountOverride(e.target.value === '' ? null : Math.max(0, Number(e.target.value)))}
+              aria-label="Payable amount"
+            />
+          </div>
+        </fieldset>
 
         <div>
           <label className="label" htmlFor="order-note">Note <span className="normal-case text-faint">(optional)</span></label>

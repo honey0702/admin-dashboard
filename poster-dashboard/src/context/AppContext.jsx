@@ -5,6 +5,8 @@ import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import AuthLayout from '../components/auth/AuthLayout';
 import Login from '../components/auth/Login';
 import Signup from '../components/auth/Signup';
+import { BootSkeleton } from '../components/BootSkeleton';
+import { Button } from '../components/ui/button';
 
 const AppContext = createContext(null);
 const tokenKey = 'rang-poster-co:token';
@@ -38,7 +40,7 @@ export function AppProvider({ children }) {
       setState(saved && Array.isArray(saved.designs) && saved.designs.length ? { ...initial, ...saved } : seedState());
       return;
     }
-    const [snapshot, designs, expenseCategories] = await Promise.all([apiFetch('/backup/export/'), api.inventory.list(), apiFetch('/expense-categories/')]);
+    const [snapshot, designs, expenseCategories] = await Promise.all([apiFetch('/backup/export/'), api.inventory.list(), api.expenseCategories.list()]);
     snapshot.expenseCategories = expenseCategories.filter(c => c.is_active).map(c => c.name);
     const stock = new Map(designs.map(d => [d.id, d]));
     snapshot.designs = snapshot.designs.map(d => ({...d, quantity:stock.get(d.id)?.quantity, avgCost:stock.get(d.id)?.avg_cost}));
@@ -107,6 +109,19 @@ export function AppProvider({ children }) {
     addBatch: (id,b) => mutate(() => api.inventory.addBatch(id,{copies:b.copies,print_cost:b.printCost,sleeve_cost:b.sleeveCost,date:dateOnly(b.date),note:b.note})),
     recordDamage: (id,d) => mutate(() => api.inventory.damage(id,{quantity:d.qty,note:d.reason})),
     addExpense: d => mutate(() => api.expenses.create({...d,title:d.description})),
+    addExpenseCategory: name => mutate(async () => {
+      const cleanName = String(name).trim().replace(/\s+/g, ' ');
+      const categories = await api.expenseCategories.list();
+      const existing = categories.find(category => category.name.trim().toLowerCase() === cleanName.toLowerCase());
+      if (existing) return existing.is_active ? existing : api.expenseCategories.update(existing.id, { is_active: true });
+      return api.expenseCategories.create({ name: cleanName });
+    }),
+    removeExpenseCategory: name => mutate(async () => {
+      const categories = await api.expenseCategories.list();
+      const category = categories.find(item => item.is_active && item.name.toLowerCase() === name.toLowerCase());
+      if (!category) throw Error('Expense category not found');
+      return api.expenseCategories.remove(category.id);
+    }),
     importExpenses: rows => mutate(() => api.expenses.importCSV(rows)),
     updateExpense: (id,d) => mutate(() => api.expenses.update(id,{...d,title:d.description})),
     deleteExpense: id => mutate(() => api.expenses.remove(id)),
@@ -115,12 +130,24 @@ export function AppProvider({ children }) {
     updateOrder: (id,d) => mutate(() => api.orders.update(id,d)),
     setOrderStatus: (id,status) => mutate(() => api.orders.setStatus(id,status)),
     fulfillOrder: id => mutate(async () => {const o = await api.orders.setStatus(id,'delivered'); return o.linked_sale || o.id;}),
-    addCategory: name => mutate(() => call('/categories/','POST',{name})),
+    addCategory: name => mutate(async () => {
+      const cleanName = String(name).trim().replace(/\s+/g, ' ');
+      const categories = await call('/categories/');
+      const existing = categories.find(category => category.name.trim().replace(/\s+/g, ' ').toLowerCase() === cleanName.toLowerCase());
+      if (existing) return existing.is_active ? existing : call(`/categories/${existing.id}/`, 'PATCH', { is_active: true });
+      return call('/categories/', 'POST', { name: cleanName });
+    }),
+    removeCategory: name => mutate(async () => {
+      const categories = await call('/categories/');
+      const category = categories.find(item => item.is_active && item.name.toLowerCase() === name.toLowerCase());
+      if (!category) throw Error('Category not found');
+      return call(`/categories/${category.id}/`, 'DELETE');
+    }),
     importCategories: rows => mutate(() => api.categories.importCSV(rows)),
     renameCategory: (oldName,name) => mutate(async () => {const cats=await call('/categories/'); const cat=cats.find(c=>c.name===oldName); if(!cat) throw Error('Category not found'); return call(`/categories/${cat.id}/`,'PATCH',{name});}),
-    addRule: d => mutate(() => api.discountRules.create({min_qty:d.qty,save_amount:d.save,enabled:true})),
-    updateRule: (id,d) => mutate(async () => {const rules=await api.discountRules.list(); const rule=rules.find(r=>`rule-${r.min_qty}`===id); if(!rule) throw Error('Rule not found'); return api.discountRules.update(rule.id,d);}),
-    deleteRule: id => mutate(async () => {const rules=await api.discountRules.list(); const rule=rules.find(r=>`rule-${r.min_qty}`===id); if(!rule) throw Error('Rule not found'); return api.discountRules.remove(rule.id);}),
+    addRule: d => mutate(() => api.discountRules.create({min_qty:d.qty,rule_type:d.type || 'amount',save_amount:d.save || 0,free_qty:d.freeQty || 0,enabled:true})),
+    updateRule: (id,d) => mutate(async () => {const rules=await api.discountRules.list(); const rule=rules.find(r=>`rule-${r.min_qty}-${r.rule_type}`===id); if(!rule) throw Error('Rule not found'); return api.discountRules.update(rule.id,d);}),
+    deleteRule: id => mutate(async () => {const rules=await api.discountRules.list(); const rule=rules.find(r=>`rule-${r.min_qty}-${r.rule_type}`===id); if(!rule) throw Error('Rule not found'); return api.discountRules.remove(rule.id);}),
     updateSettings: d => mutate(() => {const mapping={businessName:'business_name',ownerName:'owner_name',ownerRole:'owner_role',defaultPrice:'default_price',defaultPayment:'default_payment',lowStockThreshold:'low_stock_threshold',breakEvenTarget:'break_even_target'}; return call('/settings/','PATCH',Object.fromEntries(Object.entries(d).map(([k,v])=>[mapping[k]||k,v])));}),
     importBackup: json => mutate(() => call('/backup/import/','POST', typeof json === 'string' ? JSON.parse(json) : json)),
     resetDemoData: () => mutate(() => call('/demo/reset/','POST',{})),
@@ -137,8 +164,19 @@ export function AppProvider({ children }) {
       </Routes>
     </HashRouter>
   );
-  if (loading && !state.designs.length) return <div className="p-8">Loading business data…</div>;
-  if (error && !state.designs.length) return <div className="p-8">Could not load business data: {error} <button onClick={logout}>Sign out</button> <button onClick={() => {setLoading(true);reload().then(()=>setError('')).catch(e=>setError(e.message)).finally(()=>setLoading(false));}}>Retry</button></div>;
+  if (loading && !state.designs.length) return <BootSkeleton />;
+  if (error && !state.designs.length) return (
+    <div className="flex min-h-screen items-center justify-center bg-paper p-6">
+      <div className="card w-full max-w-md p-8 text-center" role="alert">
+        <h1 className="t-section text-ink">Could not load your data</h1>
+        <p className="t-caption mt-2 text-muted">{error}</p>
+        <div className="mt-6 flex justify-center gap-2">
+          <Button variant="ghost" onClick={logout}>Sign out</Button>
+          <Button variant="primary" onClick={() => {setLoading(true);reload().then(()=>setError('')).catch(e=>setError(e.message)).finally(()=>setLoading(false));}}>Retry</Button>
+        </div>
+      </div>
+    </div>
+  );
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
 export function useApp(){const ctx=useContext(AppContext);if(!ctx) throw new Error('useApp must be used inside AppProvider');return ctx;}

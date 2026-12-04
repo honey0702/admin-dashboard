@@ -8,6 +8,8 @@ import { salesInRange, expensesInRange, expenseTotal, totals } from '../lib/fina
 import { startOfDay, subDays, format } from '../lib/dates';
 import { Button } from '../components/ui/button';
 import { EmptyState } from '../components/ui/empty-state';
+import { MotionRow, Stagger, StaggerSection } from '../components/ui/motion';
+import { Tabs } from '../components/ui/tabs';
 
 const fmtDateInput = (d) => format(d, 'yyyy-MM-dd');
 const pretty = (d) => d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
@@ -50,10 +52,10 @@ export default function DailySummary() {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
+    <Stagger className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       {/* ---------- Selected day ---------- */}
-      <section className="xl:col-span-5">
-        <div className="card p-5">
+      <StaggerSection className="xl:col-span-5">
+        <div className="card p-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-[1.05rem] font-bold tracking-[-0.02em] text-ink"><CalendarDays size={16} className="text-primary" strokeWidth={2} /> Day closing</h2>
             <div className="flex items-center gap-1.5">
@@ -127,10 +129,10 @@ export default function DailySummary() {
 
           <p className="mt-4 flex items-start gap-1.5 border-t border-line pt-3 text-[0.68rem] leading-snug text-faint"><Info size={12} strokeWidth={2} className="mt-0.5 shrink-0" /> Auto-generated from the Sales Log and Expense Log — enter figures once, everywhere follows.</p>
         </div>
-      </section>
+      </StaggerSection>
 
       {/* ---------- Last 14 days ---------- */}
-      <section className="xl:col-span-7">
+      <StaggerSection className="xl:col-span-7">
         <div className="card overflow-hidden">
           <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3 sm:px-5">
             <div>
@@ -170,8 +172,8 @@ export default function DailySummary() {
             </table>
           </div>
         </div>
-      </section>
-    </div>
+      </StaggerSection>
+    </Stagger>
   );
 }
 

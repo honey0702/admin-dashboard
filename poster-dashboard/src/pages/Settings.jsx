@@ -1,29 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Store, SlidersHorizontal, BadgePercent, Tags, DatabaseBackup,
-  Plus, Pencil, Check, X, Download, Upload, RotateCcw,
+  Store, SlidersHorizontal, BadgePercent, DatabaseBackup,
+  Plus, Download, Upload, RotateCcw,
   Sun, Moon, Monitor,
 } from 'lucide-react';
 import { cn, downloadJSON, inr } from '../lib/utils';
-import { POSTER_PROMOTIONS } from '../lib/finance';
 import { useApp } from '../context/AppContext';
 import { Button } from '../components/ui/button';
 import { Select } from '../components/ui/select';
 import { useTheme } from '../context/ThemeContext';
-import { CsvImport } from '../components/CsvImport';
+import { Stagger, StaggerSection } from '../components/ui/motion';
 
 export default function Settings() {
-  const { state, updateSettings, addCategory, importCategories, renameCategory, addRule, updateRule, deleteRule, importBackup, resetDemoData, pushToast } = useApp();
-  const { settings, categories } = state;
+  const { state, updateSettings, addRule, updateRule, deleteRule, importBackup, resetDemoData, pushToast } = useApp();
+  const { settings } = state;
   const { theme, setTheme } = useTheme();
   const backupInput = useRef(null);
   const businessNameDirty = useRef(false);
   const [businessNameDraft, setBusinessNameDraft] = useState(settings.businessName || '');
   const [resetArmed, setResetArmed] = useState(false);
-  const [newCategory, setNewCategory] = useState('');
-  const [editingCat, setEditingCat] = useState(null); // { old, value }
+  const [ruleType, setRuleType] = useState('amount');
   const [ruleQty, setRuleQty] = useState('');
   const [ruleSave, setRuleSave] = useState('');
+  const [ruleFreeQty, setRuleFreeQty] = useState('');
 
   const set = (key, cast = (v) => v) => (e) => updateSettings({ [key]: cast(e.target.value) });
 
@@ -50,48 +49,35 @@ export default function Settings() {
     setBusinessNameDraft(saved ? name : settings.businessName || '');
   };
 
-  const submitCategory = async (e) => {
-    e.preventDefault();
-    if (!newCategory.trim()) return;
-    if (!await addCategory(newCategory)) return;
-    pushToast('success', 'Category added', `“${newCategory.trim()}” is ready for new designs.`);
-    setNewCategory('');
-  };
-
-  const importCategoryRows = async (rows) => {
-    const imported = await importCategories(rows);
-    if (!imported) return false;
-    pushToast('success', 'Categories imported', `${rows.length} catalogue categories added.`);
-    return true;
-  };
-
-  const commitRename = async () => {
-    if (!editingCat) return;
-    const next = editingCat.value.trim();
-    if (next && next !== editingCat.old) {
-      if (categories.includes(next)) { pushToast('warning', 'Category exists', `“${next}” already exists — not renamed.`); }
-      else { if (!await renameCategory(editingCat.old, next)) return; pushToast('success', 'Category renamed', `“${editingCat.old}” → “${next}”.`); }
-    }
-    setEditingCat(null);
-  };
-
   const submitDiscountRule = async (e) => {
     e.preventDefault();
     const qty = Number(ruleQty);
     const save = Number(ruleSave);
-    if (!Number.isInteger(qty) || qty < 1 || !Number.isFinite(save) || save <= 0) {
-      pushToast('warning', 'Check the discount rule', 'Enter a whole poster quantity and a discount greater than zero.');
+    const freeQty = Number(ruleFreeQty);
+    const validAmountRule = ruleType === 'amount' && Number.isFinite(save) && save > 0;
+    const validFreeRule = ruleType === 'free' && Number.isInteger(freeQty) && freeQty > 0;
+    if (!Number.isInteger(qty) || qty < 1 || (!validAmountRule && !validFreeRule)) {
+      pushToast('warning', 'Check the discount rule', ruleType === 'free'
+        ? 'Enter a whole poster quantity and at least one free poster.'
+        : 'Enter a whole poster quantity and a discount greater than zero.');
       return;
     }
-    if (state.rules.some((rule) => Number(rule.qty) === qty)) {
-      pushToast('warning', 'Quantity already has a rule', `There is already a discount rule for ${qty} posters.`);
+    if (state.rules.some((rule) => Number(rule.qty) === qty && (rule.type || 'amount') === ruleType)) {
+      pushToast('warning', 'Rule already exists', `There is already a ${ruleType === 'free' ? 'free-poster' : 'amount-off'} rule for ${qty} posters.`);
       return;
     }
-    if (!await addRule({ qty, save })) return;
+    if (!await addRule({ qty, type: ruleType, save: ruleType === 'amount' ? save : 0, freeQty: ruleType === 'free' ? freeQty : 0 })) return;
     setRuleQty('');
     setRuleSave('');
-    pushToast('success', 'Discount rule added', `Buy ${qty} or more posters and save ${inr(save)}.`);
+    setRuleFreeQty('');
+    pushToast('success', 'Discount rule added', ruleType === 'free'
+      ? `Buy ${qty} posters and get ${freeQty} free.`
+      : `Buy ${qty} or more posters and save ${inr(save)}.`);
   };
+
+  const ruleDescription = (rule) => rule.type === 'free'
+    ? `Buy ${rule.qty} or more, get ${rule.freeQty} free`
+    : `Buy ${rule.qty} or more, save ${inr(rule.save)}`;
 
   const toggleDiscountRule = async (rule) => {
     if (!await updateRule(rule.id, { enabled: !rule.enabled })) return;
@@ -120,11 +106,11 @@ export default function Settings() {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
+    <Stagger className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       {/* ---------- Left column ---------- */}
-      <div className="space-y-4 sm:space-y-5 xl:col-span-7">
+      <div className="space-y-6 xl:col-span-7">
         {/* Business profile */}
-        <section className="card p-5">
+        <StaggerSection className="card p-6">
           <SectionTitle icon={Store} title="Business profile" sub="Used on summaries and exports" />
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <Field label="Business name"><input
@@ -141,31 +127,22 @@ export default function Settings() {
             <Field label="Currency"><input className="field bg-paper text-muted" value="INR — Indian Rupee (₹)" disabled aria-label="Currency (locked)" /></Field>
             <Field label="Stall address" wide><input className="field" value={settings.address} onChange={set('address')} /></Field>
           </div>
-        </section>
+        </StaggerSection>
 
-        {/* Fixed buy/get promotion */}
-        <section className="card p-5">
-          <SectionTitle icon={BadgePercent} title="Poster promotion" sub="Applied automatically when the exact selected quantity matches" />
-          <ul className="mt-4 divide-y divide-line">
-            {POSTER_PROMOTIONS.map((offer) => (
-              <li key={offer.buy} className="flex items-center gap-3 py-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary-soft font-mono text-[0.78rem] font-bold text-primary-ink tnum">{offer.buy}</span>
-                <div>
-                  <p className="text-[0.84rem] font-semibold text-ink">Buy {offer.buy} posters, get {offer.free} free</p>
-                  <p className="text-[0.68rem] text-muted">Requires exactly {offer.quantity} selected posters. Free copies use the lowest-priced design.</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="card p-5">
-          <SectionTitle icon={BadgePercent} title="Discount rules" sub="Set a savings amount for a minimum poster quantity. The highest-saving eligible rule is preselected at checkout." />
-          <form onSubmit={submitDiscountRule} className="mt-4 grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
-            <Field label="Minimum posters"><input className="field tnum" type="number" min="1" step="1" value={ruleQty} onChange={(e) => setRuleQty(e.target.value)} placeholder="e.g. 3" required /></Field>
-            <Field label="Discount amount ₹"><input className="field tnum" type="number" min="0.01" step="0.01" value={ruleSave} onChange={(e) => setRuleSave(e.target.value)} placeholder="e.g. 40" required /></Field>
+        <StaggerSection className="card p-6">
+          <SectionTitle icon={BadgePercent} title="Discount rules" sub="Choose a flat rupee discount or a buy-and-get-free offer. The best eligible saving is preselected at checkout." />
+          <form onSubmit={submitDiscountRule} className="mt-4 grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+            <Field label="Discount type">
+              <Select value={ruleType} onChange={(e) => setRuleType(e.target.value)}>
+                <option value="amount">Amount off</option>
+                <option value="free">Buy posters, get free</option>
+              </Select>
+            </Field>
+            <Field label={ruleType === 'free' ? 'Paid posters needed' : 'Minimum posters'}><input className="field tnum" type="number" min="1" step="1" value={ruleQty} onChange={(e) => setRuleQty(e.target.value)} placeholder="e.g. 1" required /></Field>
+            {ruleType === 'amount' ? (<Field label="Discount amount ₹"><input className="field tnum" type="number" min="0.01" step="0.01" value={ruleSave} onChange={(e) => setRuleSave(e.target.value)} placeholder="e.g. 40" required /></Field>) : <Field label="Free posters"><input className="field tnum" type="number" min="1" step="1" value={ruleFreeQty} onChange={(e) => setRuleFreeQty(e.target.value)} placeholder="e.g. 3" required /></Field>}
             <Button type="submit" variant="primary"><Plus size={15} /> Add rule</Button>
           </form>
+          <p className="mt-2 text-[0.68rem] text-muted">{ruleType === 'free' ? 'Example: buy 1 poster and get 3 free for 4 posters total.' : 'Example: buy 1 poster and take ₹60 off.'}</p>
           <div className="mt-4 divide-y divide-line border-t border-line">
             {state.rules.length === 0 ? (
               <p className="py-4 text-[0.78rem] text-muted">No custom discount rules yet.</p>
@@ -173,7 +150,7 @@ export default function Settings() {
               <div key={rule.id} className="flex flex-wrap items-center gap-3 py-3">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-soft text-[0.78rem] font-bold text-primary tnum">{rule.qty}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[0.82rem] font-semibold text-ink">Buy {rule.qty} or more, save {inr(rule.save)}</p>
+                  <p className="text-[0.82rem] font-semibold text-ink">{ruleDescription(rule)}</p>
                   <p className="text-[0.68rem] text-muted">{rule.enabled ? 'Available at New Sale and Home Delivery checkout' : 'Paused'}</p>
                 </div>
                 <Button type="button" size="sm" variant="outline" onClick={() => toggleDiscountRule(rule)}>{rule.enabled ? 'Pause' : 'Enable'}</Button>
@@ -181,61 +158,13 @@ export default function Settings() {
               </div>
             ))}
           </div>
-        </section>
+        </StaggerSection>
 
-        {/* Categories */}
-        <section className="card p-5">
-          <SectionTitle icon={Tags} title="Catalogue categories" sub="Rename carefully — every design in the category follows" />
-          <div className="mt-4 flex flex-wrap gap-2">
-            {categories.map((cat) =>
-              editingCat?.old === cat ? (
-                <span key={cat} className="inline-flex items-center gap-1 rounded-md border border-brass bg-primary-soft py-1 pl-3 pr-1">
-                  <input
-                    autoFocus
-                    className="w-32 bg-transparent text-[0.8rem] font-semibold text-primary-ink outline-none"
-                    value={editingCat.value}
-                    onChange={(e) => setEditingCat({ ...editingCat, value: e.target.value })}
-                    onKeyDown={(e) => { if (e.key === 'Enter') commitRename(); if (e.key === 'Escape') setEditingCat(null); }}
-                    aria-label={`Rename ${cat}`}
-                  />
-                  <button onClick={commitRename} className="rounded-full p-1 text-primary hover:bg-card" aria-label="Confirm rename"><Check size={13} strokeWidth={2.6} /></button>
-                  <button onClick={() => setEditingCat(null)} className="rounded-full p-1 text-muted hover:bg-card" aria-label="Cancel rename"><X size={13} strokeWidth={2.4} /></button>
-                </span>
-              ) : (
-                  <button key={cat} onClick={() => setEditingCat({ old: cat, value: cat })} title="Click to rename" className="group inline-flex items-center gap-1.5 rounded-md border border-line-2 bg-card py-1.5 pl-3 pr-2 text-[0.78rem] font-semibold text-ink-2 transition-all hover:border-brass hover:text-ink">
-                  {cat}
-                  <Pencil size={11} strokeWidth={2.2} className="text-faint transition-colors group-hover:text-primary" />
-                </button>
-              ),
-            )}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-          <form onSubmit={submitCategory} className="flex min-w-0 flex-1 items-center gap-2">
-            <input className="field h-9 flex-1 sm:max-w-64" placeholder="New category — e.g. Photography" value={newCategory} onChange={(e) => setNewCategory(e.target.value)} aria-label="New category" />
-            <Button type="submit" variant="outline" size="md"><Plus size={15} strokeWidth={2.4} /> Add</Button>
-          </form>
-          <CsvImport
-            title="Import catalogue categories"
-            description="Add multiple category names at once. Existing names and duplicates are rejected."
-            templateName="poster-categories-template.csv"
-            headers={['Category Name']}
-            example={['Photography']}
-            normalizeRow={(row) => {
-              const name = String(row.categoryname || row.category || row.name || '').trim();
-              if (!name) throw new Error('Category Name is required.');
-              if (categories.some((category) => category.toLowerCase() === name.toLowerCase())) throw new Error(`${name} already exists.`);
-              return { name };
-            }}
-            onImport={importCategoryRows}
-            buttonLabel="Import CSV"
-          />
-          </div>
-        </section>
       </div>
 
       {/* ---------- Right column ---------- */}
-      <div className="space-y-4 sm:space-y-5 xl:col-span-5">
-        <section className="card p-5">
+      <div className="space-y-6 xl:col-span-5">
+        <StaggerSection className="card p-6">
           <SectionTitle icon={Sun} title="Appearance" sub="Choose how OwnV!be looks on this device" />
           <div className="mt-4 grid grid-cols-3 gap-2" role="group" aria-label="Theme preference">
             {[
@@ -258,10 +187,10 @@ export default function Settings() {
             ))}
           </div>
           <p className="mt-3 text-[0.7rem] leading-relaxed text-muted">System follows your device appearance. Your choice is saved automatically.</p>
-        </section>
+        </StaggerSection>
 
         {/* Preferences */}
-        <section className="card p-5">
+        <StaggerSection className="card p-6">
           <SectionTitle icon={SlidersHorizontal} title="Shop preferences" sub="Numbers the whole app leans on" />
           <div className="mt-4 grid grid-cols-2 gap-3">
             <Field label="Default price ₹"><input type="number" min="0" className="field tnum" value={settings.defaultPrice} onChange={set('defaultPrice', Number)} /></Field>
@@ -271,10 +200,10 @@ export default function Settings() {
               <Select value={settings.defaultPayment || 'UPI'} onChange={set('defaultPayment')}><option>UPI</option><option>Cash</option><option>Other</option></Select>
             </Field>
           </div>
-        </section>
+        </StaggerSection>
 
         {/* Data & backup */}
-        <section className="card p-5">
+        <StaggerSection className="card p-6">
           <SectionTitle icon={DatabaseBackup} title="Data &amp; backup" sub="Everything is yours — take it with you anytime" />
           <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Button variant="outline" onClick={() => { downloadJSON('rang-poster-co-backup.json', state); pushToast('success', 'Backup downloaded', 'Full snapshot saved as JSON.'); }}><Download size={15} strokeWidth={2} /> Download backup</Button>
@@ -292,10 +221,10 @@ export default function Settings() {
               <button onClick={() => setResetArmed(true)} className="text-[0.74rem] font-semibold text-faint underline decoration-dotted underline-offset-2 transition-colors hover:text-danger">Reset demo data…</button>
             )}
           </div>
-        </section>
+        </StaggerSection>
 
       </div>
-    </div>
+    </Stagger>
   );
 }
 
