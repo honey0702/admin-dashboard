@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Store, SlidersHorizontal, BadgePercent, Tags, DatabaseBackup,
-  Plus, Pencil, Check, X, Download, Upload, RotateCcw,
+  Store, SlidersHorizontal, BadgePercent, DatabaseBackup,
+  Plus, Download, Upload, RotateCcw,
   Sun, Moon, Monitor,
 } from 'lucide-react';
 import { cn, downloadJSON, inr } from '../lib/utils';
@@ -9,19 +9,16 @@ import { useApp } from '../context/AppContext';
 import { Button } from '../components/ui/button';
 import { Select } from '../components/ui/select';
 import { useTheme } from '../context/ThemeContext';
-import { CsvImport } from '../components/CsvImport';
 import { Stagger, StaggerSection } from '../components/ui/motion';
 
 export default function Settings() {
-  const { state, updateSettings, addCategory, importCategories, renameCategory, addRule, updateRule, deleteRule, importBackup, resetDemoData, pushToast } = useApp();
-  const { settings, categories } = state;
+  const { state, updateSettings, addRule, updateRule, deleteRule, importBackup, resetDemoData, pushToast } = useApp();
+  const { settings } = state;
   const { theme, setTheme } = useTheme();
   const backupInput = useRef(null);
   const businessNameDirty = useRef(false);
   const [businessNameDraft, setBusinessNameDraft] = useState(settings.businessName || '');
   const [resetArmed, setResetArmed] = useState(false);
-  const [newCategory, setNewCategory] = useState('');
-  const [editingCat, setEditingCat] = useState(null); // { old, value }
   const [ruleType, setRuleType] = useState('amount');
   const [ruleQty, setRuleQty] = useState('');
   const [ruleSave, setRuleSave] = useState('');
@@ -50,31 +47,6 @@ export default function Settings() {
     const saved = await updateSettings({ businessName: name });
     businessNameDirty.current = false;
     setBusinessNameDraft(saved ? name : settings.businessName || '');
-  };
-
-  const submitCategory = async (e) => {
-    e.preventDefault();
-    if (!newCategory.trim()) return;
-    if (!await addCategory(newCategory)) return;
-    pushToast('success', 'Category added', `“${newCategory.trim()}” is ready for new designs.`);
-    setNewCategory('');
-  };
-
-  const importCategoryRows = async (rows) => {
-    const imported = await importCategories(rows);
-    if (!imported) return false;
-    pushToast('success', 'Categories imported', `${rows.length} catalogue categories added.`);
-    return true;
-  };
-
-  const commitRename = async () => {
-    if (!editingCat) return;
-    const next = editingCat.value.trim();
-    if (next && next !== editingCat.old) {
-      if (categories.includes(next)) { pushToast('warning', 'Category exists', `“${next}” already exists — not renamed.`); }
-      else { if (!await renameCategory(editingCat.old, next)) return; pushToast('success', 'Category renamed', `“${editingCat.old}” → “${next}”.`); }
-    }
-    setEditingCat(null);
   };
 
   const submitDiscountRule = async (e) => {
@@ -188,54 +160,6 @@ export default function Settings() {
           </div>
         </StaggerSection>
 
-        {/* Categories */}
-        <StaggerSection className="card p-6">
-          <SectionTitle icon={Tags} title="Catalogue categories" sub="Rename carefully — every design in the category follows" />
-          <div className="mt-4 flex flex-wrap gap-2">
-            {categories.map((cat) =>
-              editingCat?.old === cat ? (
-                <span key={cat} className="inline-flex items-center gap-1 rounded-md border border-brass bg-primary-soft py-1 pl-3 pr-1">
-                  <input
-                    autoFocus
-                    className="w-32 bg-transparent text-[0.8rem] font-semibold text-primary-ink outline-none"
-                    value={editingCat.value}
-                    onChange={(e) => setEditingCat({ ...editingCat, value: e.target.value })}
-                    onKeyDown={(e) => { if (e.key === 'Enter') commitRename(); if (e.key === 'Escape') setEditingCat(null); }}
-                    aria-label={`Rename ${cat}`}
-                  />
-                  <button onClick={commitRename} className="rounded-full p-1 text-primary hover:bg-card" aria-label="Confirm rename"><Check size={13} strokeWidth={2.6} /></button>
-                  <button onClick={() => setEditingCat(null)} className="rounded-full p-1 text-muted hover:bg-card" aria-label="Cancel rename"><X size={13} strokeWidth={2.4} /></button>
-                </span>
-              ) : (
-                  <button key={cat} onClick={() => setEditingCat({ old: cat, value: cat })} title="Click to rename" className="group inline-flex items-center gap-1.5 rounded-md border border-line-2 bg-card py-1.5 pl-3 pr-2 text-[0.78rem] font-semibold text-ink-2 transition-all hover:border-brass hover:text-ink">
-                  {cat}
-                  <Pencil size={11} strokeWidth={2.2} className="text-faint transition-colors group-hover:text-primary" />
-                </button>
-              ),
-            )}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-          <form onSubmit={submitCategory} className="flex min-w-0 flex-1 items-center gap-2">
-            <input className="field h-9 flex-1 sm:max-w-64" placeholder="New category — e.g. Photography" value={newCategory} onChange={(e) => setNewCategory(e.target.value)} aria-label="New category" />
-            <Button type="submit" variant="outline" size="md"><Plus size={15} strokeWidth={2.4} /> Add</Button>
-          </form>
-          <CsvImport
-            title="Import catalogue categories"
-            description="Add multiple category names at once. Existing names and duplicates are rejected."
-            templateName="poster-categories-template.csv"
-            headers={['Category Name']}
-            example={['Photography']}
-            normalizeRow={(row) => {
-              const name = String(row.categoryname || row.category || row.name || '').trim();
-              if (!name) throw new Error('Category Name is required.');
-              if (categories.some((category) => category.toLowerCase() === name.toLowerCase())) throw new Error(`${name} already exists.`);
-              return { name };
-            }}
-            onImport={importCategoryRows}
-            buttonLabel="Import CSV"
-          />
-          </div>
-        </StaggerSection>
       </div>
 
       {/* ---------- Right column ---------- */}
