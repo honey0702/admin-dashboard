@@ -36,8 +36,6 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     # third-party
-    'cloudinary_storage',
-    'cloudinary',
     'rest_framework',
     'rest_framework_simplejwt.token_blacklist',
     'drf_spectacular',
@@ -139,26 +137,9 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-CLOUDINARY_URL = os.getenv('CLOUDINARY_URL', '').strip()
-CLOUDINARY_CREDENTIALS = {
-    'CLOUD_NAME': os.getenv('CLOUDINARY_CLOUD_NAME', '').strip(),
-    'API_KEY': os.getenv('CLOUDINARY_API_KEY', '').strip(),
-    'API_SECRET': os.getenv('CLOUDINARY_API_SECRET', '').strip(),
-}
-CLOUDINARY_COMPONENT_CREDENTIALS_SET = all(CLOUDINARY_CREDENTIALS.values())
-if not DEBUG and not (CLOUDINARY_URL or CLOUDINARY_COMPONENT_CREDENTIALS_SET):
-    raise ImproperlyConfigured(
-        'Set CLOUDINARY_URL or CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in production.'
-    )
-if CLOUDINARY_COMPONENT_CREDENTIALS_SET:
-    CLOUDINARY_STORAGE = CLOUDINARY_CREDENTIALS
-
 STORAGES = {
     'default': {
-        'BACKEND': (
-            'cloudinary_storage.storage.MediaCloudinaryStorage'
-            if not DEBUG else 'django.core.files.storage.FileSystemStorage'
-        ),
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
     },
     'staticfiles': {
         'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
