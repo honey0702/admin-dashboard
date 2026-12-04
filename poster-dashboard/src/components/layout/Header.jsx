@@ -95,7 +95,7 @@ export function Header({ onOpenMobileNav, onOpenPalette }) {
         {/* Page title and date */}
         <div className="min-w-0 flex-1">
           <p className="eyebrow hidden truncate sm:block">{fullDate(now)}</p>
-          <h1 className="truncate text-[1.3rem] font-bold leading-tight tracking-[-0.03em] text-ink sm:mt-0.5 sm:text-[1.6rem]">
+          <h1 className="t-page truncate text-[1.375rem] text-ink sm:mt-1 sm:text-[var(--type-page)]">
             {title}
           </h1>
         </div>

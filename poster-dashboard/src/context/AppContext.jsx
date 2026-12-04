@@ -5,6 +5,8 @@ import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import AuthLayout from '../components/auth/AuthLayout';
 import Login from '../components/auth/Login';
 import Signup from '../components/auth/Signup';
+import { BootSkeleton } from '../components/BootSkeleton';
+import { Button } from '../components/ui/button';
 
 const AppContext = createContext(null);
 const tokenKey = 'rang-poster-co:token';
@@ -137,8 +139,19 @@ export function AppProvider({ children }) {
       </Routes>
     </HashRouter>
   );
-  if (loading && !state.designs.length) return <div className="p-8">Loading business data…</div>;
-  if (error && !state.designs.length) return <div className="p-8">Could not load business data: {error} <button onClick={logout}>Sign out</button> <button onClick={() => {setLoading(true);reload().then(()=>setError('')).catch(e=>setError(e.message)).finally(()=>setLoading(false));}}>Retry</button></div>;
+  if (loading && !state.designs.length) return <BootSkeleton />;
+  if (error && !state.designs.length) return (
+    <div className="flex min-h-screen items-center justify-center bg-paper p-6">
+      <div className="card w-full max-w-md p-8 text-center" role="alert">
+        <h1 className="t-section text-ink">Could not load your data</h1>
+        <p className="t-caption mt-2 text-muted">{error}</p>
+        <div className="mt-6 flex justify-center gap-2">
+          <Button variant="ghost" onClick={logout}>Sign out</Button>
+          <Button variant="primary" onClick={() => {setLoading(true);reload().then(()=>setError('')).catch(e=>setError(e.message)).finally(()=>setLoading(false));}}>Retry</Button>
+        </div>
+      </div>
+    </div>
+  );
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
 export function useApp(){const ctx=useContext(AppContext);if(!ctx) throw new Error('useApp must be used inside AppProvider');return ctx;}

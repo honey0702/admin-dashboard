@@ -9,6 +9,7 @@ import { cn, inr } from '../lib/utils';
 import { orderStatusMeta } from '../context/AppContext';
 import { posterOffer } from '../lib/finance';
 import { Badge } from './ui/badge';
+import { ConfirmDialog } from './ui/confirm-dialog';
 import { Button } from './ui/button';
 
 export function DeliveryDetailsModal({
@@ -317,16 +318,26 @@ function DeliveryIcon({ method }) {
 
 function CancelButton({ onCancel }) {
   const [armed, setArmed] = useState(false);
-  if (armed) {
-    return (
-      <span className="inline-flex flex-wrap items-center gap-1.5">
-        <span className="text-[0.7rem] font-semibold text-muted">Cancel order?</span>
-        <Button size="sm" variant="danger" onClick={onCancel}>Yes, cancel</Button>
-        <Button size="sm" variant="ghost" onClick={() => setArmed(false)}>Keep</Button>
-      </span>
-    );
-  }
-  return <Button size="sm" variant="ghost" onClick={() => setArmed(true)}>Cancel</Button>;
+  const [busy, setBusy] = useState(false);
+  const confirm = async () => {
+    setBusy(true);
+    try { await onCancel(); } finally { setBusy(false); setArmed(false); }
+  };
+  return (
+    <>
+      <Button size="sm" variant="ghost" onClick={() => setArmed(true)}>Cancel</Button>
+      <ConfirmDialog
+        open={armed}
+        title="Cancel this order?"
+        message="The order moves to Cancelled and stays in your history. This can't be undone from here."
+        confirmLabel="Yes, cancel order"
+        cancelLabel="Keep order"
+        loading={busy}
+        onCancel={() => setArmed(false)}
+        onConfirm={confirm}
+      />
+    </>
+  );
 }
 
 function formatDateTime(value) {

@@ -1,79 +1,53 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { AppProvider } from './context/AppContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { AppLayout } from './components/layout/AppLayout';
-import { BootSkeleton } from './components/BootSkeleton';
-import Overview from './pages/Overview';
-import Inventory from './pages/Inventory';
-import Sales from './pages/Sales';
-import NewSale from './pages/NewSale';
-import HomeDelivery from './pages/HomeDelivery';
-import Expenses from './pages/Expenses';
-import DailySummary from './pages/DailySummary';
-import Settings from './pages/Settings';
+import { PageTransition } from './components/ui/motion';
+import { PageSkeleton } from './components/ui/skeleton';
 
-/** Gentle page transition — fade + 10px rise, ~250ms, reduced-motion aware. */
-function PageTransition({ children }) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.div
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
-      transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
-}
+// Pages are code-split so the first load stays small on low-cost hosting.
+const Overview = lazy(() => import('./pages/Overview'));
+const Inventory = lazy(() => import('./pages/Inventory'));
+const Sales = lazy(() => import('./pages/Sales'));
+const NewSale = lazy(() => import('./pages/NewSale'));
+const HomeDelivery = lazy(() => import('./pages/HomeDelivery'));
+const Expenses = lazy(() => import('./pages/Expenses'));
+const DailySummary = lazy(() => import('./pages/DailySummary'));
+const Settings = lazy(() => import('./pages/Settings'));
+
+const page = (el) => <PageTransition><Suspense fallback={<PageSkeleton />}>{el}</Suspense></PageTransition>;
 
 function AnimatedRoutes() {
   const location = useLocation();
   return (
     <AnimatePresence mode="wait" initial={false}>
       <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<PageTransition><Overview /></PageTransition>} />
-        <Route path="/inventory" element={<PageTransition><Inventory /></PageTransition>} />
-        <Route path="/sales" element={<PageTransition><Sales /></PageTransition>} />
-        <Route path="/sales/new" element={<PageTransition><NewSale /></PageTransition>} />
-        <Route path="/home-delivery" element={<PageTransition><HomeDelivery /></PageTransition>} />
-        <Route path="/expenses" element={<PageTransition><Expenses /></PageTransition>} />
-        <Route path="/daily-summary" element={<PageTransition><DailySummary /></PageTransition>} />
-        <Route path="/settings" element={<PageTransition><Settings /></PageTransition>} />
+        <Route path="/" element={page(<Overview />)} />
+        <Route path="/inventory" element={page(<Inventory />)} />
+        <Route path="/sales" element={page(<Sales />)} />
+        <Route path="/sales/new" element={page(<NewSale />)} />
+        <Route path="/home-delivery" element={page(<HomeDelivery />)} />
+        <Route path="/expenses" element={page(<Expenses />)} />
+        <Route path="/daily-summary" element={page(<DailySummary />)} />
+        <Route path="/settings" element={page(<Settings />)} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AnimatePresence>
   );
 }
 
-function BootedApp() {
-  const reduce = useReducedMotion();
-  return (
-    <motion.div initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.995 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.35, ease: 'easeOut' }} className="h-full">
-      <HashRouter>
-        <AppLayout>
-          <AnimatedRoutes />
-        </AppLayout>
-      </HashRouter>
-    </motion.div>
-  );
-}
-
 export default function App() {
-  const [booted, setBooted] = useState(false);
-
-  useEffect(() => {
-    const t = window.setTimeout(() => setBooted(true), 650);
-    return () => window.clearTimeout(t);
-  }, []);
-
   return (
     <MotionConfig reducedMotion="user">
       <ThemeProvider>
         <AppProvider>
-          {booted ? <BootedApp /> : <BootSkeleton />}
+          <HashRouter>
+            <AppLayout>
+              <AnimatedRoutes />
+            </AppLayout>
+          </HashRouter>
         </AppProvider>
       </ThemeProvider>
     </MotionConfig>

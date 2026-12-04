@@ -15,6 +15,8 @@ import { Dialog } from '../components/ui/dialog';
 import { EmptyState } from '../components/ui/empty-state';
 import { RestockDialog } from '../components/RestockDialog';
 import { CsvImport } from '../components/CsvImport';
+import { MotionRow, Stagger, StaggerItem } from '../components/ui/motion';
+import { Tabs } from '../components/ui/tabs';
 
 const STATUS_FILTERS = [
   { id: 'all', label: 'All' },
@@ -173,9 +175,9 @@ export default function Inventory() {
   );
 
   return (
-    <div className="space-y-4">
+    <Stagger className="space-y-6">
       {/* Stat strip + actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <StaggerItem className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <StatChip label="Designs" value={num(stats.designs)} />
           <div className="hidden h-8 w-px bg-line-2 sm:block" />
@@ -275,10 +277,10 @@ export default function Inventory() {
           </ActionDropdown>
           <Button variant="primary" onClick={() => { setEditing(null); setFormOpen(true); }}><Plus size={16} strokeWidth={2.4} /> Add design</Button>
         </div>
-      </div>
+      </StaggerItem>
 
       {/* Filters */}
-      <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+      <StaggerItem className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <Search size={15} strokeWidth={2.1} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search ID, name or category…" className="field pl-9" aria-label="Search inventory" />
@@ -288,16 +290,12 @@ export default function Inventory() {
             <option value="All">All categories</option>
             {state.categories.map((c) => <option key={c} value={c}>{c}</option>)}
           </Select>
-          <div className="scroll-thin flex gap-1.5 overflow-x-auto">
-            {STATUS_FILTERS.map((f) => (
-              <button key={f.id} onClick={() => setStatus(f.id)} className={cn('chip', status === f.id && 'chip-active')}>{f.label}</button>
-            ))}
-          </div>
+          <Tabs id="stock-status" aria-label="Stock status" value={status} onChange={setStatus} tabs={STATUS_FILTERS.map((f) => ({ id: f.id, label: f.label }))} />
         </div>
-      </div>
+      </StaggerItem>
 
       {/* Catalogue */}
-      <section className="card relative" aria-label="Poster inventory">
+      <StaggerItem as="section" className="card relative" aria-label="Poster inventory">
         <div className="border-b border-line px-4 py-3 sm:px-5">
           <p className="text-[0.72rem] text-muted tnum">{rows.length} design{rows.length === 1 ? '' : 's'}</p>
         </div>
@@ -346,11 +344,11 @@ export default function Inventory() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((design) => {
+                  {rows.map((design, rowIndex) => {
                     const low = design.remaining > 0 && design.remaining <= lowThreshold;
                     return (
                       <Fragment key={design.id}>
-                        <tr className={cn('h-14', design.archived && 'opacity-55')}>
+                        <MotionRow index={rowIndex} dim={design.archived} className="h-14">
                           <td className="td font-mono text-[0.72rem] font-semibold text-ink-2">
                             <button onClick={() => toggleExpanded(design.id)} aria-expanded={expandedRows.has(design.id)} className="inline-flex items-center gap-1.5">
                               <ChevronDown size={13} className={cn('text-muted transition-transform', expandedRows.has(design.id) && 'rotate-180')} />
@@ -366,7 +364,7 @@ export default function Inventory() {
                           </td>
                           <td className="td text-right tnum text-ink-2">{inr(design.stockValue)}</td>
                           <td className="td text-right">{actionMenu(design)}</td>
-                        </tr>
+                        </MotionRow>
                         {expandedRows.has(design.id) && <tr><td colSpan={6} className="border-b border-line bg-elevated px-5 py-3"><DesignDetails design={design} /></td></tr>}
                       </Fragment>
                     );
@@ -376,7 +374,7 @@ export default function Inventory() {
             </div>
           </>
         )}
-      </section>
+      </StaggerItem>
       {/* Add / edit dialog */}
       <DesignFormDialog open={formOpen} onClose={() => setFormOpen(false)} design={editing} categories={state.categories} addDesign={addDesign} updateDesign={updateDesign} defaultPrice={state.settings.defaultPrice} designs={state.designs} pushToast={pushToast} />
 
@@ -385,7 +383,7 @@ export default function Inventory() {
 
       {/* Damage dialog */}
       <DamageDialog designId={damageId} onClose={() => setDamageId(null)} recordDamage={recordDamage} pushToast={pushToast} designs={state.designs} />
-    </div>
+    </Stagger>
   );
 }
 
@@ -393,8 +391,8 @@ function StatChip({ label, value }) {
   return (
     <div>
       <span>
-        <span className="block text-[0.68rem] font-medium uppercase tracking-[0.08em] text-muted">{label}</span>
-        <span className="tnum text-[0.95rem] font-medium leading-tight text-ink">{value}</span>
+        <span className="block t-label text-muted">{label}</span>
+        <span className="font-display tnum text-[1.375rem] leading-tight text-ink">{value}</span>
       </span>
     </div>
   );

@@ -9,6 +9,8 @@ import { cn, inr } from '../../lib/utils';
 import { useApp } from '../../context/AppContext';
 import { salesInRange, totals } from '../../lib/finance';
 import { BrandMark } from '../Brand';
+import { ProgressBar } from '../ui/motion';
+import { EASE, SPRING } from '../../lib/motion';
 
 const GROUPS = [
   {
@@ -47,16 +49,20 @@ function NavItem({ item, active, collapsed, badge, onClick }) {
       aria-current={active ? 'page' : undefined}
       title={collapsed ? item.label : undefined}
       className={cn(
-        'group relative flex h-10 w-full items-center gap-3 rounded-[10px] px-3 text-[0.84rem] font-medium tracking-[-0.01em] outline-none transition-colors duration-150',
+        'group relative flex h-11 w-full cursor-pointer items-center gap-3 rounded-[var(--radius-control)] px-3 text-[0.875rem] font-medium tracking-[-0.01em] outline-none transition-colors duration-150',
         active
-          ? 'bg-[var(--sidebar-raised)] text-[var(--sidebar-ink)]'
+          ? 'text-[var(--sidebar-ink)]'
           : 'text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-raised)]/60 hover:text-[var(--sidebar-ink)]',
         collapsed && 'justify-center px-0',
       )}
     >
-      {active && <span className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-primary" aria-hidden="true" />}
-      <Icon size={18} strokeWidth={active ? 2 : 1.6} className={cn('shrink-0 transition-colors', active ? 'text-primary' : 'group-hover:text-[var(--sidebar-ink)]')} />
-      {!collapsed && <span className="truncate">{item.label}</span>}
+      {active && (
+        <motion.span layoutId="nav-active" transition={SPRING} className="absolute inset-0 rounded-[var(--radius-control)] bg-[var(--sidebar-raised)]" aria-hidden="true">
+          <span className="absolute inset-y-2.5 left-0 w-[3px] rounded-r-full bg-primary" />
+        </motion.span>
+      )}
+      <Icon size={18} strokeWidth={active ? 2 : 1.6} className={cn('relative shrink-0 transition-colors', active ? 'text-primary' : 'group-hover:text-[var(--sidebar-ink)]')} />
+      {!collapsed && <span className="relative truncate">{item.label}</span>}
       {!collapsed && badge && (
         <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[0.65rem] font-bold text-white tnum">{badge}</span>
       )}
@@ -127,14 +133,7 @@ function BreakEvenMini({ collapsed }) {
         </p>
         <span className="text-[0.75rem] font-bold tnum text-[var(--sidebar-ink)]">{Math.round(progress)}%</span>
       </div>
-      <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-[var(--sidebar-line)]">
-        <motion.div
-          className="h-full rounded-full bg-primary"
-          initial={{ width: 0 }}
-          animate={{ width: `${progress}%` }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
-        />
-      </div>
+      <ProgressBar value={progress} className="mt-2.5 h-1 bg-[var(--sidebar-line)]" />
       <p className="mt-2 text-[0.7rem] leading-snug tnum text-[var(--sidebar-muted)]">
         <span className="font-semibold text-[var(--sidebar-ink)]">{inr(monthNet)}</span> of {inr(target)} this month
       </p>
@@ -203,7 +202,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
       {/* Desktop / laptop sidebar */}
       <aside
         className={cn(
-          'sidebar-shell fixed inset-y-0 left-0 z-40 hidden border-r transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] lg:block',
+          'sidebar-shell fixed inset-y-0 left-0 z-40 hidden border-r transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:block',
           collapsed ? 'w-[76px]' : 'w-[256px]',
         )}
       >
@@ -228,7 +227,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
               initial={reduce ? { opacity: 0 } : { x: '-100%' }}
               animate={{ x: 0, opacity: 1 }}
               exit={reduce ? { opacity: 0 } : { x: '-100%' }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.3, ease: EASE }}
               className="sidebar-shell fixed inset-y-0 left-0 z-50 w-[min(86vw,300px)] border-r lg:hidden"
               aria-label="Navigation"
             >

@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Plus, Search, Truck } from 'lucide-react';
-import { cn, parseImportDate } from '../lib/utils';
+import { AnimatePresence, motion } from 'framer-motion';
+import { parseImportDate } from '../lib/utils';
+import { listItemProps } from '../lib/motion';
+import { Tabs } from '../components/ui/tabs';
+import { Stagger, StaggerItem } from '../components/ui/motion';
 import { useApp } from '../context/AppContext';
 import { inventoryView } from '../lib/finance';
 import { Button } from '../components/ui/button';
@@ -103,8 +107,8 @@ export default function HomeDelivery() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-end gap-2">
+    <Stagger className="space-y-6">
+      <StaggerItem className="flex justify-end gap-2">
         <CsvImport
           title="Import delivery orders from CSV"
           description="Use one row per design line. Repeat an Order Group value to combine lines into the same order. Imports are validated and saved together."
@@ -144,28 +148,12 @@ export default function HomeDelivery() {
           }}
           onImport={importDeliveryRows}
         />
-        <Button variant="primary" onClick={() => setNewOpen(true)}><Plus size={15} strokeWidth={1.6} /> New order</Button>
-      </div>
+        <Button variant="primary" onClick={() => setNewOpen(true)}><Plus size={15} strokeWidth={2.2} /> New order</Button>
+      </StaggerItem>
 
-      {/* Status and search */}   {/* Tabs + filters */}
-      <div className="flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
-        <div role="tablist" className="scroll-thin -mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              role="tab"
-              aria-selected={tab === t.id}
-              onClick={() => setTab(t.id)}
-              className={cn(
-                'flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3 text-[0.78rem] font-semibold transition-all duration-150',
-                tab === t.id ? 'bg-primary text-on-ink' : 'text-muted hover:bg-elevated hover:text-ink',
-              )}
-            >
-              {t.label}
-              <span className={cn('tnum text-[0.66rem] font-bold', tab === t.id ? 'text-on-ink/75' : 'text-faint')}>{counts[t.id]}</span>
-            </button>
-          ))}
-        </div>
+      {/* Tabs + filters */}
+      <StaggerItem className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <Tabs id="orders" aria-label="Order status" value={tab} onChange={setTab} tabs={TABS.map((t) => ({ id: t.id, label: t.label, count: counts[t.id] }))} />
         <div className="flex gap-2">
           <div className="relative flex-1 xl:w-72">
             <Search size={15} strokeWidth={2.1} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
@@ -177,15 +165,21 @@ export default function HomeDelivery() {
             <option value="Customer Pickup">Pickup at stall</option>
           </Select>
         </div>
-      </div>
+      </StaggerItem>
 
       {/* Order cards */}
       {filtered.length === 0 ? (
         <EmptyState icon={Truck} title="No orders here" sub="Nothing matches this view yet. New orders you create will show up here." action={<Button variant="primary" size="sm" onClick={() => setNewOpen(true)}><Plus size={14} strokeWidth={2.4} /> New order</Button>} />
       ) : (
-        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((order) => <DeliveryCard key={order.id} order={order} onOpen={openOrder} />)}
-        </div>
+        <motion.div layout className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {filtered.map((order, i) => (
+              <motion.div key={order.id} {...listItemProps} transition={{ ...listItemProps.transition, delay: Math.min(i, 8) * 0.04 }}>
+                <DeliveryCard order={order} onOpen={openOrder} />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       )}
 
       <NewOrderDialog open={newOpen} onClose={() => setNewOpen(false)} />
@@ -200,6 +194,6 @@ export default function HomeDelivery() {
         pushToast={pushToast}
         navigate={navigate}
       />
-    </div>
+    </Stagger>
   );
 }

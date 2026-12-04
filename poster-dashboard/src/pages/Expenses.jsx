@@ -13,6 +13,8 @@ import { Badge } from '../components/ui/badge';
 import { Dialog } from '../components/ui/dialog';
 import { EmptyState } from '../components/ui/empty-state';
 import { CsvImport } from '../components/CsvImport';
+import { MotionRow, Stagger, StaggerSection, StaggerAside } from '../components/ui/motion';
+import { ConfirmDialog } from '../components/ui/confirm-dialog';
 
 export default function Expenses() {
   const { state, addExpense, importExpenses, updateExpense, deleteExpense, pushToast } = useApp();
@@ -22,6 +24,7 @@ export default function Expenses() {
   const [kind, setKind] = useState('all');
   const [editing, setEditing] = useState(null); // expense | 'new' | null
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -35,6 +38,7 @@ export default function Expenses() {
   }, [location.state, location.pathname, navigate]);
 
   const { expenses } = state;
+  const pendingDelete = confirmDelete ? expenses.find((x) => x.id === confirmDelete) : null;
 
   const monthExpenses = useMemo(() => {
     const now = new Date();
@@ -82,9 +86,9 @@ export default function Expenses() {
   const editingExpense = editing && editing !== 'new' ? editing : null;
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
+    <Stagger className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       {/* ---------- Summary rail ---------- */}
-      <aside className="space-y-4 xl:col-span-4 2xl:col-span-3">
+      <StaggerAside className="space-y-5 xl:col-span-4 2xl:col-span-3">
         <div className="card p-5">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-[1.05rem] font-bold tracking-[-0.02em] text-ink"><Wallet size={15} className="text-primary" strokeWidth={2} /> This month</h2>
@@ -126,10 +130,10 @@ export default function Expenses() {
           <BadgeInfo size={16} strokeWidth={2} className="mt-0.5 shrink-0 text-primary" />
           <p className="text-[0.72rem] leading-relaxed text-primary-ink"><strong>No double-counting.</strong> Printing &amp; sleeve costs live inside inventory (COGS) and never appear here. This log is only for running the stall — transport, setup, daily bits.</p>
         </div>
-      </aside>
+      </StaggerAside>
 
       {/* ---------- Table ---------- */}
-      <section className="xl:col-span-8 2xl:col-span-9">
+      <StaggerSection className="xl:col-span-8 2xl:col-span-9">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[170px] flex-1">
             <Search size={15} strokeWidth={2.1} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
@@ -193,8 +197,8 @@ export default function Expenses() {
                   <tr className="bg-card"><th className="th">Date</th><th className="th">Category</th><th className="th">Description</th><th className="th">Mode</th><th className="th">Type</th><th className="th text-right">Amount</th><th className="th text-right">Actions</th></tr>
                 </thead>
                 <tbody>
-                  {filtered.map((e) => (
-                    <tr key={e.id}>
+                  {filtered.map((e, rowIndex) => (
+                    <MotionRow key={e.id} index={rowIndex}>
                       <td className="td tnum text-[0.78rem] text-muted">{formatDay(e.date)}</td>
                       <td className="td"><span className="inline-flex max-w-44 truncate rounded-md bg-paper px-2 py-1 text-[0.7rem] font-semibold text-ink-2" title={e.category}>{e.category}</span></td>
                       <td className="td max-w-[210px]"><span className="block truncate text-[0.8rem] text-ink" title={e.description}>{e.description}</span>{e.note && <span className="text-[0.64rem] text-faint">{e.note}</span>}</td>
@@ -204,25 +208,35 @@ export default function Expenses() {
                       <td className="td">
                         <div className="flex items-center justify-end gap-0.5">
                           <button onClick={() => setEditing(e)} className="rounded-md p-2 text-muted transition-colors hover:bg-primary-soft hover:text-primary" aria-label="Edit expense" title="Edit"><Pencil size={14} strokeWidth={1.9} /></button>
-                          {confirmDelete === e.id ? (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-danger-soft px-1.5 py-1">
-                              <span className="text-[0.65rem] font-bold text-danger">Delete?</span>
-                              <button className="rounded px-1 py-0.5 text-[0.68rem] font-bold text-danger hover:underline" onClick={async () => { if (!await deleteExpense(e.id)) return; setConfirmDelete(null); pushToast('info', 'Expense deleted', `${inr(e.amount)} — ${e.category}. Daily summaries recalculated.`); }}>Yes</button>
-                              <button className="rounded px-1 py-0.5 text-[0.68rem] font-bold text-muted hover:underline" onClick={() => setConfirmDelete(null)}>No</button>
-                            </span>
-                          ) : (
-                            <button onClick={() => setConfirmDelete(e.id)} className="rounded-md p-2 text-muted transition-colors hover:bg-danger-soft hover:text-danger" aria-label="Delete expense" title="Delete"><Trash2 size={14} strokeWidth={1.9} /></button>
-                          )}
+                          <button onClick={() => setConfirmDelete(e.id)} className="rounded-[var(--radius-control)] p-2 text-muted transition-colors hover:bg-danger-soft hover:text-danger" aria-label="Delete expense" title="Delete"><Trash2 size={14} strokeWidth={1.9} /></button>
                         </div>
                       </td>
-                    </tr>
+                    </MotionRow>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
         </div>
-      </section>
+      </StaggerSection>
+
+      <ConfirmDialog
+        open={!!pendingDelete}
+        title="Delete this expense?"
+        message={pendingDelete ? `${inr(pendingDelete.amount)} — ${pendingDelete.category}. Daily summaries will be recalculated. This can't be undone.` : ''}
+        confirmLabel="Delete expense"
+        cancelLabel="Keep it"
+        loading={deleting}
+        onCancel={() => setConfirmDelete(null)}
+        onConfirm={async () => {
+          setDeleting(true);
+          try {
+            if (!await deleteExpense(pendingDelete.id)) return;
+            setConfirmDelete(null);
+            pushToast('info', 'Expense deleted', `${inr(pendingDelete.amount)} — ${pendingDelete.category}. Daily summaries recalculated.`);
+          } finally { setDeleting(false); }
+        }}
+      />
 
       {/* Add / edit dialog */}
       <ExpenseFormDialog
@@ -235,7 +249,7 @@ export default function Expenses() {
         updateExpense={updateExpense}
         pushToast={pushToast}
       />
-    </div>
+    </Stagger>
   );
 }
 

@@ -10,6 +10,8 @@ import { inventoryView, posterOffer, configuredDiscountOffer, POSTER_PROMOTIONS 
 import { Button } from '../components/ui/button';
 import { Select } from '../components/ui/select';
 import { EmptyState } from '../components/ui/empty-state';
+import { Tabs } from '../components/ui/tabs';
+import { EASE } from '../lib/motion';
 import { CsvImport } from '../components/CsvImport';
 import './NewSale.css';
 
@@ -208,23 +210,20 @@ export default function NewSale() {
             </div>
             <span className="shrink-0 text-[0.72rem] text-muted"><span className="tnum font-semibold text-ink">{filtered.length}</span> designs</span>
           </div>
-          <div className="new-sale-categories -mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1" aria-label="Filter by category">
-            {categories.map((c) => (
-              <button key={c} onClick={() => setCategory(c)} aria-pressed={category === c} className={cn('chip', category === c && 'chip-active')}>
-                {c}
-              </button>
-            ))}
-          </div>
+          <Tabs id="sale-category" aria-label="Filter by category" className="new-sale-categories mt-4" value={category} onChange={setCategory} tabs={categories.map((c) => ({ id: c, label: c }))} />
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 2xl:grid-cols-4">
-          {filtered.map((d) => {
+          {filtered.map((d, cardIndex) => {
             const inCart = cart.find((l) => l.designId === d.id)?.qty || 0;
             const soldOut = d.remaining === 0;
             const low = !soldOut && d.remaining <= state.settings.lowStockThreshold;
             return (
-              <div
+              <motion.div
                 key={d.id}
+                initial={reduce ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.32, ease: EASE, delay: Math.min(cardIndex, 12) * 0.03 }}
                 role="group"
                 className={cn(
                   'poster-card group relative flex min-h-[250px] flex-col rounded-xl border p-3 text-left transition-all duration-150 sm:min-h-[276px] sm:p-4',
@@ -250,7 +249,7 @@ export default function NewSale() {
                     </span>
                   ) : <button type="button" onClick={() => addToCart(d)} className="poster-add" aria-label={`Add ${d.name} to sale`}><Plus size={19} strokeWidth={2} /></button>)}
                 </span>
-              </div>
+              </motion.div>
             );
           })}
         </div>

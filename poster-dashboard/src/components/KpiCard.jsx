@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { cn, inr, num } from '../lib/utils';
+import { CountUp } from './ui/motion';
 
 const toneText = {
   primary: 'text-primary',
@@ -10,25 +11,25 @@ const toneText = {
 };
 
 export function KpiCard({ label, value, format = 'inr', delta, icon: Icon, tone = 'primary', suffix, foot }) {
-  const display = format === 'inr' ? inr(value) : num(value);
+  const fmt = format === 'inr' ? inr : num;
   const hasDelta = typeof delta === 'number' && Number.isFinite(delta);
   const up = hasDelta && delta >= 0;
 
   return (
-    <article className="card relative min-h-36 overflow-hidden p-5 sm:p-6">
+    <article className="card card-hover relative h-full min-h-40 overflow-hidden p-6">
       <div className="flex items-center justify-between gap-3">
         <p className="eyebrow">{label}</p>
         {Icon && (
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-elevated">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-elevated">
             <Icon size={16} strokeWidth={1.8} className={cn(toneText[tone] || toneText.primary)} />
           </span>
         )}
       </div>
-      <p className="tnum mt-5 text-[2rem] font-bold leading-none tracking-[-0.035em] text-ink">
-        {display}
+      <p className="font-display tnum mt-6 text-[2.25rem] leading-none text-ink">
+        <CountUp value={value} format={fmt} />
         {suffix && <span className="ml-1.5 text-[0.78rem] font-medium tracking-normal text-muted">{suffix}</span>}
       </p>
-      <p className="mt-3 flex items-center gap-1.5 text-[0.75rem] text-muted">
+      <p className="mt-4 flex items-center gap-2 text-[var(--type-caption)] text-muted">
         {hasDelta && (
           <span className={cn('inline-flex items-center gap-0.5 rounded-[5px] px-1.5 py-0.5 font-semibold tnum', up ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger')}>
             {up ? <ArrowUpRight size={12} strokeWidth={2.4} /> : <ArrowDownRight size={12} strokeWidth={2.4} />}
