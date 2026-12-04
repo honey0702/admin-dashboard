@@ -35,7 +35,7 @@
   --shadow-lift: var(--studio-shadow-lift);
   --shadow-pop: var(--studio-shadow-pop);
   --font-sans: var(--studio-font-body);
-  --font-display: var(--studio-font-body);
+  --font-display: var(--studio-font-display);
   --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Consolas", monospace;
 }
 
@@ -127,11 +127,8 @@
   main table { font-variant-numeric: tabular-nums; }
 }
 
-/*
- * Headings that use `font-display` are now Inter: give them display weight
- * and tight tracking. Unlayered so it wins over font-medium utilities.
- */
-.font-display { font-weight: 680; letter-spacing: -0.028em; }
+/* Display text uses the Newsreader face loaded from index.html. */
+.font-display { font-weight: 500; letter-spacing: -0.028em; }
 
 @media (max-width: 640px) {
   .th { padding: 0.65rem 0.75rem; }
