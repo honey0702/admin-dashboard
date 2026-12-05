@@ -25,7 +25,7 @@ class SaleSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Sale
-        fields = ['id', 'number', 'date', 'gross', 'discount', 'total', 'net',
+        fields = ['id', 'number', 'date', 'gross', 'discount', 'promotion_code', 'free_qty', 'total', 'net',
                   'payment', 'status', 'cancel_reason', 'note',
                   'items', 'lines', 'poster_count', 'cogs', 'gross_profit',
                   'created_at', 'updated_at']
@@ -53,8 +53,9 @@ class SaleCreateSerializer(serializers.Serializer):
     lines = SaleCreateLineSerializer(many=True)
     payment = serializers.ChoiceField(choices=[m for m, _ in PAYMENT_METHODS], default='UPI')
     note = serializers.CharField(max_length=255, required=False, allow_blank=True, default='')
-    discount = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=0,
-                                        required=False, allow_null=True, default=None)
+    promotion_code = serializers.CharField(
+        max_length=24, required=False, allow_null=True, allow_blank=True, default='auto',
+    )
     date = serializers.DateTimeField(required=False)
 
 

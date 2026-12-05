@@ -12,6 +12,8 @@ class Sale(TimeStampedModel):
     date = models.DateTimeField()
     gross = models.DecimalField(max_digits=12, decimal_places=2)           # before discount
     discount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    promotion_code = models.CharField(max_length=24, blank=True, default='')
+    free_qty = models.PositiveSmallIntegerField(default=0)
     total = models.DecimalField(max_digits=12, decimal_places=2)           # what the customer paid
     payment = models.CharField(max_length=8, choices=PAYMENT_METHODS, default='UPI')
     status = models.CharField(max_length=12, choices=SALE_STATUS, default='completed', db_index=True)

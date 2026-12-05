@@ -5,10 +5,10 @@ import { cn } from '../../lib/utils';
 export function Select({ className, children, ...props }) {
   return (
     <div className={cn('relative', className)}>
-      <select className="field appearance-none pr-8 cursor-pointer" {...props}>
+      <select className="field cursor-pointer appearance-none pr-9 font-medium" {...props}>
         {children}
       </select>
-      <ChevronDown size={14} strokeWidth={2.2} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted" />
+      <ChevronDown size={15} strokeWidth={2} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-faint" />
     </div>
   );
 }

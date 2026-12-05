@@ -4,7 +4,7 @@ from core.demo_seed import seed
 
 
 class Command(BaseCommand):
-    help = 'Wipe business data and load the deterministic Rang Poster Co. demo dataset.'
+    help = 'Wipe business data and load the deterministic OwnV!be demo dataset.'
 
     def handle(self, *args, **options):
         stats = seed()

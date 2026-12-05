@@ -1,4 +1,4 @@
-"""Deterministic demo dataset for Rang Poster Co. (Python port of the frontend seed).
+"""Deterministic demo dataset for OwnV!be (Python port of the frontend seed).
 
 Used by `python manage.py seed_demo` and POST /api/demo/reset/.
 """
@@ -178,7 +178,7 @@ def seed(owner_username='aarav', owner_password='Owner@123', owner_name='Aarav M
     # ---- settings singleton ----
     ShopProfile.objects.all().delete()
     profile = ShopProfile(pk=1)
-    profile.business_name = 'Rang Poster Co.'
+    profile.business_name = 'OwnV!be'
     profile.owner_name = owner_name
     profile.owner_role = 'Owner'
     profile.phone = '+91 98765 43210'

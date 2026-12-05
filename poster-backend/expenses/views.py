@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 from datetime import datetime
@@ -61,6 +62,19 @@ class ExpenseViewSet(ModelViewSet):
         serializer.is_valid(raise_exception=True)
         expense = serializer.save(created_by=request.user)
         return created(ExpenseSerializer(expense, context={'request': request}).data, 'Expense added')
+
+    @action(detail=False, methods=['post'], url_path='import-csv')
+    def import_csv(self, request):
+        rows = request.data.get('rows') if isinstance(request.data, dict) else None
+        if not isinstance(rows, list) or not rows or len(rows) > 500:
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({'rows': 'Provide between 1 and 500 expense rows.'})
+        with transaction.atomic():
+            serializer = ExpenseSerializer(data=rows, many=True, context={'request': request})
+            serializer.is_valid(raise_exception=True)
+            expenses = serializer.save(created_by=request.user)
+        return created(ExpenseSerializer(expenses, many=True, context={'request': request}).data,
+                       f'{len(expenses)} expenses imported')
 
     def partial_update(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -125,7 +139,8 @@ class ExpenseCategoryViewSet(ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
         if instance.expenses.exists():
-            from rest_framework.exceptions import ValidationError
-            raise ValidationError({'category': 'This category has expenses and cannot be deleted. Disable it instead.'})
+            instance.is_active = False
+            instance.save(update_fields=['is_active', 'updated_at'])
+            return ok({'id': instance.id, 'is_active': False}, 'Category removed from the dropdown')
         instance.delete()
         return ok(None, 'Category deleted')

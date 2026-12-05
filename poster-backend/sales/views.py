@@ -57,7 +57,7 @@ class SaleViewSet(ModelViewSet):
         try:
             sale = services.create_sale(
                 lines=d['lines'], payment=d['payment'], note=d.get('note', ''),
-                discount=d.get('discount'), created_by=request.user, date=d.get('date'),
+                promotion_code=d.get('promotion_code', 'auto'), created_by=request.user, date=d.get('date'),
             )
         except services.SaleValidationError as exc:
             raise ValidationError({exc.field or 'sale': exc.message})

@@ -1,94 +1,67 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import {
-  ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
+  ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceDot,
 } from 'recharts';
-import { cn, inr, inrCr } from '../lib/utils';
+import { inr, inrCr } from '../lib/utils';
 import { useApp } from '../context/AppContext';
 import { dailySeries } from '../lib/finance';
-
-const RANGES = [
-  { id: 14, label: '14D' },
-  { id: 30, label: '30D' },
-  { id: 90, label: '90D' },
-];
+import { Select } from './ui/select';
 
 function ChartTip({ active, payload }) {
   if (!active || !payload?.length) return null;
-  const p = payload[0].payload;
-  const date = new Date(p.date).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+  const point = payload[0].payload;
+  const date = new Date(point.date).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
   return (
-    <div className="rounded-xl border border-line bg-card px-3 py-2 shadow-pop">
+    <div className="rounded-lg border border-line bg-card px-3 py-2 shadow-lift">
       <p className="text-[0.64rem] font-bold uppercase tracking-[0.1em] text-muted">{date}</p>
-      <p className="tnum mt-0.5 text-[0.92rem] font-semibold text-ink">{inr(p.revenue)}</p>
+      <p className="tnum mt-0.5 text-[0.92rem] font-semibold text-ink">{inr(point.revenue)}</p>
     </div>
   );
 }
 
-export function SalesChart({ className }) {
+export function SalesChart({ className, days = 30, onDaysChange }) {
   const { state } = useApp();
-  const [days, setDays] = useState(14);
-
   const data = useMemo(() => dailySeries(state.sales, days), [state.sales, days]);
+  const peak = data.reduce((top, point) => point.revenue > (top?.revenue ?? -Infinity) ? point : top, null);
 
   return (
-    <section className={cn('card flex flex-col p-5 sm:p-6', className)} aria-label="Sales performance">
+    <section className={`card flex flex-col p-6 ${className || ''}`} aria-label="Sales trend">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-[0.95rem] font-semibold tracking-tight text-ink">Sales performance</h2>
-          <p className="mt-0.5 text-[0.73rem] text-muted">Net revenue · last {days} days</p>
+          <h2 className="t-section text-ink">Sales trend</h2>
+          <p className="t-caption mt-1.5 text-muted">
+            <span className="tnum font-semibold text-ink">{inr(data.reduce((sum, point) => sum + point.revenue, 0))}</span> net revenue in this period
+          </p>
         </div>
-        <div className="flex items-center gap-1 rounded-lg border border-line bg-paper p-1" role="tablist" aria-label="Chart range">
-          {RANGES.map((r) => (
-            <button
-              key={r.id}
-              role="tab"
-              aria-selected={days === r.id}
-              onClick={() => setDays(r.id)}
-              className={cn(
-                'h-7 rounded-md px-2.5 text-[0.72rem] font-semibold transition-all duration-200',
-                days === r.id ? 'bg-white text-primary shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink',
-              )}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
+        <Select className="w-32" value={days} onChange={(event) => onDaysChange?.(Number(event.target.value))} aria-label="Sales period">
+          <option value={1}>Today</option>
+          <option value={7}>7 days</option>
+          <option value={30}>30 days</option>
+          <option value={90}>90 days</option>
+          <option value={365}>1 year</option>
+        </Select>
       </div>
 
-      <div className="mt-5 min-h-[248px] w-full flex-1 sm:min-h-[284px]">
+      <div className="mt-4 h-[250px] w-full sm:h-[290px]">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ top: 10, right: 4, left: 0, bottom: 0 }}>
-            <CartesianGrid vertical={false} strokeDasharray="2 6" stroke="#ecebe4" />
-            <XAxis
-              dataKey="label"
-              tickLine={false}
-              axisLine={false}
-              minTickGap={28}
-              tick={{ fontSize: 11, fill: '#a9aea2' }}
-              dy={8}
-            />
-            <YAxis
-              width={46}
-              tickLine={false}
-              axisLine={false}
-              tick={{ fontSize: 11, fill: '#a9aea2' }}
-              tickFormatter={(v) => inrCr(v)}
-            />
-            <Tooltip content={<ChartTip />} cursor={{ stroke: '#173d35', strokeOpacity: 0.25, strokeDasharray: '4 4' }} />
-            <Area
+          <LineChart data={data} margin={{ top: 14, right: 18, left: 0, bottom: 0 }}>
+            <CartesianGrid vertical={false} strokeDasharray="0" stroke="var(--studio-border)" />
+            <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={28} tick={{ fontSize: 11, fill: 'var(--color-faint)' }} dy={8} />
+            <YAxis width={46} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--color-faint)' }} tickFormatter={inrCr} tickCount={3} />
+            <Tooltip content={<ChartTip />} cursor={{ stroke: 'var(--color-brass)', strokeOpacity: 0.28, strokeDasharray: '4 4' }} />
+            {peak && <ReferenceDot x={peak.label} y={peak.revenue} r={3} fill="var(--studio-brass)" stroke="var(--studio-card)" strokeWidth={1.5} label={{ value: inr(peak.revenue), position: 'top', fill: 'var(--color-ink-2)', fontSize: 11 }} />}
+            <Line
               type="monotone"
               dataKey="revenue"
               name="Net revenue"
-              stroke="#173d35"
-              strokeWidth={2.3}
-              fill="#173d35"
-              fillOpacity={0.09}
+              stroke="var(--studio-action)"
+              strokeWidth={2}
               dot={false}
-              activeDot={{ r: 4.5, strokeWidth: 0, fill: '#173d35' }}
-              animationDuration={900}
+              activeDot={{ r: 3.5, strokeWidth: 1, fill: 'var(--studio-brass)', stroke: 'var(--studio-card)' }}
+              animationDuration={150}
               animationEasing="ease-out"
             />
-          </AreaChart>
+          </LineChart>
         </ResponsiveContainer>
       </div>
     </section>

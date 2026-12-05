@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-  Search, LayoutDashboard, Boxes, ReceiptText, Truck, Wallet, CalendarDays, BarChart3, Settings,
+  Search, LayoutDashboard, Boxes, ReceiptText, Truck, Wallet, CalendarDays, Settings,
   Package, ShoppingBag, CornerDownLeft, Plus, UserRound, Hash, ArrowRight,
 } from 'lucide-react';
 import { cn, inr } from '../lib/utils';
@@ -15,7 +15,6 @@ const PAGES = [
   { label: 'Home Delivery', hint: 'Customer orders & fulfilment', to: '/home-delivery', icon: Truck, keywords: 'orders customer delivery pickup' },
   { label: 'Expenses', hint: 'Stall spend & reports', to: '/expenses', icon: Wallet, keywords: 'costs spend money out' },
   { label: 'Daily Summary', hint: 'Closing sheet per day', to: '/daily-summary', icon: CalendarDays, keywords: 'closing sheet report eod' },
-  { label: 'Analytics', hint: 'Trends & best sellers', to: '/analytics', icon: BarChart3, keywords: 'reports charts best sellers margin' },
   { label: 'Settings', hint: 'Business, prices & rules', to: '/settings', icon: Settings, keywords: 'profile prices discount backup api' },
 ];
 
@@ -127,7 +126,7 @@ export function CommandPalette({ open, onClose }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="absolute inset-0 bg-[#121F1A]/45 backdrop-blur-[3px]"
+            className="overlay-backdrop absolute inset-0"
             onClick={onClose}
           />
           <motion.div
@@ -174,11 +173,11 @@ export function CommandPalette({ open, onClose }) {
                         onMouseEnter={() => setIndex(i)}
                         onClick={() => runAt(i)}
                         className={cn(
-                          'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors duration-100',
+                          'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left transition-colors duration-100',
                           active ? 'bg-primary-soft' : 'bg-transparent',
                         )}
                       >
-                        <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-md', active ? 'bg-white text-primary' : 'bg-paper text-muted')}>
+                        <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-md', active ? 'bg-card text-primary' : 'bg-paper text-muted')}>
                           <Icon size={15} strokeWidth={1.9} />
                         </span>
                         <span className="min-w-0 flex-1">
@@ -192,7 +191,7 @@ export function CommandPalette({ open, onClose }) {
                 </div>
               ))}
             </div>
-            <div className="flex items-center justify-between border-t border-line bg-[#fcfbf9] px-4 py-2 text-[0.66rem] text-faint">
+            <div className="flex items-center justify-between border-t border-line bg-elevated px-4 py-2 text-[0.66rem] text-faint">
               <span className="flex items-center gap-1.5"><kbd className="kbd">↑↓</kbd> navigate <kbd className="kbd">↵</kbd> open</span>
               <span className="hidden items-center gap-1 sm:flex">Search across the whole shop <ArrowRight size={11} /></span>
             </div>

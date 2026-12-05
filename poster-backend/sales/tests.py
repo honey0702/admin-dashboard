@@ -45,6 +45,28 @@ class SalesWorkflowTests(TestCase):
         self.assertEqual(self.design.quantity, 5)
         self.assertEqual(Sale.objects.count(), 0)
 
+    def test_archived_design_cannot_be_sold(self):
+        self.design.archived = True
+        self.design.save(update_fields=['archived'])
+        response = self.client.post('/api/sales/', {'lines': [{'design_code': 'D001', 'qty': 1}],
+                                                    'payment': 'Cash'}, format='json')
+        self.assertEqual(response.status_code, 400, response.data)
+        self.design.refresh_from_db()
+        self.assertEqual(self.design.quantity, 5)
+        self.assertEqual(Sale.objects.count(), 0)
+
+    def test_missing_lines_and_invalid_payment_are_rejected(self):
+        for payload in ({'lines': [], 'payment': 'Cash'},
+                        {'lines': [{'design_code': 'D001', 'qty': 1}], 'payment': 'Cheque'}):
+            response = self.client.post('/api/sales/', payload, format='json')
+            self.assertEqual(response.status_code, 400, response.data)
+
+    def test_duplicate_design_lines_are_rejected(self):
+        response = self.client.post('/api/sales/', {
+            'lines': [{'design_code': 'D001', 'qty': 1}, {'design_code': 'D001', 'qty': 1}],
+            'payment': 'Cash'}, format='json')
+        self.assertEqual(response.status_code, 400, response.data)
+
     def test_private_endpoints_require_login(self):
         self.client.force_authenticate(user=None)
         self.assertEqual(self.client.get('/api/designs/').status_code, 401)

@@ -1,4 +1,4 @@
-# Rang Poster Co. backend
+# OwnV!be backend
 
 Django REST Framework backend for the poster dashboard, using MySQL/MariaDB. **The React dashboard now uses the API and requires owner sign-in. Do not use this as a production system yet.** The OpenAPI schema currently has incomplete request/response descriptions, and further security, concurrency, data validation, and end-to-end review is required.
 
@@ -17,7 +17,7 @@ cp .env.example .env
 
 Create the database and a least-privileged account in the MySQL shell (`sudo mysql` or `mysql -u root -p`). Replace `CHOOSE_A_STRONG_PASSWORD` with your own password, then put the same credentials in `.env`:
 
-```sql
+``
 CREATE DATABASE rang_poster_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'rang_poster'@'localhost' IDENTIFIED BY 'CHOOSE_A_STRONG_PASSWORD';
 GRANT ALL PRIVILEGES ON rang_poster_db.* TO 'rang_poster'@'localhost';
@@ -36,6 +36,8 @@ python manage.py test sales delivery
 ```
 
 For disposable demo data only, `python manage.py seed_demo` **deletes and replaces existing business data** and creates a known demo owner account. Never run it against real data. The demo reset API is also destructive: set `DEMO_MODE=False` outside disposable local environments. The sample `.env.example` is development-only; change the secret, disable debug, configure allowed hosts, CORS, HTTPS, backups and production serving, and perform a security review before deployment.
+
+To get a richer dataset for manual testing, run `python manage.py seed_test_data` **after** `seed_demo` (it refuses to run twice on the same database). It layers on ~115 extra sales across the last 90 days (combo discounts, mixed Cash/UPI/Other payments, 4 cancellations), 18 more expenses, 10 home-delivery orders in every pipeline status (including delivered orders that create real linked sales), reprint batches, damage entries, and pushes a few designs to sold-out/low so the alerts and waiting-for-stock radar fire. All rows go through the same service functions as the REST API, so the stock ledger and COGS snapshots stay consistent.
 
 ## Frontend connection
 
@@ -75,7 +77,7 @@ Base URL `http://localhost:8000/api/`. Except health, login and refresh, endpoin
 | GET | `/expenses/stats/` | Expense statistics |
 | GET, POST | `/expense-categories/` | List and create categories |
 | GET, PATCH, DELETE | `/expense-categories/{id}/` | Category management |
-| GET, POST | `/orders/` | List/create orders |
+| GET, POST | `/orders/` | List/create orders. Create validates customer fields: name letters/spaces only, phone = 10-digit mobile with optional +91 (stored as `+91XXXXXXXXXX`), PIN = 6 digits starting 1–8, address required |
 | GET, PATCH | `/orders/{number}/` | Order detail and changes |
 | POST | `/orders/{number}/status/`, `/fulfill/` | Status transition, record sale |
 | GET | `/orders/{number}/history/`, `/orders/waiting-radar/` | Status audit, waiting stock |

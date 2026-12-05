@@ -1,9 +1,11 @@
 /** JWT API client. */
 
 const BASE = import.meta.env.VITE_API_BASE_URL || '/api';
+// VITE_DEMO_MODE=true produces a fully offline build (seed data, no backend, no login).
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
 
 export const API_BASE_URL = BASE;
-export const isApiConfigured = Boolean(BASE);
+export const isApiConfigured = !DEMO_MODE && Boolean(BASE);
 export const apiMode = isApiConfigured ? 'live' : 'demo';
 
 export class ApiError extends Error {
@@ -13,6 +15,20 @@ export class ApiError extends Error {
     this.status = status;
     this.payload = payload;
   }
+}
+
+function errorMessage(data, status) {
+  const direct = data?.detail || data?.message || data?.error;
+  if (typeof direct === 'string') return direct;
+  const collect = (value) => {
+    if (typeof value === 'string') return [value];
+    if (Array.isArray(value)) return value.flatMap(collect);
+    if (value && typeof value === 'object') return Object.entries(value).flatMap(([key, child]) =>
+      collect(child).map((message) => `${key}: ${message}`));
+    return [];
+  };
+  const messages = collect(data).slice(0, 3);
+  return messages.length ? messages.join(' · ') : `Request failed (${status})`;
 }
 
 function getToken() {
@@ -71,7 +87,7 @@ export async function apiFetch(path, { method = 'GET', body, params } = {}) {
     data = null;
   }
   if (!res.ok) {
-    const message = data?.detail || data?.message || data?.error || `Request failed (${res.status})`;
+    const message = errorMessage(data, res.status);
     throw new ApiError(message, res.status, data);
   }
   return data?.success === true ? data.data : data;
@@ -79,6 +95,7 @@ export async function apiFetch(path, { method = 'GET', body, params } = {}) {
 
 export const api = {
   auth: {
+    signup: (username, password) => apiFetch('/auth/signup/', { method: 'POST', body: { username, password } }),
     login: (username, password) => apiFetch('/auth/login/', { method: 'POST', body: { username, password } }),
     logout: (refresh) => apiFetch('/auth/logout/', { method: 'POST', body: { refresh } }),
     refresh: (refresh) => apiFetch('/auth/refresh/', { method: 'POST', body: { refresh } }),
@@ -86,6 +103,9 @@ export const api = {
   },
   inventory: {
     list: (params) => apiFetch('/designs/', { params }),
+    importCSV: (rows) => apiFetch('/designs/import-csv/', { method: 'POST', body: { rows } }),
+    importBatches: (rows) => apiFetch('/designs/import-batches/', { method: 'POST', body: { rows } }),
+    importDamage: (rows) => apiFetch('/designs/import-damage/', { method: 'POST', body: { rows } }),
     create: (payload) => apiFetch('/designs/', { method: 'POST', body: payload }),
     update: (id, patch) => apiFetch(`/designs/${id}/`, { method: 'PATCH', body: patch }),
     archive: (id) => apiFetch(`/designs/${id}/archive/`, { method: 'POST' }),
@@ -99,12 +119,20 @@ export const api = {
   },
   expenses: {
     list: (params) => apiFetch('/expenses/', { params }),
+    importCSV: (rows) => apiFetch('/expenses/import-csv/', { method: 'POST', body: { rows } }),
     create: (payload) => apiFetch('/expenses/', { method: 'POST', body: payload }),
     update: (id, patch) => apiFetch(`/expenses/${id}/`, { method: 'PATCH', body: patch }),
     remove: (id) => apiFetch(`/expenses/${id}/`, { method: 'DELETE' }),
   },
+  expenseCategories: {
+    list: () => apiFetch('/expense-categories/'),
+    create: (payload) => apiFetch('/expense-categories/', { method: 'POST', body: payload }),
+    update: (id, patch) => apiFetch(`/expense-categories/${id}/`, { method: 'PATCH', body: patch }),
+    remove: (id) => apiFetch(`/expense-categories/${id}/`, { method: 'DELETE' }),
+  },
   orders: {
     list: (params) => apiFetch('/orders/', { params }),
+    importCSV: (rows) => apiFetch('/orders/import-csv/', { method: 'POST', body: { rows } }),
     create: (payload) => apiFetch('/orders/', { method: 'POST', body: payload }),
     update: (id, patch) => apiFetch(`/orders/${id}/`, { method: 'PATCH', body: patch }),
     setStatus: (id, status) => apiFetch(`/orders/${id}/status/`, { method: 'POST', body: { status } }),
@@ -116,11 +144,11 @@ export const api = {
     update: (id, patch) => apiFetch(`/discount-rules/${id}/`, { method: 'PATCH', body: patch }),
     remove: (id) => apiFetch(`/discount-rules/${id}/`, { method: 'DELETE' }),
   },
+  categories: {
+    importCSV: (rows) => apiFetch('/categories/import-csv/', { method: 'POST', body: { rows } }),
+  },
   reports: {
     daily: (date) => apiFetch('/reports/daily/', { params: { date } }),
     summary: (from, to) => apiFetch('/reports/summary/', { params: { from, to } }),
-  },
-  analytics: {
-    overview: (range) => apiFetch('/dashboard/overview/', { params: { range } }),
   },
 };

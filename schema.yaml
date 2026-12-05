@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
-  title: Rang Poster Co. — Poster Business Management API
+  title: OwnV!be — Poster Business Management API
   version: 1.0.0
-  description: 'REST API powering the Rang Poster Co. stall dashboard: JWT auth, inventory
+  description: 'REST API powering the OwnV!be stall dashboard: JWT auth, inventory
     with per-batch costing, atomic sales, expenses, home delivery, dashboard statistics
     and reports. All monetary values are INR (Decimal).'
 paths:
@@ -1743,12 +1743,21 @@ components:
         min_qty:
           type: integer
           maximum: 4294967295
-          minimum: 0
+          minimum: 1
           format: int64
+        rule_type:
+          type: string
+          enum:
+          - amount
+          - free
         save_amount:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        free_qty:
+          type: integer
+          minimum: 0
+          format: int64
         enabled:
           type: boolean
         created_at:
@@ -1757,8 +1766,10 @@ components:
           readOnly: true
       required:
       - created_at
+      - free_qty
       - id
       - min_qty
+      - rule_type
       - save_amount
     DiscountRuleRequest:
       type: object
@@ -1766,17 +1777,25 @@ components:
         min_qty:
           type: integer
           maximum: 4294967295
-          minimum: 0
+          minimum: 1
           format: int64
+        rule_type:
+          type: string
+          enum:
+          - amount
+          - free
         save_amount:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        free_qty:
+          type: integer
+          minimum: 0
+          format: int64
         enabled:
           type: boolean
       required:
       - min_qty
-      - save_amount
     Expense:
       type: object
       properties:
@@ -1868,7 +1887,6 @@ components:
       properties:
         title:
           type: string
-          minLength: 1
           maxLength: 160
         description:
           type: string
@@ -2214,12 +2232,21 @@ components:
         min_qty:
           type: integer
           maximum: 4294967295
-          minimum: 0
+          minimum: 1
           format: int64
+        rule_type:
+          type: string
+          enum:
+          - amount
+          - free
         save_amount:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        free_qty:
+          type: integer
+          minimum: 0
+          format: int64
         enabled:
           type: boolean
     PatchedExpenseCategoryRequest:
@@ -2236,7 +2263,6 @@ components:
       properties:
         title:
           type: string
-          minLength: 1
           maxLength: 160
         description:
           type: string
