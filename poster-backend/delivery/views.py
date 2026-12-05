@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from django.db import transaction
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework.decorators import action
@@ -69,9 +70,26 @@ class OrderViewSet(ModelViewSet):
             customer=customer, items=d['items'], method=d['method'],
             payment_mode=d['payment_mode'], payment_amount=d['payment_amount'],
             payment_status=d['payment_status'], expected_date=d.get('expected_date'),
-            note=d.get('note', ''), created_by=request.user,
+            note=d.get('note', ''), promotion_code=d.get('promotion_code', 'auto'), created_by=request.user,
         )
         return created(OrderSerializer(order).data, 'Order created')
+
+    @action(detail=False, methods=['post'], url_path='import-csv')
+    def import_csv(self, request):
+        rows = request.data.get('rows') if isinstance(request.data, dict) else None
+        if not isinstance(rows, list) or not rows or len(rows) > 500:
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({'rows': 'Provide between 1 and 500 delivery rows.'})
+        serializer = OrderCreateSerializer(data=rows, many=True)
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            orders = [services.create_order(
+                customer=row['customer'], items=row['items'], method=row['method'],
+                payment_mode=row['payment_mode'], payment_amount=row['payment_amount'],
+                payment_status=row['payment_status'], expected_date=row.get('expected_date'),
+                note=row.get('note', ''), promotion_code=row.get('promotion_code', 'auto'), created_by=request.user,
+            ) for row in serializer.validated_data]
+        return created(OrderSerializer(orders, many=True).data, f'{len(orders)} orders imported')
 
     def partial_update(self, request, *args, **kwargs):
         order = self.get_object()

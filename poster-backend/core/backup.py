@@ -19,7 +19,7 @@ from delivery.models import Order, OrderItem, OrderStatusHistory
 
 def dump_state():
     profile = ShopProfile.load()
-    categories = list(Category.objects.values_list('name', flat=True))
+    categories = list(Category.objects.filter(is_active=True).values_list('name', flat=True))
     designs = []
     for d in Design.objects.prefetch_related('batches').select_related('category'):
         designs.append({
@@ -40,6 +40,7 @@ def dump_state():
                        'qty': i.qty, 'unitPrice': float(i.unit_price), 'unitCost': float(i.unit_cost)}
                       for i in s.items.all()],
             'gross': float(s.gross), 'discount': float(s.discount), 'net': float(s.total),
+            'promotionCode': s.promotion_code, 'freeQty': s.free_qty,
             'payment': s.payment, 'note': s.note, 'status': s.status,
             'cancelReason': s.cancel_reason or None, 'createdAt': s.created_at.isoformat(),
         })
@@ -61,11 +62,13 @@ def dump_state():
             'method': METHOD_MAP_INV.get(o.method, o.method),
             'expectedDate': o.expected_date.isoformat() if o.expected_date else None,
             'payment': {'mode': o.payment_mode, 'amount': float(o.payment_amount), 'status': o.payment_status},
+            'discount': float(o.discount), 'promotionCode': o.promotion_code, 'freeQty': o.free_qty,
             'note': o.note,
             'history': [{'at': h.at.isoformat(), 'status': h.status} for h in o.history.all()],
         })
-    rules = [{'id': f'rule-{r.min_qty}', 'qty': r.min_qty, 'save': float(r.save_amount), 'enabled': r.enabled}
-             for r in DiscountRule.objects.order_by('min_qty')]
+    rules = [{'id': f'rule-{r.min_qty}-{r.rule_type}', 'qty': r.min_qty, 'type': r.rule_type,
+              'save': float(r.save_amount), 'freeQty': r.free_qty, 'enabled': r.enabled}
+             for r in DiscountRule.objects.order_by('min_qty', 'rule_type')]
     return {
         'version': 1,
         'meta': {'seededAt': timezone.now().isoformat(), 'business': profile.business_name,
@@ -85,7 +88,7 @@ def dump_state():
 @transaction.atomic
 def restore_state(payload):
     if not isinstance(payload, dict) or payload.get('version') != 1:
-        raise ValueError('Not a valid Rang Poster Co. backup (version must be 1).')
+        raise ValueError('Not a valid OwnV!be backup (version must be 1).')
     required = ('designs', 'sales', 'expenses', 'orders', 'settings', 'rules')
     missing = [k for k in required if k not in payload]
     if missing:
@@ -99,7 +102,7 @@ def restore_state(payload):
     st = payload.get('settings') or {}
     ShopProfile.objects.create(
         pk=1,
-        business_name=st.get('businessName', 'Rang Poster Co.'),
+        business_name=st.get('businessName', 'OwnV!be'),
         owner_name=st.get('ownerName', owner_name),
         owner_role=st.get('ownerRole', 'Owner'),
         phone=st.get('phone', ''), address=st.get('address', ''),
@@ -116,7 +119,8 @@ def restore_state(payload):
 
     for rule in payload.get('rules') or []:
         DiscountRule.objects.create(
-            min_qty=int(rule.get('qty', 0)), save_amount=Decimal(str(rule.get('save', 0))),
+            min_qty=int(rule.get('qty', 0)), rule_type=rule.get('type', 'amount'),
+            save_amount=Decimal(str(rule.get('save', 0))), free_qty=int(rule.get('freeQty', 0)),
             enabled=bool(rule.get('enabled', True)),
         )
 
@@ -168,6 +172,7 @@ def restore_state(payload):
         discount = Decimal(str(s.get('discount', 0)))
         sale = Sale.objects.create(
             number=s.get('id') or 'PENDING', date=date, gross=gross, discount=discount, total=total,
+            promotion_code=s.get('promotionCode') or '', free_qty=int(s.get('freeQty') or 0),
             payment=s.get('payment', 'UPI'), status=s.get('status', 'completed'),
             cancel_reason=s.get('cancelReason') or '', note=s.get('note', ''),
         )
@@ -210,6 +215,9 @@ def restore_state(payload):
             payment_mode=payment.get('mode', 'UPI'),
             payment_amount=Decimal(str(payment.get('amount', 0))),
             payment_status=payment.get('status', 'unpaid'),
+            discount=Decimal(str(o.get('discount', 0))),
+            promotion_code=o.get('promotionCode', 'auto') or '',
+            free_qty=int(o.get('freeQty', 0) or 0),
             note=o.get('note', ''),
         )
         for i in o.get('items') or []:

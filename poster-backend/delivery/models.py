@@ -39,6 +39,10 @@ class Order(TimeStampedModel):
     payment_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     payment_status = models.CharField(max_length=8, choices=PAYMENT_STATUS, default='unpaid')
 
+    discount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    promotion_code = models.CharField(max_length=24, blank=True, default='auto')
+    free_qty = models.PositiveIntegerField(default=0)
+
     note = models.CharField(max_length=255, blank=True)
     assigned_to = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
                                     on_delete=models.SET_NULL, related_name='assigned_orders')

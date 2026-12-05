@@ -1,4 +1,4 @@
-"""Rang Poster Co. — API root. All app URLs mount directly under /api/."""
+"""OwnV!be — API root. All app URLs mount directly under /api/."""
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin

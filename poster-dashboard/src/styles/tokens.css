@@ -1,0 +1,129 @@
+/*
+ * OwnV!be — design tokens
+ * One brand accent (#EA0044), warm neutrals.
+ * Hierarchy comes from the type scale below — not extra colours.
+ */
+:root {
+  color-scheme: light;
+
+  /* Brand */
+  --studio-action: #EA0044;
+  --studio-action-hover: #C9003A;
+  --studio-action-ink: #FFFFFF;
+  --studio-action-soft: #FDE8EE;
+  --studio-brass: #EA0044;
+  --studio-on-brass: #FFFFFF;
+
+  /* Surfaces */
+  --studio-page: #F6F4F0;
+  --studio-card: #FFFFFF;
+  --studio-raised: #F1EEE9;
+  --studio-field: #FFFFFF;
+  --studio-border: #E7E2DA;
+  --studio-border-strong: #D3CCC1;
+
+  /* Text */
+  --studio-ink: #161514;
+  --studio-secondary: #57534E;
+  --studio-muted: #8A847C;
+  --studio-on-ink: #FFFFFF;
+
+  /* Sidebar */
+  --studio-sidebar: #141312;
+  --studio-sidebar-raised: #1F1D1B;
+  --studio-sidebar-line: #2A2826;
+  --studio-sidebar-icon: #9C968E;
+
+  /* Status */
+  --studio-good: #1F7A4A;
+  --studio-warning: #9A5B00;
+  --studio-danger: #D1003C;
+  --studio-good-soft: #E7F3EC;
+  --studio-warning-soft: #FAF0E0;
+  --studio-danger-soft: #FCE9EE;
+  --studio-overlay: rgb(20 19 18 / 52%);
+
+  /* Typography */
+  --studio-font-body: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --studio-font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", var(--studio-font-body);
+
+  /* Type scale */
+  --type-page: 1.75rem;
+  --type-section: 1.25rem;
+  --type-card: 1rem;
+  --type-body: 0.9375rem;
+  --type-caption: 0.8125rem;
+  --type-label: 0.6875rem;
+
+  --studio-font-size-xs: var(--type-label);
+  --studio-font-size-sm: var(--type-caption);
+  --studio-font-size-md: var(--type-body);
+  --studio-font-size-lg: var(--type-card);
+  --studio-font-size-xl: var(--type-section);
+
+  /* Weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Spacing */
+  --studio-space-1: 0.25rem;
+  --studio-space-2: 0.5rem;
+  --studio-space-3: 0.75rem;
+  --studio-space-4: 1rem;
+  --studio-space-5: 1.5rem;
+  --studio-space-6: 2rem;
+  --studio-space-7: 3rem;
+
+  /* Shape and shadows */
+  --radius-surface: 14px;
+  --radius-control: 10px;
+  --studio-radius-sm: var(--radius-control);
+  --studio-radius: var(--radius-surface);
+  --studio-radius-pill: 999px;
+  --studio-shadow-card: 0 1px 0 rgb(22 21 20 / 3%), 0 1px 2px rgb(22 21 20 / 4%);
+  --studio-shadow-lift: 0 1px 0 rgb(22 21 20 / 3%), 0 14px 32px -12px rgb(22 21 20 / 16%);
+  --studio-shadow-pop: 0 28px 64px -20px rgb(22 21 20 / 32%);
+
+  /* Motion */
+  --studio-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-hover: 180ms;
+  --dur-enter: 360ms;
+  --studio-transition: 160ms;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --studio-action: #FF1F5A;
+  --studio-action-hover: #FF4775;
+  --studio-action-soft: #3A1520;
+  --studio-brass: #FF1F5A;
+
+  --studio-page: #121110;
+  --studio-card: #1A1918;
+  --studio-raised: #232120;
+  --studio-field: #1E1C1B;
+  --studio-border: #2E2B29;
+  --studio-border-strong: #423E3A;
+
+  --studio-ink: #F4F1EC;
+  --studio-secondary: #BDB6AC;
+  --studio-muted: #8C857C;
+
+  --studio-sidebar: #0D0C0B;
+  --studio-sidebar-raised: #1A1817;
+  --studio-sidebar-line: #242220;
+
+  --studio-good: #6CC193;
+  --studio-warning: #E0A852;
+  --studio-danger: #FF4D7A;
+  --studio-good-soft: #17291F;
+  --studio-warning-soft: #33271A;
+  --studio-danger-soft: #3A1621;
+  --studio-overlay: rgb(0 0 0 / 66%);
+
+  --studio-shadow-card: 0 1px 0 rgb(0 0 0 / 20%);
+  --studio-shadow-lift: 0 16px 36px -14px rgb(0 0 0 / 60%);
+  --studio-shadow-pop: 0 28px 64px -18px rgb(0 0 0 / 70%);
+}

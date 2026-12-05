@@ -29,7 +29,7 @@ class DailyReportCSVView(APIView):
         sheet = services.daily_closing(date)
         buf = io.StringIO()
         w = csv.writer(buf)
-        w.writerow(['Rang Poster Co. — Daily closing', sheet['date']])
+        w.writerow(['OwnV!be — Daily closing', sheet['date']])
         rows = [
             ('Transactions', sheet['transactions']), ('Cancelled', sheet['cancelled']),
             ('Posters sold', sheet['posters_sold']), ('Gross sales (before discounts)', sheet['gross_sales']),

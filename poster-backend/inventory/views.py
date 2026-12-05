@@ -18,7 +18,7 @@ from .models import Design, PrintBatch
 from . import services
 from .serializers import (
     BatchCreateSerializer, DamageSerializer, DesignSerializer, DesignWriteSerializer,
-    PrintBatchSerializer, StockMovementSerializer,
+    PrintBatchSerializer, StockMovementSerializer, BatchImportRowSerializer, DamageImportRowSerializer,
 )
 
 
@@ -72,6 +72,93 @@ class DesignViewSet(ModelViewSet):
         serializer.is_valid(raise_exception=True)
         design = serializer.save()
         return created(DesignSerializer(design, context={'request': request}).data, 'Design created')
+
+    @action(detail=False, methods=['post'], url_path='import-csv')
+    def import_csv(self, request):
+        rows = request.data.get('rows') if isinstance(request.data, dict) else None
+        if not isinstance(rows, list) or not rows or len(rows) > 500:
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({'rows': 'Provide between 1 and 500 design rows.'})
+        codes = [str(row.get('code', '')).strip().casefold() for row in rows if isinstance(row, dict) and row.get('code')]
+        if len(codes) != len(set(codes)) or any(Design.objects.filter(code__iexact=code).exists() for code in codes):
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({'code': 'The CSV contains a duplicate Design ID, or an ID that already exists.'})
+        names = [
+            ' '.join(str(row.get('name', '')).split()).casefold()
+            for row in rows if isinstance(row, dict) and row.get('name')
+        ]
+        existing_names = {
+            ' '.join(name.split()).casefold()
+            for name in Design.objects.values_list('name', flat=True)
+        }
+        if len(names) != len(set(names)) or any(name in existing_names for name in names):
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({'name': 'The CSV contains a duplicate design name, or a name that already exists.'})
+        with transaction.atomic():
+            serializer = DesignWriteSerializer(data=rows, many=True)
+            serializer.is_valid(raise_exception=True)
+            designs = serializer.save()
+        return created(DesignSerializer(designs, many=True, context={'request': request}).data,
+                       f'{len(designs)} designs imported')
+
+    @action(detail=False, methods=['post'], url_path='import-batches')
+    def import_batches(self, request):
+        rows = request.data.get('rows') if isinstance(request.data, dict) else None
+        if not isinstance(rows, list) or not rows or len(rows) > 500:
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({'rows': 'Provide between 1 and 500 stock batch rows.'})
+        serializer = BatchImportRowSerializer(data=rows, many=True)
+        serializer.is_valid(raise_exception=True)
+        codes = {row['design_id'] for row in serializer.validated_data}
+        with transaction.atomic():
+            designs = {design.code: design for design in Design.objects.select_for_update().filter(code__in=codes)}
+            missing = codes - designs.keys()
+            if missing:
+                from rest_framework.exceptions import ValidationError
+                raise ValidationError({'design_id': f'Unknown design IDs: {", ".join(sorted(missing))}.'})
+            batches = []
+            for row in serializer.validated_data:
+                design = Design.objects.select_for_update().get(code=row['design_id'])
+                batch = PrintBatch.objects.create(
+                    code=f'{design.code}-B{design.batches.count() + 1}', design=design,
+                    date=row.get('date') or timezone.now().date(), copies=row['copies'],
+                    print_cost=row['print_cost'], sleeve_cost=row['sleeve_cost'], note=row.get('note', ''),
+                )
+                services.apply_batch(batch)
+                batches.append(batch)
+        return created(PrintBatchSerializer(batches, many=True).data, f'{len(batches)} stock batches imported')
+
+    @action(detail=False, methods=['post'], url_path='import-damage')
+    def import_damage(self, request):
+        rows = request.data.get('rows') if isinstance(request.data, dict) else None
+        if not isinstance(rows, list) or not rows or len(rows) > 500:
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({'rows': 'Provide between 1 and 500 damage rows.'})
+        serializer = DamageImportRowSerializer(data=rows, many=True)
+        serializer.is_valid(raise_exception=True)
+        validated = serializer.validated_data
+        codes = {row['design_id'] for row in validated}
+        totals = {}
+        for row in validated:
+            totals[row['design_id']] = totals.get(row['design_id'], 0) + row['quantity']
+        with transaction.atomic():
+            designs = {design.code: design for design in Design.objects.select_for_update().filter(code__in=codes)}
+            missing = codes - designs.keys()
+            if missing:
+                from rest_framework.exceptions import ValidationError
+                raise ValidationError({'design_id': f'Unknown design IDs: {", ".join(sorted(missing))}.'})
+            for code, quantity in totals.items():
+                if quantity > designs[code].quantity:
+                    from rest_framework.exceptions import ValidationError
+                    raise ValidationError({'quantity': f'{code} has {designs[code].quantity} copies in stock; CSV requests {quantity}.'})
+            for row in validated:
+                design = services.adjust_stock(designs[row['design_id']].id, -row['quantity'], 'damage',
+                                               reference='damage', note=row.get('note', ''), user=request.user)
+                design.damaged_quantity += row['quantity']
+                design.save(update_fields=['damaged_quantity', 'updated_at'])
+        result = [Design.objects.get(code=code) for code in sorted(codes)]
+        return created(DesignSerializer(result, many=True, context={'request': request}).data,
+                       f'{len(validated)} damage entries imported')
 
     def partial_update(self, request, *args, **kwargs):
         instance = self.get_object()
