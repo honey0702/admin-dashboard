@@ -108,7 +108,10 @@ def create_sale(*, lines, payment, note='', discount=None, discount_override=Non
         if len(rule_parts) == 2:
             rules = rules.filter(rule_type=rule_parts[1])
         configured_rule = rules.first()
-        if configured_rule is None or poster_count < configured_rule.min_qty:
+        required_qty = (configured_rule.min_qty + configured_rule.free_qty
+                        if configured_rule and configured_rule.rule_type == 'free'
+                        else configured_rule.min_qty if configured_rule else 0)
+        if configured_rule is None or poster_count < required_qty:
             raise SaleValidationError('This discount rule is unavailable for the selected poster quantity.', 'promotion_code')
         if configured_rule.rule_type == 'free':
             custom_free_qty = configured_rule.free_qty

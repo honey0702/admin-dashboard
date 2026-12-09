@@ -67,11 +67,11 @@ export function RestockDialog({ designId, open, onClose }) {
           </div>
           <div>
             <label className="label" htmlFor="restock-print">Print ₹/copy</label>
-            <input id="restock-print" type="number" min="0" step="0.5" className="field tnum" value={printCost} onChange={(e) => setPrintCost(e.target.value)} required />
+            <input id="restock-print" type="number" min="0" step="0.01" className="field tnum" value={printCost} onChange={(e) => setPrintCost(e.target.value)} required />
           </div>
           <div>
             <label className="label" htmlFor="restock-sleeve">Sleeve ₹/copy</label>
-            <input id="restock-sleeve" type="number" min="0" step="0.5" className="field tnum" value={sleeveCost} onChange={(e) => setSleeveCost(e.target.value)} required />
+            <input id="restock-sleeve" type="number" min="0" step="0.01" className="field tnum" value={sleeveCost} onChange={(e) => setSleeveCost(e.target.value)} required />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">

@@ -37,6 +37,28 @@ class DesignValidationTests(TestCase):
         self.assertEqual(response.data['data']['name'], 'New poster')
         self.assertEqual(Decimal(response.data['data']['price']), Decimal('0'))
 
+        updated = self.client.patch('/api/designs/D002/', {'price': '20.50'}, format='json')
+        self.assertEqual(updated.status_code, 200, updated.data)
+        self.assertEqual(Decimal(updated.data['data']['price']), Decimal('20.50'))
+
+    def test_restock_and_damage_form_requests_update_stock_and_cost(self):
+        batch = self.client.post('/api/designs/D001/batches/', {
+            'copies': 3, 'print_cost': '10.25', 'sleeve_cost': '2.35',
+            'date': '2026-01-10', 'note': 'Reprint',
+        }, format='json')
+        self.assertEqual(batch.status_code, 201, batch.data)
+        design = Design.objects.get(code='D001')
+        self.assertEqual(design.quantity, 5)
+        self.assertEqual(design.avg_cost, Decimal('7.5600'))
+
+        damaged = self.client.post('/api/designs/D001/damage/', {
+            'quantity': 1, 'note': 'Misprint',
+        }, format='json')
+        self.assertEqual(damaged.status_code, 200, damaged.data)
+        design.refresh_from_db()
+        self.assertEqual(design.quantity, 4)
+        self.assertEqual(design.damaged_quantity, 1)
+
     def test_batch_and_damage_imports_preserve_stock_ledger_and_cost(self):
         response = self.client.post('/api/designs/import-batches/', {'rows': [{
             'design_id': 'D001', 'copies': 3, 'print_cost': '10', 'sleeve_cost': '2',

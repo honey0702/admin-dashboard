@@ -727,14 +727,14 @@ function DesignFormDialog({ open, onClose, design, categories, activeCategories,
           </div>
           <div>
             <label className="label" htmlFor="df-price">Selling price ₹</label>
-            <input id="df-price" type="number" min="0" className="field tnum" value={form.price || ''} onChange={set('price')} required />
+            <input id="df-price" type="number" min="0" step="0.01" className="field tnum" value={form.price || ''} onChange={set('price')} required />
           </div>
         </div>
         {!isEdit && (
           <div className="grid grid-cols-3 gap-3 rounded-md border border-line bg-paper p-3">
             <div><label className="label" htmlFor="df-copies">Initial copies</label><input id="df-copies" type="number" min="1" className="field tnum" value={form.copies || ''} onChange={set('copies')} required /></div>
-            <div><label className="label" htmlFor="df-print">Print ₹/copy</label><input id="df-print" type="number" min="0" step="0.5" className="field tnum" value={form.printCost || ''} onChange={set('printCost')} required /></div>
-            <div><label className="label" htmlFor="df-sleeve">Sleeve ₹/copy</label><input id="df-sleeve" type="number" min="0" step="0.5" className="field tnum" value={form.sleeveCost || ''} onChange={set('sleeveCost')} required /></div>
+            <div><label className="label" htmlFor="df-print">Print ₹/copy</label><input id="df-print" type="number" min="0" step="0.01" className="field tnum" value={form.printCost || ''} onChange={set('printCost')} required /></div>
+            <div><label className="label" htmlFor="df-sleeve">Sleeve ₹/copy</label><input id="df-sleeve" type="number" min="0" step="0.01" className="field tnum" value={form.sleeveCost || ''} onChange={set('sleeveCost')} required /></div>
           </div>
         )}
         {isEdit && design.batches?.length > 0 && (

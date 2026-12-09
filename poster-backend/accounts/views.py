@@ -1,5 +1,6 @@
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.generics import RetrieveUpdateAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -40,8 +41,13 @@ class SignupView(APIView):
 
     def post(self, request):
         from django.db import transaction
+        from django.contrib.auth import get_user_model
+        from django.db.models import Q
 
         with transaction.atomic():
+            User = get_user_model()
+            if User.objects.filter(Q(role='owner') | Q(is_superuser=True)).exists():
+                raise PermissionDenied('An owner account already exists. Ask the owner to create your account.')
             serializer = RegisterSerializer(data=request.data)
             serializer.is_valid(raise_exception=True)
             user = serializer.save(role='owner')

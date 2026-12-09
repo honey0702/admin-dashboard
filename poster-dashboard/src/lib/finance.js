@@ -204,6 +204,13 @@ export function freePosterCount(paidQty) {
   return POSTER_PROMOTIONS.find((tier) => paidQty === tier.quantity)?.free || 0;
 }
 
+/** Quantity that must already be selected before a saved rule unlocks. */
+export function discountRuleRequiredQty(rule) {
+  const buyQty = Math.max(0, Number(rule?.qty) || 0);
+  const freeQty = rule?.type === 'free' ? Math.max(0, Number(rule.freeQty) || 0) : 0;
+  return buyQty + freeQty;
+}
+
 /**
  * Allocate free posters to the lowest-priced selected designs with stock.
  */
@@ -256,7 +263,8 @@ export function posterOffer(lines = []) {
 export function discountRuleOffer(lines = [], rule) {
   const paidQty = lines.reduce((sum, line) => sum + Number(line.qty || 0), 0);
   const gross = lines.reduce((sum, line) => sum + Number(line.qty || 0) * Number(line.unitPrice || 0), 0);
-  const eligible = Boolean(rule && rule.enabled !== false && Number(rule.qty) > 0 && Number(rule.qty) <= paidQty);
+  const requiredQty = discountRuleRequiredQty(rule);
+  const eligible = Boolean(rule && rule.enabled !== false && Number(rule.qty) > 0 && requiredQty <= paidQty);
   const freeQty = eligible && rule.type === 'free' ? Math.max(0, Number(rule.freeQty) || 0) : 0;
   const allocation = allocateFreePosters(lines, freeQty);
   const discount = rule?.type === 'free'
@@ -266,6 +274,7 @@ export function discountRuleOffer(lines = [], rule) {
     paidQty,
     gross,
     rule,
+    requiredQty,
     eligible,
     available: allocation.available,
     freeQty,

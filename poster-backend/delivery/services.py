@@ -52,7 +52,10 @@ def create_order(*, customer, items, method, payment_mode, payment_amount, payme
         if len(rule_parts) == 2:
             rules = rules.filter(rule_type=rule_parts[1])
         rule = rules.first()
-        if rule is None or poster_count < rule.min_qty:
+        required_qty = (rule.min_qty + rule.free_qty
+                        if rule and rule.rule_type == 'free'
+                        else rule.min_qty if rule else 0)
+        if rule is None or poster_count < required_qty:
             raise ValidationError({'promotion_code': 'This discount rule is unavailable for the selected poster quantity.'})
         if rule.rule_type == 'free':
             free_qty = rule.free_qty

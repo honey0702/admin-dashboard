@@ -2,7 +2,7 @@ from decimal import Decimal
 from django.test import TestCase
 from rest_framework.test import APIClient
 from accounts.models import User
-from core.models import Category, StockMovement
+from core.models import Category, DiscountRule, StockMovement
 from inventory.models import Design
 from sales.models import Sale
 
@@ -66,6 +66,39 @@ class SalesWorkflowTests(TestCase):
             'lines': [{'design_code': 'D001', 'qty': 1}, {'design_code': 'D001', 'qty': 1}],
             'payment': 'Cash'}, format='json')
         self.assertEqual(response.status_code, 400, response.data)
+
+    def test_free_discount_rule_unlocks_after_buy_and_free_quantity_are_selected(self):
+        self.design.quantity = 20
+        self.design.save(update_fields=['quantity'])
+        DiscountRule.objects.create(min_qty=5, rule_type='free', free_qty=7)
+
+        for qty in (5, 11):
+            response = self.client.post('/api/sales/', {
+                'lines': [{'design_code': 'D001', 'qty': qty}],
+                'payment': 'Cash', 'promotion_code': 'rule-5-free',
+            }, format='json')
+            self.assertEqual(response.status_code, 400, response.data)
+        self.assertEqual(Sale.objects.count(), 0)
+
+        response = self.client.post('/api/sales/', {
+            'lines': [{'design_code': 'D001', 'qty': 12}],
+            'payment': 'Cash', 'promotion_code': 'rule-5-free',
+        }, format='json')
+        self.assertEqual(response.status_code, 201, response.data)
+        sale = Sale.objects.get()
+        self.assertEqual(sale.free_qty, 7)
+        self.assertEqual(sale.items.get().qty, 19)
+        self.design.refresh_from_db()
+        self.assertEqual(self.design.quantity, 1)
+
+    def test_amount_rule_keeps_its_existing_minimum_quantity(self):
+        DiscountRule.objects.create(min_qty=5, rule_type='amount', save_amount=Decimal('40'))
+        response = self.client.post('/api/sales/', {
+            'lines': [{'design_code': 'D001', 'qty': 5}],
+            'payment': 'Cash', 'promotion_code': 'rule-5-amount',
+        }, format='json')
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(Decimal(response.data['data']['discount']), Decimal('40'))
 
     def test_private_endpoints_require_login(self):
         self.client.force_authenticate(user=None)

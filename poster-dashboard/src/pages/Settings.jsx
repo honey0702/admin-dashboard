@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Store, SlidersHorizontal, BadgePercent, DatabaseBackup,
   Plus, Download, Upload, RotateCcw,
@@ -12,41 +12,65 @@ import { useTheme } from '../context/ThemeContext';
 import { Stagger, StaggerSection } from '../components/ui/motion';
 
 export default function Settings() {
-  const { state, updateSettings, addRule, updateRule, deleteRule, importBackup, resetDemoData, pushToast } = useApp();
+  const { state, busy, updateSettings, addRule, updateRule, deleteRule, importBackup, resetDemoData, pushToast } = useApp();
   const { settings } = state;
   const { theme, setTheme } = useTheme();
   const backupInput = useRef(null);
-  const businessNameDirty = useRef(false);
-  const [businessNameDraft, setBusinessNameDraft] = useState(settings.businessName || '');
+  const [profileDraft, setProfileDraft] = useState({});
+  const [preferencesDraft, setPreferencesDraft] = useState({});
   const [resetArmed, setResetArmed] = useState(false);
   const [ruleType, setRuleType] = useState('amount');
   const [ruleQty, setRuleQty] = useState('');
   const [ruleSave, setRuleSave] = useState('');
   const [ruleFreeQty, setRuleFreeQty] = useState('');
 
-  const set = (key, cast = (v) => v) => (e) => updateSettings({ [key]: cast(e.target.value) });
+  const profileValues = { ...profileFormValues(settings), ...profileDraft };
+  const preferencesValues = { ...preferenceFormValues(settings), ...preferencesDraft };
 
-  useEffect(() => {
-    if (!businessNameDirty.current) setBusinessNameDraft(settings.businessName || '');
-  }, [settings.businessName]);
-
-  const saveBusinessName = async () => {
-    const name = businessNameDraft.trim();
+  const saveBusinessProfile = async (e) => {
+    e.preventDefault();
+    const profile = {
+      businessName: profileValues.businessName.trim(),
+      ownerName: profileValues.ownerName.trim(),
+      phone: profileValues.phone.trim(),
+      address: profileValues.address.trim(),
+    };
+    const name = profile.businessName;
     if (!name) {
-      businessNameDirty.current = false;
-      setBusinessNameDraft(settings.businessName || '');
       pushToast('warning', 'Business name required', 'Enter a business name before saving.');
       return;
     }
-    if (name === settings.businessName) {
-      businessNameDirty.current = false;
-      setBusinessNameDraft(name);
+    if (Object.entries(profile).every(([key, value]) => value === String(settings[key] || ''))) return;
+    if (await updateSettings(profile)) {
+      setProfileDraft({});
+      pushToast('success', 'Business profile saved', 'Your business details have been updated.');
+    }
+  };
+
+  const saveShopPreferences = async (e) => {
+    e.preventDefault();
+    const defaultPrice = Number(preferencesValues.defaultPrice);
+    const lowStockThreshold = Number(preferencesValues.lowStockThreshold);
+    const breakEvenTarget = Number(preferencesValues.breakEvenTarget);
+    if (!Number.isFinite(defaultPrice) || defaultPrice < 0
+        || !Number.isInteger(lowStockThreshold) || lowStockThreshold < 1
+        || !Number.isFinite(breakEvenTarget) || breakEvenTarget < 0) {
+      pushToast('warning', 'Check shop preferences', 'Enter a valid price, a whole low-stock quantity of at least 1, and a break-even amount of 0 or more.');
       return;
     }
-
-    const saved = await updateSettings({ businessName: name });
-    businessNameDirty.current = false;
-    setBusinessNameDraft(saved ? name : settings.businessName || '');
+    const preferences = {
+      defaultPrice,
+      lowStockThreshold,
+      breakEvenTarget,
+      defaultPayment: preferencesValues.defaultPayment,
+    };
+    if (Object.entries(preferences).every(([key, value]) => key === 'defaultPayment'
+      ? settings[key] === value
+      : Number(settings[key]) === value)) return;
+    if (await updateSettings(preferences)) {
+      setPreferencesDraft({});
+      pushToast('success', 'Shop preferences saved', 'Your checkout and stock preferences have been updated.');
+    }
   };
 
   const submitDiscountRule = async (e) => {
@@ -71,12 +95,12 @@ export default function Settings() {
     setRuleSave('');
     setRuleFreeQty('');
     pushToast('success', 'Discount rule added', ruleType === 'free'
-      ? `Buy ${qty} posters and get ${freeQty} free.`
+      ? `Select ${qty + freeQty} posters or more to unlock ${freeQty} free posters.`
       : `Buy ${qty} or more posters and save ${inr(save)}.`);
   };
 
   const ruleDescription = (rule) => rule.type === 'free'
-    ? `Buy ${rule.qty} or more, get ${rule.freeQty} free`
+    ? `Select ${Number(rule.qty) + Number(rule.freeQty)} or more, get ${rule.freeQty} free`
     : `Buy ${rule.qty} or more, save ${inr(rule.save)}`;
 
   const toggleDiscountRule = async (rule) => {
@@ -112,21 +136,22 @@ export default function Settings() {
         {/* Business profile */}
         <StaggerSection className="card p-6">
           <SectionTitle icon={Store} title="Business profile" sub="Used on summaries and exports" />
+          <form onSubmit={saveBusinessProfile}>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <Field label="Business name"><input
               className="field"
-              value={businessNameDraft}
+              value={profileValues.businessName}
               maxLength={120}
               required
-              onChange={(e) => { businessNameDirty.current = true; setBusinessNameDraft(e.target.value); }}
-              onBlur={saveBusinessName}
-              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+              onChange={(e) => setProfileDraft((current) => ({ ...current, businessName: e.target.value }))}
             /></Field>
-            <Field label="Owner name"><input className="field" value={settings.ownerName} onChange={set('ownerName')} /></Field>
-            <Field label="Mobile"><input className="field tnum" value={settings.phone} onChange={set('phone')} /></Field>
+            <Field label="Owner name"><input className="field" value={profileValues.ownerName} onChange={(e) => setProfileDraft((current) => ({ ...current, ownerName: e.target.value }))} /></Field>
+            <Field label="Mobile"><input className="field tnum" value={profileValues.phone} onChange={(e) => setProfileDraft((current) => ({ ...current, phone: e.target.value }))} /></Field>
             <Field label="Currency"><input className="field bg-paper text-muted" value="INR — Indian Rupee (₹)" disabled aria-label="Currency (locked)" /></Field>
-            <Field label="Stall address" wide><input className="field" value={settings.address} onChange={set('address')} /></Field>
+            <Field label="Stall address" wide><input className="field" value={profileValues.address} onChange={(e) => setProfileDraft((current) => ({ ...current, address: e.target.value }))} /></Field>
           </div>
+          <div className="mt-4 flex justify-end"><Button type="submit" variant="primary" loading={busy}>Save profile</Button></div>
+          </form>
         </StaggerSection>
 
         <StaggerSection className="card p-6">
@@ -138,11 +163,11 @@ export default function Settings() {
                 <option value="free">Buy posters, get free</option>
               </Select>
             </Field>
-            <Field label={ruleType === 'free' ? 'Paid posters needed' : 'Minimum posters'}><input className="field tnum" type="number" min="1" step="1" value={ruleQty} onChange={(e) => setRuleQty(e.target.value)} placeholder="e.g. 1" required /></Field>
+            <Field label={ruleType === 'free' ? 'Buy quantity' : 'Minimum posters'}><input className="field tnum" type="number" min="1" step="1" value={ruleQty} onChange={(e) => setRuleQty(e.target.value)} placeholder="e.g. 1" required /></Field>
             {ruleType === 'amount' ? (<Field label="Discount amount ₹"><input className="field tnum" type="number" min="0.01" step="0.01" value={ruleSave} onChange={(e) => setRuleSave(e.target.value)} placeholder="e.g. 40" required /></Field>) : <Field label="Free posters"><input className="field tnum" type="number" min="1" step="1" value={ruleFreeQty} onChange={(e) => setRuleFreeQty(e.target.value)} placeholder="e.g. 3" required /></Field>}
             <Button type="submit" variant="primary"><Plus size={15} /> Add rule</Button>
           </form>
-          <p className="mt-2 text-[0.68rem] text-muted">{ruleType === 'free' ? 'Example: buy 1 poster and get 3 free for 4 posters total.' : 'Example: buy 1 poster and take ₹60 off.'}</p>
+          <p className="mt-2 text-[0.68rem] text-muted">{ruleType === 'free' ? 'Free offers unlock when the selected quantity reaches buy quantity + free posters. Example: 5 + 7 unlocks at 12 selected; the 7 free posters are then added.' : 'Example: buy 1 poster and take ₹60 off.'}</p>
           <div className="mt-4 divide-y divide-line border-t border-line">
             {state.rules.length === 0 ? (
               <p className="py-4 text-[0.78rem] text-muted">No custom discount rules yet.</p>
@@ -192,14 +217,17 @@ export default function Settings() {
         {/* Preferences */}
         <StaggerSection className="card p-6">
           <SectionTitle icon={SlidersHorizontal} title="Shop preferences" sub="Numbers the whole app leans on" />
+          <form onSubmit={saveShopPreferences}>
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <Field label="Default price ₹"><input type="number" min="0" className="field tnum" value={settings.defaultPrice} onChange={set('defaultPrice', Number)} /></Field>
-            <Field label="Low-stock alert at"><input type="number" min="1" className="field tnum" value={settings.lowStockThreshold} onChange={set('lowStockThreshold', Number)} /></Field>
-            <Field label="Monthly break-even ₹" wide><input type="number" min="0" step="500" className="field tnum" value={settings.breakEvenTarget} onChange={set('breakEvenTarget', Number)} /></Field>
+            <Field label="Default price ₹"><input type="number" min="0" step="0.01" className="field tnum" value={preferencesValues.defaultPrice} onChange={(e) => setPreferencesDraft((current) => ({ ...current, defaultPrice: e.target.value }))} required /></Field>
+            <Field label="Low-stock alert at"><input type="number" min="1" step="1" className="field tnum" value={preferencesValues.lowStockThreshold} onChange={(e) => setPreferencesDraft((current) => ({ ...current, lowStockThreshold: e.target.value }))} required /></Field>
+            <Field label="Monthly break-even ₹" wide><input type="number" min="0" step="0.01" className="field tnum" value={preferencesValues.breakEvenTarget} onChange={(e) => setPreferencesDraft((current) => ({ ...current, breakEvenTarget: e.target.value }))} required /></Field>
             <Field label="Default payment at till" wide>
-              <Select value={settings.defaultPayment || 'UPI'} onChange={set('defaultPayment')}><option>UPI</option><option>Cash</option><option>Other</option></Select>
+              <Select value={preferencesValues.defaultPayment} onChange={(e) => setPreferencesDraft((current) => ({ ...current, defaultPayment: e.target.value }))}><option>UPI</option><option>Cash</option><option>Other</option></Select>
             </Field>
           </div>
+          <div className="mt-4 flex justify-end"><Button type="submit" variant="primary" loading={busy}>Save preferences</Button></div>
+          </form>
         </StaggerSection>
 
         {/* Data & backup */}
@@ -226,6 +254,24 @@ export default function Settings() {
       </div>
     </Stagger>
   );
+}
+
+function profileFormValues(settings) {
+  return {
+    businessName: settings.businessName || '',
+    ownerName: settings.ownerName || '',
+    phone: settings.phone || '',
+    address: settings.address || '',
+  };
+}
+
+function preferenceFormValues(settings) {
+  return {
+    defaultPrice: String(settings.defaultPrice ?? ''),
+    lowStockThreshold: String(settings.lowStockThreshold ?? ''),
+    breakEvenTarget: String(settings.breakEvenTarget ?? ''),
+    defaultPayment: settings.defaultPayment || 'UPI',
+  };
 }
 
 function SectionTitle({ icon: Icon, title, sub }) {

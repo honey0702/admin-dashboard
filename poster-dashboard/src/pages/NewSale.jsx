@@ -384,14 +384,14 @@ export default function NewSale() {
                 <div className="space-y-1.5">
                   {state.rules.map((rule) => {
                     const ruleOffer = discountRuleOffer(ruleLines, rule);
-                    const required = Number(rule.qty);
+                    const required = ruleOffer.requiredQty;
                     const isEligible = ruleOffer.eligible && ruleOffer.available;
                     const isSelected = isEligible && selectedPromotionCode === rule.id;
                     const remaining = Math.max(0, required - paidPosters);
                     const progress = Math.min(100, (paidPosters / required) * 100);
                     return (
                       <div key={rule.id} className={cn('offer-card rounded-lg border px-3 py-2.5', isSelected ? 'is-unlocked border-primary bg-paper' : 'border-line bg-card')}>
-                        <span className="min-w-0 text-[0.69rem] font-medium text-ink">{rule.type === 'free' ? `Buy ${required} or more, get ${rule.freeQty} free` : `Buy ${required} or more, save ${inr(rule.save)}`}</span>
+                        <span className="min-w-0 text-[0.69rem] font-medium text-ink">{rule.type === 'free' ? `Select ${required} or more, get ${rule.freeQty} free` : `Buy ${required} or more, save ${inr(rule.save)}`}</span>
                         <span className={cn('shrink-0 text-[0.62rem] font-semibold', isSelected ? 'text-primary' : isEligible ? 'text-success' : 'text-faint')}>
                           {isSelected ? <span className="inline-flex items-center gap-1"><CircleCheck size={13} /> Selected</span> : !rule.enabled ? 'Paused' : isEligible ? 'Available' : 'Locked'}
                         </span>

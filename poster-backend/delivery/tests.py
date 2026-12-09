@@ -2,7 +2,7 @@ from decimal import Decimal
 from django.test import TestCase
 from rest_framework.test import APIClient
 from accounts.models import User
-from core.models import Category
+from core.models import Category, DiscountRule
 from inventory.models import Design
 from sales.models import Sale
 
@@ -73,6 +73,27 @@ class DeliveryWorkflowTests(TestCase):
         response = self.client.post(f'/api/orders/{order}/status/', {'status':'delivered'}, format='json')
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(Sale.objects.count(), 1)
+
+    def test_free_discount_rule_requires_buy_and_free_quantity_in_order_cart(self):
+        self.design.quantity = 20
+        self.design.save(update_fields=['quantity'])
+        DiscountRule.objects.create(min_qty=5, rule_type='free', free_qty=7)
+        payload = {
+            'customer': {'name': 'Test Customer', 'phone': '9876543210',
+                         'address': '12, Green Park Society', 'pin': '395009'},
+            'items': [{'design_code': 'D001', 'qty': 5}], 'method': 'Home Delivery',
+            'payment_mode': 'Cash', 'payment_amount': '300', 'payment_status': 'unpaid',
+            'promotion_code': 'rule-5-free',
+        }
+        rejected = self.client.post('/api/orders/', payload, format='json')
+        self.assertEqual(rejected.status_code, 400, rejected.data)
+
+        payload['items'][0]['qty'] = 12
+        payload['payment_amount'] = '720'
+        accepted = self.client.post('/api/orders/', payload, format='json')
+        self.assertEqual(accepted.status_code, 201, accepted.data)
+        self.assertEqual(accepted.data['data']['free_qty'], 7)
+        self.assertEqual(accepted.data['data']['status'], 'request-received')
 
     def test_empty_order_and_archived_design_are_rejected(self):
         payload = {'customer': {'name': 'Test Customer', 'phone': '9876543210',

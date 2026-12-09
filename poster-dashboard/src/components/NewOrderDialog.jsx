@@ -232,8 +232,8 @@ export function NewOrderDialog({ open, onClose }) {
               return (
                 <div key={rule.id} className={cn('flex items-center gap-3 rounded-md border px-3 py-2.5', selected ? 'border-primary bg-primary-soft/40' : 'border-line bg-card')}>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[0.76rem] font-semibold text-ink">{rule.type === 'free' ? `Buy ${rule.qty} or more, get ${rule.freeQty} free` : `Buy ${rule.qty} or more, save ${inr(rule.save)}`}</p>
-                    <p className="text-[0.66rem] text-muted">{!rule.enabled ? 'Paused in Settings' : paidPosters < Number(rule.qty) ? `Add ${Math.max(0, Number(rule.qty) - paidPosters)} more posters to unlock` : !ruleOffer.available ? 'Not enough stock for the free posters' : `Save ${inr(ruleOffer.discount)} on this order`}</p>
+                    <p className="text-[0.76rem] font-semibold text-ink">{rule.type === 'free' ? `Select ${ruleOffer.requiredQty} or more, get ${rule.freeQty} free` : `Buy ${rule.qty} or more, save ${inr(rule.save)}`}</p>
+                    <p className="text-[0.66rem] text-muted">{!rule.enabled ? 'Paused in Settings' : paidPosters < ruleOffer.requiredQty ? `Add ${ruleOffer.requiredQty - paidPosters} more posters to unlock` : !ruleOffer.available ? 'Not enough stock for the free posters' : `Save ${inr(ruleOffer.discount)} on this order`}</p>
                   </div>
                   <button type="button" disabled={!eligible} onClick={() => setSelectedPromotionCode(selected ? null : rule.id)} className="shrink-0 rounded-md border border-line-2 px-2.5 py-1.5 text-[0.68rem] font-semibold text-ink disabled:opacity-45">
                     {selected ? 'Selected' : eligible ? 'Apply' : rule.enabled ? 'Locked' : 'Paused'}
@@ -261,7 +261,7 @@ export function NewOrderDialog({ open, onClose }) {
           <div className="mt-2 flex items-center justify-between gap-2 rounded-md border border-line bg-paper px-3 py-2">
             <span className="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-muted">Payable</span>
             <input
-              type="number" min="0" step="1"
+              type="number" min="0" step="0.01"
               className="tnum w-24 bg-transparent text-right text-[0.95rem] font-bold text-ink outline-none"
               value={payable}
               onChange={(e) => setAmountOverride(e.target.value === '' ? null : Math.max(0, Number(e.target.value)))}

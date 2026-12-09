@@ -329,7 +329,7 @@ function ExpenseFormDialog({ open, onClose, expense, isNew, categories, activeCa
       <form onSubmit={submit} className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <div><label className="label" htmlFor="exp-date">Date</label><input id="exp-date" type="date" className="field" value={form.date || ''} max={todayISO} onChange={set('date')} required /></div>
-          <div><label className="label" htmlFor="exp-amount">Amount ₹</label><input id="exp-amount" type="number" min="0" step="1" className="field tnum" placeholder="0" value={form.amount || ''} onChange={set('amount')} required autoFocus={!isNew} /></div>
+          <div><label className="label" htmlFor="exp-amount">Amount ₹</label><input id="exp-amount" type="number" min="0" step="0.01" className="field tnum" placeholder="0" value={form.amount || ''} onChange={set('amount')} required autoFocus={!isNew} /></div>
         </div>
         <div>
           <label className="label" htmlFor="exp-cat">Category</label>

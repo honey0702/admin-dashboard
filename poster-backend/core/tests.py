@@ -1,13 +1,45 @@
 from decimal import Decimal
 
 from django.test import TestCase
+from rest_framework.test import APIClient
 
+from accounts.models import User
 from core.backup import dump_state, restore_state
-from core.models import DocumentCounter
+from core.models import DiscountRule, DocumentCounter
 from delivery.models import Order, OrderItem, OrderStatusHistory
 from expenses.models import Expense
 from inventory.models import Design, PrintBatch
 from sales.models import Sale, SaleItem
+
+
+class DiscountRuleSubmissionTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='rule-owner', password='Strong-pass-123')
+        self.client = APIClient()
+        self.client.force_authenticate(self.user)
+
+    def test_discount_rule_form_payload_creates_the_configured_rule(self):
+        response = self.client.post('/api/discount-rules/', {
+            'min_qty': 5, 'rule_type': 'free', 'save_amount': 0,
+            'free_qty': 7, 'enabled': True,
+        }, format='json')
+        self.assertEqual(response.status_code, 201, response.data)
+        rule = DiscountRule.objects.get()
+        self.assertEqual((rule.min_qty, rule.rule_type, rule.free_qty), (5, 'free', 7))
+        self.assertEqual(response.data['data']['id'], rule.id)
+
+    def test_settings_form_payload_saves_profile_and_preferences_together(self):
+        response = self.client.patch('/api/settings/', {
+            'business_name': 'Poster House', 'owner_name': 'Ravi', 'phone': '9876543210',
+            'address': 'Main Road', 'default_price': '60.50', 'low_stock_threshold': 3,
+            'break_even_target': '15000.25', 'default_payment': 'Cash',
+        }, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['data']['business_name'], 'Poster House')
+        self.assertEqual(Decimal(response.data['data']['default_price']), Decimal('60.50'))
+        self.assertEqual(Decimal(response.data['data']['break_even_target']), Decimal('15000.25'))
+        self.assertEqual(response.data['data']['low_stock_threshold'], 3)
+        self.assertEqual(response.data['data']['default_payment'], 'Cash')
 
 
 class BackupRestorePerformanceTests(TestCase):
