@@ -1,10 +1,10 @@
 # OwnV!be backend
 
-Django REST Framework backend for the poster dashboard, using MySQL/MariaDB. **The React dashboard now uses the API and requires owner sign-in. Do not use this as a production system yet.** The OpenAPI schema currently has incomplete request/response descriptions, and further security, concurrency, data validation, and end-to-end review is required.
+Django REST Framework backend for the poster dashboard, using MySQL/MariaDB by default with optional PostgreSQL connection URL support for Neon. **The React dashboard now uses the API and requires owner sign-in. Do not use this as a production system yet.** The OpenAPI schema currently has incomplete request/response descriptions, and further security, concurrency, data validation, and end-to-end review is required.
 
 ## Local setup
 
-Requires Python 3.12+, MySQL/MariaDB, compiler and MySQL client development headers (on Debian/Ubuntu: `sudo apt install python3-dev default-libmysqlclient-dev build-essential pkg-config`).
+Requires Python 3.12+ and either MySQL/MariaDB or PostgreSQL (such as Neon). MySQL/MariaDB needs compiler and client development headers on Debian/Ubuntu: `sudo apt install python3-dev default-libmysqlclient-dev build-essential pkg-config`.
 
 ```sh
 cd poster-backend
@@ -14,6 +14,12 @@ pip install -r requirements.txt
 cp .env.example .env
 # Edit .env: use a unique SECRET_KEY and your database credentials.
 ```
+
+To use Neon PostgreSQL instead, set `DATABASE_URL` to Neon’s pooled connection
+string and `DATABASE_URL_UNPOOLED` to its direct connection string. Django uses
+the pooled URL for normal app traffic and requires SSL for PostgreSQL URLs. Set
+`USE_UNPOOLED_DATABASE_URL=True` before one-off database tasks such as migrations
+to use the direct URL.
 
 Create the database and a least-privileged account in the MySQL shell (`sudo mysql` or `mysql -u root -p`). Replace `CHOOSE_A_STRONG_PASSWORD` with your own password, then put the same credentials in `.env`:
 

@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 from django.core.exceptions import ImproperlyConfigured
+import dj_database_url
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -16,6 +17,7 @@ load_dotenv(BASE_DIR.parent / '.env.local')
 def env_bool(key, default=False):
     return os.getenv(key, str(default)).lower() in ('1', 'true', 'yes', 'on')
 
+
 SECRET_KEY = os.getenv('SECRET_KEY', '').strip()
 DEBUG = env_bool('DEBUG', False)
 if not DEBUG and not SECRET_KEY:
@@ -25,6 +27,18 @@ ALLOWED_HOSTS = [h.strip() for h in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.
 RENDER_EXTERNAL_HOSTNAME = os.getenv('RENDER_EXTERNAL_HOSTNAME', '').strip()
 if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+SECRET_KEY = os.getenv('SECRET_KEY', 'insecure-dev-fallback-do-not-use-in-prod')
+DEBUG = env_bool('DEBUG', True)
+ALLOWED_HOSTS = [
+    h.strip()
+    for h in os.getenv(
+        'ALLOWED_HOSTS',
+        'localhost,127.0.0.1,admin-dashboard-production-b520bc64.up.railway.app'
+    ).split(',')
+    if h.strip()
+]
+
 TIME_ZONE = os.getenv('TIME_ZONE', 'Asia/Kolkata')
 USE_TZ = True
 
@@ -82,6 +96,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
+
 def postgres_database(url):
     parsed = urlparse(url)
     if parsed.scheme not in ('postgres', 'postgresql') or not parsed.hostname or not parsed.path.strip('/'):
@@ -119,6 +134,42 @@ else:
             'CONN_MAX_AGE': 60,
         }
     }
+
+DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
+DATABASE_URL_UNPOOLED = os.getenv('DATABASE_URL_UNPOOLED', '').strip()
+if DATABASE_URL or DATABASE_URL_UNPOOLED:
+    # Prefer Neon's pooled URL for normal app traffic. Set
+    # USE_UNPOOLED_DATABASE_URL=True for one-off database operations.
+    if env_bool('USE_UNPOOLED_DATABASE_URL') and DATABASE_URL_UNPOOLED:
+        database_url = DATABASE_URL_UNPOOLED
+    else:
+        database_url = DATABASE_URL or DATABASE_URL_UNPOOLED
+    DATABASES = {
+        'default': dj_database_url.parse(
+            database_url,
+            conn_max_age=60,
+            conn_health_checks=True,
+        ),
+    }
+    if DATABASES['default']['ENGINE'] == 'django.db.backends.postgresql':
+        DATABASES['default'].setdefault('OPTIONS', {}).setdefault('sslmode', 'require')
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.getenv('DB_NAME', 'rang_poster_db'),
+            'USER': os.getenv('DB_USER', 'rang_poster'),
+            'PASSWORD': os.getenv('DB_PASSWORD', ''),
+            'HOST': os.getenv('DB_HOST', 'localhost'),
+            'PORT': os.getenv('DB_PORT', '3306'),
+            'OPTIONS': {
+                'charset': 'utf8mb4',
+                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+            },
+            'CONN_MAX_AGE': 60,
+        }
+    }
+
 
 AUTH_USER_MODEL = 'accounts.User'
 
