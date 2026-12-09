@@ -1,0 +1,251 @@
+﻿Date,Category,Description,Amount,Mode,Type,Note
+2026-12-08,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 001,217.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-07,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 002",354.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-06,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 003,491.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-05,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 004,628.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-04,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 005,765.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-03,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 006,902.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-02,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 007,1039.75,Card,recurring,Performance test 7FA6C2; no receipt attached
+2026-12-01,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 008,1176.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-30,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 009,1313.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-29,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 010,1450.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-28,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 011,1587.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-27,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 012",1724.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-26,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 013,1861.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-25,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 014,1998.50,UPI,recurring,Performance test 7FA6C2; no receipt attached
+2026-11-24,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 015,2135.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-23,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 016,2272.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-22,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 017,2409.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-21,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 018,2546.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-20,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 019,2683.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-19,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 020,2820.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-18,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 021,2957.25,Cash,recurring,Performance test 7FA6C2; no receipt attached
+2026-11-17,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 022",3094.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-16,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 023,3231.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-15,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 024,3368.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-14,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 025,3505.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-13,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 026,3642.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-12,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 027,3779.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-11,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 028,3916.00,Bank,recurring,Performance test 7FA6C2; no receipt attached
+2026-11-10,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 029,4053.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-09,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 030,4190.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-08,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 031,127.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-07,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 032",264.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-06,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 033,401.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-05,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 034,538.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-04,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 035,675.75,Card,recurring,Performance test 7FA6C2; no receipt attached
+2026-11-03,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 036,812.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-02,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 037,949.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-01,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 038,1086.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-31,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 039,1223.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-30,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 040,1360.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-29,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 041,1497.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-28,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 042",1634.50,UPI,recurring,Performance test 7FA6C2; no receipt attached
+2026-10-27,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 043,1771.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-26,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 044,1908.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-25,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 045,2045.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-24,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 046,2182.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-23,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 047,2319.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-22,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 048,2456.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-21,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 049,2593.25,Cash,recurring,Performance test 7FA6C2; no receipt attached
+2026-10-20,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 050,2730.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-19,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 051,2867.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-18,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 052",3004.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-17,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 053,3141.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-16,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 054,3278.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-15,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 055,3415.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-14,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 056,3552.00,Bank,recurring,Performance test 7FA6C2; no receipt attached
+2026-10-13,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 057,3689.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-12,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 058,3826.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-11,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 059,3963.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-10,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 060,4100.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-09,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 061,4237.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-08,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 062",174.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-07,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 063,311.75,Card,recurring,Performance test 7FA6C2; no receipt attached
+2026-10-06,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 064,448.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-05,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 065,585.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-04,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 066,722.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-03,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 067,859.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-02,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 068,996.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-01,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 069,1133.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-30,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 070,1270.50,UPI,recurring,Performance test 7FA6C2; no receipt attached
+2026-09-29,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 071,1407.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-28,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 072",1544.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-27,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 073,1681.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-26,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 074,1818.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-25,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 075,1955.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-24,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 076,2092.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-23,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 077,2229.25,Cash,recurring,Performance test 7FA6C2; no receipt attached
+2026-09-22,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 078,2366.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-21,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 079,2503.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-20,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 080,2640.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-19,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 081,2777.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-18,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 082",2914.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-17,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 083,3051.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-16,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 084,3188.00,Bank,recurring,Performance test 7FA6C2; no receipt attached
+2026-09-15,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 085,3325.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-14,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 086,3462.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-13,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 087,3599.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-12,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 088,3736.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-11,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 089,3873.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-08,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 090,4010.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-07,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 091,4147.75,Card,recurring,Performance test 7FA6C2; no receipt attached
+2026-12-06,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 092",84.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-05,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 093,221.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-04,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 094,358.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-03,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 095,495.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-02,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 096,632.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-01,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 097,769.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-30,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 098,906.50,UPI,recurring,Performance test 7FA6C2; no receipt attached
+2026-11-29,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 099,1043.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-28,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 100,1180.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-27,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 101,1317.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-26,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 102",1454.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-25,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 103,1591.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-24,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 104,1728.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-23,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 105,1865.25,Cash,recurring,Performance test 7FA6C2; no receipt attached
+2026-11-22,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 106,2002.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-21,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 107,2139.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-20,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 108,2276.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-19,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 109,2413.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-18,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 110,2550.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-17,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 111,2687.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-16,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 112",2824.00,Bank,recurring,Performance test 7FA6C2; no receipt attached
+2026-11-15,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 113,2961.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-14,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 114,3098.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-13,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 115,3235.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-12,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 116,3372.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-11,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 117,3509.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-10,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 118,3646.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-09,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 119,3783.75,Card,recurring,Performance test 7FA6C2; no receipt attached
+2026-11-08,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 120,3920.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-07,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 121,4057.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-06,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 122",4194.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-05,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 123,131.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-04,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 124,268.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-03,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 125,405.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-02,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 126,542.50,UPI,recurring,Performance test 7FA6C2; no receipt attached
+2026-11-01,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 127,679.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-31,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 128,816.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-30,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 129,953.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-29,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 130,1090.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-28,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 131,1227.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-27,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 132",1364.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-26,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 133,1501.25,Cash,recurring,Performance test 7FA6C2; no receipt attached
+2026-10-25,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 134,1638.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-24,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 135,1775.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-23,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 136,1912.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-22,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 137,2049.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-21,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 138,2186.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-20,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 139,2323.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-19,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 140,2460.00,Bank,recurring,Performance test 7FA6C2; no receipt attached
+2026-10-18,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 141,2597.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-17,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 142",2734.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-16,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 143,2871.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-15,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 144,3008.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-14,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 145,3145.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-13,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 146,3282.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-12,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 147,3419.75,Card,recurring,Performance test 7FA6C2; no receipt attached
+2026-10-11,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 148,3556.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-10,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 149,3693.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-09,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 150,3830.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-08,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 151,3967.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-07,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 152",4104.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-06,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 153,4241.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-05,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 154,178.50,UPI,recurring,Performance test 7FA6C2; no receipt attached
+2026-10-04,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 155,315.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-03,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 156,452.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-02,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 157,589.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-01,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 158,726.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-30,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 159,863.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-29,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 160,1000.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-28,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 161,1137.25,Cash,recurring,Performance test 7FA6C2; no receipt attached
+2026-09-27,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 162",1274.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-26,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 163,1411.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-25,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 164,1548.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-24,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 165,1685.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-23,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 166,1822.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-22,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 167,1959.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-21,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 168,2096.00,Bank,recurring,Performance test 7FA6C2; no receipt attached
+2026-09-20,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 169,2233.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-19,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 170,2370.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-18,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 171,2507.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-17,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 172",2644.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-16,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 173,2781.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-15,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 174,2918.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-14,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 175,3055.75,Card,recurring,Performance test 7FA6C2; no receipt attached
+2026-09-13,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 176,3192.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-12,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 177,3329.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-11,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 178,3466.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-08,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 179,3603.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-07,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 180,3740.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-06,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 181,3877.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-05,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 182",4014.50,UPI,recurring,Performance test 7FA6C2; no receipt attached
+2026-12-04,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 183,4151.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-03,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 184,88.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-02,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 185,225.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-12-01,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 186,362.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-30,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 187,499.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-29,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 188,636.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-28,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 189,773.25,Cash,recurring,Performance test 7FA6C2; no receipt attached
+2026-11-27,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 190,910.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-26,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 191,1047.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-25,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 192",1184.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-24,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 193,1321.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-23,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 194,1458.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-22,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 195,1595.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-21,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 196,1732.00,Bank,recurring,Performance test 7FA6C2; no receipt attached
+2026-11-20,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 197,1869.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-19,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 198,2006.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-18,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 199,2143.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-17,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 200,2280.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-16,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 201,2417.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-15,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 202",2554.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-14,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 203,2691.75,Card,recurring,Performance test 7FA6C2; no receipt attached
+2026-11-13,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 204,2828.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-12,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 205,2965.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-11,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 206,3102.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-10,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 207,3239.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-09,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 208,3376.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-08,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 209,3513.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-07,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 210,3650.50,UPI,recurring,Performance test 7FA6C2; no receipt attached
+2026-11-06,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 211,3787.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-05,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 212",3924.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-04,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 213,4061.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-03,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 214,4198.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-02,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 215,135.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-11-01,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 216,272.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-31,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 217,409.25,Cash,recurring,Performance test 7FA6C2; no receipt attached
+2026-10-30,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 218,546.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-29,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 219,683.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-28,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 220,820.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-27,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 221,957.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-26,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 222",1094.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-25,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 223,1231.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-24,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 224,1368.00,Bank,recurring,Performance test 7FA6C2; no receipt attached
+2026-10-23,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 225,1505.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-22,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 226,1642.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-21,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 227,1779.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-20,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 228,1916.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-19,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 229,2053.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-18,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 230,2190.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-17,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 231,2327.75,Card,recurring,Performance test 7FA6C2; no receipt attached
+2026-10-16,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 232",2464.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-15,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 233,2601.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-14,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 234,2738.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-13,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 235,2875.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-12,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 236,3012.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-11,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 237,3149.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-10,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 238,3286.50,UPI,recurring,Performance test 7FA6C2; no receipt attached
+2026-10-09,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 239,3423.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-08,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 240,3560.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-07,Load Test 7FA6C2 Transport,Taxi to wholesale market - load test 7FA6C2 entry 241,3697.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-06,Load Test 7FA6C2 Packaging,"Paper bags, tape and labels - load test 7FA6C2 entry 242",3834.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-05,Load Test 7FA6C2 Stall Supplies,Tea and water for the stall - load test 7FA6C2 entry 243,3971.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-04,Load Test 7FA6C2 Maintenance,Display hooks and poster pins - load test 7FA6C2 entry 244,4108.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-03,Load Test 7FA6C2 Delivery,Local parcel delivery charge - load test 7FA6C2 entry 245,4245.25,Cash,recurring,Performance test 7FA6C2; no receipt attached
+2026-10-02,Load Test 7FA6C2 Transport,Market stall cleaning - load test 7FA6C2 entry 246,182.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
+2026-10-01,Load Test 7FA6C2 Packaging,Packing sheets and protective sleeves - load test 7FA6C2 entry 247,319.75,Card,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-30,Load Test 7FA6C2 Stall Supplies,Short-distance goods transport - load test 7FA6C2 entry 248,456.00,Bank,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-29,Load Test 7FA6C2 Maintenance,Small counter repair supplies - load test 7FA6C2 entry 249,593.25,Cash,one-time,Performance test 7FA6C2; no receipt attached
+2026-09-28,Load Test 7FA6C2 Delivery,Receipt rolls and stationery - load test 7FA6C2 entry 250,730.50,UPI,one-time,Performance test 7FA6C2; no receipt attached
