@@ -70,3 +70,10 @@ class SalesWorkflowTests(TestCase):
     def test_private_endpoints_require_login(self):
         self.client.force_authenticate(user=None)
         self.assertEqual(self.client.get('/api/designs/').status_code, 401)
+
+    def test_sales_list_retains_legacy_array_and_supports_pagination(self):
+        legacy = self.client.get('/api/sales/')
+        self.assertIsInstance(legacy.data['data'], list)
+        paginated = self.client.get('/api/sales/?page=1&page_size=1')
+        self.assertEqual(paginated.data['data']['count'], 0)
+        self.assertEqual(paginated.data['data']['results'], [])

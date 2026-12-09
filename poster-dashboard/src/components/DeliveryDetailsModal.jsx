@@ -154,7 +154,7 @@ export function DeliveryDetailsModal({
           aria-modal="true"
           aria-labelledby="delivery-modal-title"
           tabIndex={-1}
-          className="pointer-events-auto relative flex h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[20px] border border-line bg-card shadow-[0_12px_38px_-22px_rgb(0_0_0/50%)] sm:h-auto sm:max-h-[88vh] sm:rounded-[20px]"
+          className="delivery-dialog-panel pointer-events-auto relative flex w-full max-w-3xl flex-col overflow-hidden rounded-t-[20px] border border-line bg-card shadow-[0_12px_38px_-22px_rgb(0_0_0/50%)] sm:h-auto sm:max-h-[88vh] sm:rounded-[20px]"
         >
           <header className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-4 sm:px-7 sm:py-5">
             <div className="min-w-0">

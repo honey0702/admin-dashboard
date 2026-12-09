@@ -17,8 +17,8 @@ class SaleItemSerializer(serializers.ModelSerializer):
 class SaleSerializer(serializers.ModelSerializer):
     id = serializers.CharField(source='number', read_only=True)
     number = serializers.CharField(read_only=True)
-    items = SaleItemSerializer(many=True, read_only=True)
-    lines = SaleItemSerializer(many=True, read_only=True)  # frontend alias
+    items = serializers.SerializerMethodField()
+    lines = serializers.SerializerMethodField()  # frontend alias
     poster_count = serializers.SerializerMethodField()
     cogs = serializers.SerializerMethodField()
     gross_profit = serializers.SerializerMethodField()
@@ -32,15 +32,29 @@ class SaleSerializer(serializers.ModelSerializer):
 
     net = serializers.DecimalField(source='total', max_digits=12, decimal_places=2, read_only=True)
 
+    @staticmethod
+    def _items(obj):
+        # Cache one related-manager evaluation for both aliases and all summary
+        # fields. On list endpoints this reads Django's prefetched cache.
+        if not hasattr(obj, '_serialized_items'):
+            obj._serialized_items = list(obj.items.all())
+        return obj._serialized_items
+
+    def get_items(self, obj):
+        return SaleItemSerializer(self._items(obj), many=True, context=self.context).data
+
+    def get_lines(self, obj):
+        return SaleItemSerializer(self._items(obj), many=True, context=self.context).data
+
     def get_poster_count(self, obj):
-        return sum(i.qty for i in obj.items.all())
+        return sum(i.qty for i in self._items(obj))
 
     def get_cogs(self, obj):
-        cogs = sum((Decimal(i.qty) * i.unit_cost for i in obj.items.all()), Decimal('0'))
+        cogs = sum((Decimal(i.qty) * i.unit_cost for i in self._items(obj)), Decimal('0'))
         return str(cogs.quantize(Decimal('0.01')))
 
     def get_gross_profit(self, obj):
-        cogs = sum((Decimal(i.qty) * i.unit_cost for i in obj.items.all()), Decimal('0'))
+        cogs = sum((Decimal(i.qty) * i.unit_cost for i in self._items(obj)), Decimal('0'))
         return str((obj.total - cogs).quantize(Decimal('0.01')))
 
 

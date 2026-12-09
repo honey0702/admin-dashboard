@@ -2,7 +2,8 @@
 from datetime import datetime
 from decimal import Decimal
 
-from django.db.models import F, Sum
+from django.db.models import Count, F, Q, Sum
+from django.db.models.functions import TruncDate
 from django.conf import settings
 from zoneinfo import ZoneInfo
 from django.utils import timezone
@@ -22,11 +23,19 @@ def daily_closing(date_str=None):
     date, start, end = _day_bounds(date_str)
     sales = Sale.objects.filter(date__gte=start, date__lte=end)
     completed = sales.filter(status='completed')
-    items = SaleItem.objects.filter(sale__in=completed)
-
-    agg = completed.aggregate(gross=Sum('gross'), discounts=Sum('discount'), net=Sum('total'))
-    posters = items.aggregate(q=Sum('qty'))['q'] or 0
-    cogs = items.aggregate(c=Sum(F('qty') * F('unit_cost')))['c'] or Decimal('0')
+    agg = sales.aggregate(
+        transactions=Count('id', filter=Q(status='completed')),
+        cancelled=Count('id', filter=Q(status='cancelled')),
+        gross=Sum('gross', filter=Q(status='completed')),
+        discounts=Sum('discount', filter=Q(status='completed')),
+        net=Sum('total', filter=Q(status='completed')),
+    )
+    item_totals = SaleItem.objects.filter(sale__date__gte=start, sale__date__lte=end).aggregate(
+        posters=Sum('qty', filter=Q(sale__status='completed')),
+        cogs=Sum(F('qty') * F('unit_cost'), filter=Q(sale__status='completed')),
+    )
+    posters = item_totals['posters'] or 0
+    cogs = item_totals['cogs'] or Decimal('0')
     expenses = Expense.objects.filter(date__gte=start, date__lte=end).aggregate(t=Sum('amount'))['t'] or Decimal('0')
 
     gross = agg['gross'] or Decimal('0')
@@ -37,13 +46,12 @@ def daily_closing(date_str=None):
 
     payment_rows = completed.values('payment').annotate(total=Sum('total'))
     payment_breakdown = {r['payment']: str(r['total']) for r in payment_rows}
-    method_expense = expenses  # operating overhead is not tied to a method; report net cash instead
 
     return {
         'date': date.isoformat(),
         'weekday': date.strftime('%A, %d %B %Y'),
-        'transactions': completed.count(),
-        'cancelled': sales.filter(status='cancelled').count(),
+        'transactions': agg['transactions'] or 0,
+        'cancelled': agg['cancelled'] or 0,
         'posters_sold': posters,
         'gross_sales': str(gross),
         'discounts': str(discounts),
@@ -63,25 +71,19 @@ def monthly_report(month_str):
     end = (timezone.make_aware(datetime(month.year + (month.month == 12), (month.month % 12) + 1, 1),
                                timezone.get_current_timezone()))
     tz = ZoneInfo(settings.TIME_ZONE)
+    sales = (Sale.objects.filter(status='completed', date__gte=start, date__lt=end)
+             .annotate(day=TruncDate('date', tzinfo=tz)).values('day')
+             .annotate(net=Sum('total'), gross=Sum('gross'), discounts=Sum('discount'),
+                       transactions=Count('id')).order_by('day'))
+    day_map = {row['day'].isoformat(): {
+        'net': row['net'], 'gross': row['gross'], 'discounts': row['discounts'],
+        'transactions': row['transactions'],
+    } for row in sales}
 
-    def local_day(value):
-        return value.astimezone(tz).date() if timezone.is_aware(value) else value.date()
-
-    day_map = {}
-    for date_val, total, gross, discount in Sale.objects.filter(
-            status='completed', date__gte=start, date__lt=end).values_list('date', 'total', 'gross', 'discount'):
-        key = str(local_day(date_val))
-        agg = day_map.setdefault(key, {'net': Decimal('0'), 'gross': Decimal('0'),
-                                       'discounts': Decimal('0'), 'transactions': 0})
-        agg['net'] += total
-        agg['gross'] += gross
-        agg['discounts'] += discount
-        agg['transactions'] += 1
-
-    expense_by_day = {}
-    for date_val, amount in Expense.objects.filter(date__gte=start, date__lt=end).values_list('date', 'amount'):
-        key = str(local_day(date_val))
-        expense_by_day[key] = expense_by_day.get(key, Decimal('0')) + amount
+    expense_rows = (Expense.objects.filter(date__gte=start, date__lt=end)
+                    .annotate(day=TruncDate('date', tzinfo=tz)).values('day')
+                    .annotate(amount=Sum('amount')))
+    expense_by_day = {row['day'].isoformat(): row['amount'] for row in expense_rows}
 
     series = [{
         'date': key,

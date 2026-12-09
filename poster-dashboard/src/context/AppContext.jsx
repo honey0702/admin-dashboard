@@ -40,10 +40,20 @@ export function AppProvider({ children }) {
       setState(saved && Array.isArray(saved.designs) && saved.designs.length ? { ...initial, ...saved } : seedState());
       return;
     }
-    const [snapshot, designs, expenseCategories] = await Promise.all([apiFetch('/backup/export/'), api.inventory.list(), api.expenseCategories.list()]);
-    snapshot.expenseCategories = expenseCategories.filter(c => c.is_active).map(c => c.name);
-    const stock = new Map(designs.map(d => [d.id, d]));
-    snapshot.designs = snapshot.designs.map(d => ({...d, quantity:stock.get(d.id)?.quantity, avgCost:stock.get(d.id)?.avg_cost}));
+    const snapshot = await apiFetch('/backup/export/', { params: { bootstrap: 1 } });
+    const needsStockFallback = snapshot.designs.some(d => typeof d.quantity !== 'number' || typeof d.avgCost !== 'number');
+    const needsExpenseCategoryFallback = !Array.isArray(snapshot.expenseCategories);
+    const [designs, expenseCategories] = await Promise.all([
+      needsStockFallback ? api.inventory.list() : Promise.resolve(null),
+      needsExpenseCategoryFallback ? api.expenseCategories.list() : Promise.resolve(null),
+    ]);
+    if (needsStockFallback) {
+      const stock = new Map(designs.map(d => [d.id, d]));
+      snapshot.designs = snapshot.designs.map(d => ({...d, quantity:stock.get(d.id)?.quantity, avgCost:stock.get(d.id)?.avg_cost}));
+    }
+    if (needsExpenseCategoryFallback) {
+      snapshot.expenseCategories = expenseCategories.filter(c => c.is_active).map(c => c.name);
+    }
     setState(snapshot);
   }, []);
   // Offline demo mode persists to localStorage so the standalone file behaves like the app.

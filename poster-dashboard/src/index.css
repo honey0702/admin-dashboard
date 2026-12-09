@@ -53,8 +53,8 @@
 /* ============================== Base ============================== */
 @layer base {
   html { min-width: 320px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-optical-sizing: auto; }
-  body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--studio-page); color: var(--studio-ink); font-family: var(--studio-font-body); font-size: 15px; line-height: 1.5; letter-spacing: -0.003em; font-variant-numeric: tabular-nums; transition: background-color var(--studio-transition) ease, color var(--studio-transition) ease; }
-  #root { min-height: 100vh; }
+  body { min-width: 320px; min-height: 100vh; min-height: 100dvh; margin: 0; background: var(--studio-page); color: var(--studio-ink); font-family: var(--studio-font-body); font-size: 15px; line-height: 1.5; letter-spacing: -0.003em; font-variant-numeric: tabular-nums; transition: background-color var(--studio-transition) ease, color var(--studio-transition) ease; }
+  #root { min-height: 100vh; min-height: 100dvh; }
   h1, h2, h3, h4 { font-family: var(--studio-font-display); letter-spacing: -0.025em; font-weight: var(--weight-semibold); }
   h1 { font-weight: var(--weight-bold); letter-spacing: -0.03em; }
   ::selection { background: color-mix(in srgb, var(--studio-action) 22%, transparent); color: var(--studio-ink); }
@@ -128,6 +128,12 @@
 @keyframes button-spin { to { transform: rotate(360deg); } }
 
 @layer components {
+  .app-viewport { min-height: 100vh; min-height: 100dvh; }
+  .dialog-panel { max-height: 94vh; max-height: 94dvh; }
+  .delivery-dialog-panel { height: 92vh; height: 92dvh; }
+  .command-palette-layer { padding-top: 10vh; padding-top: 10dvh; }
+  .command-palette-panel { max-height: 62vh; max-height: 62dvh; }
+
   .btn-primary { color: var(--studio-action-ink); background: var(--studio-action); }
   .btn-primary:hover { background: var(--studio-action-hover); }
   button:not(:disabled) { transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 180ms ease, transform 150ms var(--studio-ease); }
@@ -139,6 +145,20 @@
   main .card:hover { border-color: var(--studio-border-strong); }
   main h1, main h2 { text-wrap: balance; }
   main table, main input[type="number"] { font-variant-numeric: tabular-nums; }
+}
+
+@media (min-width: 640px) {
+  .command-palette-layer { padding-top: 14vh; padding-top: 14dvh; }
+}
+
+/* iOS Safari zooms the page when a focused form control uses text below 16px. */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 640px) {
+    input:not(.af-input), select, textarea { font-size: 16px; }
+  }
+  @media (max-width: 639px) {
+    .sales-filter-controls { grid-template-columns: minmax(0, 1fr); }
+  }
 }
 
 

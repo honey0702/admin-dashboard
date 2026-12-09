@@ -2,7 +2,8 @@
 from datetime import datetime, timedelta
 from decimal import Decimal
 
-from django.db.models import Count, F, Sum
+from django.db.models import Count, F, Q, Sum
+from django.db.models.functions import TruncDate, TruncMonth
 from django.conf import settings
 from django.utils import timezone
 from zoneinfo import ZoneInfo
@@ -21,8 +22,8 @@ def parse_range(params):
         start = datetime.strptime(custom_from, '%Y-%m-%d').date()
         end = datetime.strptime(custom_to, '%Y-%m-%d').date()
     elif range_key == 'all':
-        first_sale = Sale.objects.order_by('date').first()
-        start = first_sale.date.date() if first_sale else today - timedelta(days=365)
+        first_sale_date = Sale.objects.order_by('date').values_list('date', flat=True).first()
+        start = first_sale_date.date() if first_sale_date else today - timedelta(days=365)
         end = today
     else:
         days = {'7d': 7, '14d': 14, '30d': 30, '90d': 90}.get(range_key, 30)
@@ -33,28 +34,28 @@ def parse_range(params):
     return start, end, start_dt, end_dt
 
 
-def _sale_cogs(qs):
-    total = SaleItem.objects.filter(sale__in=qs).aggregate(
-        c=Sum(F('qty') * F('unit_cost')))['c']
-    return total or Decimal('0')
-
-
 def overview(params):
     start, end, start_dt, end_dt = parse_range(params)
     sales = Sale.objects.filter(date__gte=start_dt, date__lte=end_dt)
     completed = sales.filter(status='completed')
-    cancelled = sales.filter(status='cancelled').count()
 
-    agg = completed.aggregate(
-        transactions=Count('id'), gross=Sum('gross'), discounts=Sum('discount'), total=Sum('total'),
+    agg = sales.aggregate(
+        transactions=Count('id', filter=Q(status='completed')),
+        gross=Sum('gross', filter=Q(status='completed')),
+        discounts=Sum('discount', filter=Q(status='completed')),
+        total=Sum('total', filter=Q(status='completed')),
+        cancelled=Count('id', filter=Q(status='cancelled')),
     )
     revenue = agg['total'] or Decimal('0')
     gross = agg['gross'] or Decimal('0')
     discounts = agg['discounts'] or Decimal('0')
 
     items = SaleItem.objects.filter(sale__in=completed)
-    posters = items.aggregate(q=Sum('qty'))['q'] or 0
-    cogs = items.aggregate(c=Sum(F('qty') * F('unit_cost')))['c'] or Decimal('0')
+    item_totals = items.aggregate(
+        posters=Sum('qty'), cogs=Sum(F('qty') * F('unit_cost')),
+    )
+    posters = item_totals['posters'] or 0
+    cogs = item_totals['cogs'] or Decimal('0')
 
     expenses = Expense.objects.filter(date__gte=start_dt, date__lte=end_dt)
     expense_total = expenses.aggregate(t=Sum('amount'))['t'] or Decimal('0')
@@ -65,28 +66,30 @@ def overview(params):
 
     # stock position (current, not range-bound)
     stock = Design.objects.filter(archived=False)
-    available_stock = stock.aggregate(q=Sum('quantity'))['q'] or 0
-    stock_value = sum((d.quantity * d.avg_cost for d in stock), Decimal('0'))
-    low_stock = stock.filter(quantity__gt=0, quantity__lte=F('min_stock')).count()
-    out_of_stock = stock.filter(quantity=0).count()
+    stock_totals = stock.aggregate(
+        available=Sum('quantity'),
+        value=Sum(F('quantity') * F('avg_cost')),
+        low=Count('id', filter=Q(quantity__gt=0, quantity__lte=F('min_stock'))),
+        out=Count('id', filter=Q(quantity=0)),
+    )
+    available_stock = stock_totals['available'] or 0
+    stock_value = stock_totals['value'] or Decimal('0')
+    low_stock = stock_totals['low'] or 0
+    out_of_stock = stock_totals['out'] or 0
 
-    # daily series for chart — grouped in Python (no reliance on DB time-zone tables)
+    # PostgreSQL groups the historical rows; only one summarized row per day
+    # crosses into Python instead of transferring each sale and expense.
     tz = ZoneInfo(settings.TIME_ZONE)
-
-    def local_day(value):
-        return value.astimezone(tz).date() if timezone.is_aware(value) else value.date()
-
-    sale_by_day = {}
-    for date_val, total in completed.values_list('date', 'total'):
-        key = str(local_day(date_val))
-        agg = sale_by_day.setdefault(key, {'revenue': Decimal('0'), 'transactions': 0})
-        agg['revenue'] += total
-        agg['transactions'] += 1
-
-    exp_by_day = {}
-    for date_val, amount in expenses.values_list('date', 'amount'):
-        key = str(local_day(date_val))
-        exp_by_day[key] = exp_by_day.get(key, Decimal('0')) + amount
+    sale_by_day = {
+        row['day'].isoformat(): row
+        for row in completed.annotate(day=TruncDate('date', tzinfo=tz)).values('day')
+        .annotate(revenue=Sum('total'), transactions=Count('id'))
+    }
+    exp_by_day = {
+        row['day'].isoformat(): row['amount']
+        for row in expenses.annotate(day=TruncDate('date', tzinfo=tz)).values('day')
+        .annotate(amount=Sum('amount'))
+    }
 
     series = []
     for i in range(days):
@@ -106,16 +109,12 @@ def overview(params):
     category_rows = (items.values('category').annotate(revenue=Sum('line_total')).order_by('-revenue'))
     payment_rows = (completed.values('payment').annotate(total=Sum('total'), count=Count('id')).order_by('-total'))
 
-    monthly_map = {}
-    for date_val, total in Sale.objects.filter(status='completed').values_list('date', 'total'):
-        key = local_day(date_val).strftime('%Y-%m')
-        agg = monthly_map.setdefault(key, {'revenue': Decimal('0'), 'transactions': 0})
-        agg['revenue'] += total
-        agg['transactions'] += 1
-    monthly = sorted(
-        ({'month': k, 'revenue': str(v['revenue']), 'transactions': v['transactions']}
-         for k, v in monthly_map.items()),
-        key=lambda r: r['month'], reverse=True)[:12]
+    monthly_rows = (Sale.objects.filter(status='completed')
+                    .annotate(month=TruncMonth('date', tzinfo=tz)).values('month')
+                    .annotate(revenue=Sum('total'), transactions=Count('id'))
+                    .order_by('-month')[:12])
+    monthly = [{'month': row['month'].strftime('%Y-%m'), 'revenue': str(row['revenue']),
+                'transactions': row['transactions']} for row in monthly_rows]
 
     # month-to-date position vs break-even target
     from core.models import ShopProfile
@@ -135,7 +134,7 @@ def overview(params):
         'gross_profit': str(gross_profit.quantize(Decimal('0.01'))),
         'net_profit': str(net_profit.quantize(Decimal('0.01'))),
         'transactions': agg['transactions'] or 0,
-        'cancelled': cancelled,
+        'cancelled': agg['cancelled'] or 0,
         'posters_sold': posters,
         'avg_order_value': str((revenue / agg['transactions']).quantize(Decimal('0.01'))) if agg['transactions'] else '0.00',
         'avg_per_day': str((revenue / days).quantize(Decimal('0.01'))) if days else '0.00',

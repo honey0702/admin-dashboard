@@ -14,6 +14,7 @@ from rest_framework.decorators import api_view
 
 from core.models import ShopProfile, StockMovement
 from core.responses import ok, created
+from core.pagination import paginated_list_response
 from .models import Design, PrintBatch
 from . import services
 from .serializers import (
@@ -62,6 +63,12 @@ class DesignViewSet(ModelViewSet):
 
     def list(self, request, *args, **kwargs):
         designs = self.get_queryset()
+        page_response = paginated_list_response(
+            request, designs, DesignSerializer, 'Designs',
+            context={'request': request}, view=self,
+        )
+        if page_response is not None:
+            return page_response
         return ok(DesignSerializer(designs, many=True, context={'request': request}).data, 'Designs')
 
     def retrieve(self, request, *args, **kwargs):
@@ -80,7 +87,8 @@ class DesignViewSet(ModelViewSet):
             from rest_framework.exceptions import ValidationError
             raise ValidationError({'rows': 'Provide between 1 and 500 design rows.'})
         codes = [str(row.get('code', '')).strip().casefold() for row in rows if isinstance(row, dict) and row.get('code')]
-        if len(codes) != len(set(codes)) or any(Design.objects.filter(code__iexact=code).exists() for code in codes):
+        existing_codes = {code.casefold() for code in Design.objects.values_list('code', flat=True)}
+        if len(codes) != len(set(codes)) or any(code in existing_codes for code in codes):
             from rest_framework.exceptions import ValidationError
             raise ValidationError({'code': 'The CSV contains a duplicate Design ID, or an ID that already exists.'})
         names = [
@@ -95,7 +103,7 @@ class DesignViewSet(ModelViewSet):
             from rest_framework.exceptions import ValidationError
             raise ValidationError({'name': 'The CSV contains a duplicate design name, or a name that already exists.'})
         with transaction.atomic():
-            serializer = DesignWriteSerializer(data=rows, many=True)
+            serializer = DesignWriteSerializer(data=rows, many=True, context={'bulk_import': True})
             serializer.is_valid(raise_exception=True)
             designs = serializer.save()
         return created(DesignSerializer(designs, many=True, context={'request': request}).data,
@@ -111,21 +119,48 @@ class DesignViewSet(ModelViewSet):
         serializer.is_valid(raise_exception=True)
         codes = {row['design_id'] for row in serializer.validated_data}
         with transaction.atomic():
-            designs = {design.code: design for design in Design.objects.select_for_update().filter(code__in=codes)}
+            designs = {design.code: design for design in
+                       Design.objects.select_for_update().filter(code__in=codes).order_by('pk')}
             missing = codes - designs.keys()
             if missing:
                 from rest_framework.exceptions import ValidationError
                 raise ValidationError({'design_id': f'Unknown design IDs: {", ".join(sorted(missing))}.'})
+            existing_counts = dict(
+                PrintBatch.objects.filter(design_id__in=[d.pk for d in designs.values()])
+                .values('design_id').annotate(total=Count('id'))
+                .values_list('design_id', 'total')
+            )
+            batch_counts = {design.pk: existing_counts.get(design.pk, 0) for design in designs.values()}
+            batch_rows = []
             batches = []
+            movement_rows = []
+            changed_designs = {}
             for row in serializer.validated_data:
-                design = Design.objects.select_for_update().get(code=row['design_id'])
-                batch = PrintBatch.objects.create(
-                    code=f'{design.code}-B{design.batches.count() + 1}', design=design,
+                design = designs[row['design_id']]
+                batch_counts[design.pk] += 1
+                batch = PrintBatch(
+                    code=f'{design.code}-B{batch_counts[design.pk]}', design=design,
                     date=row.get('date') or timezone.now().date(), copies=row['copies'],
                     print_cost=row['print_cost'], sleeve_cost=row['sleeve_cost'], note=row.get('note', ''),
                 )
-                services.apply_batch(batch)
+                before_value = Decimal(design.quantity) * design.avg_cost
+                added_value = Decimal(batch.copies) * (batch.print_cost + batch.sleeve_cost)
+                new_quantity = design.quantity + batch.copies
+                design.avg_cost = ((before_value + added_value) / Decimal(new_quantity)).quantize(Decimal('0.0001'))
+                design.quantity = new_quantity
+                changed_designs[design.pk] = design
+                batch_rows.append(batch)
+                movement_rows.append(StockMovement(
+                    design=design, delta=batch.copies, reason='restock', reference=batch.code,
+                    note=batch.note or 'Print batch added',
+                ))
                 batches.append(batch)
+            PrintBatch.objects.bulk_create(batch_rows)
+            StockMovement.objects.bulk_create(movement_rows)
+            now = timezone.now()
+            for design in changed_designs.values():
+                design.updated_at = now
+            Design.objects.bulk_update(list(changed_designs.values()), ['quantity', 'avg_cost', 'updated_at'])
         return created(PrintBatchSerializer(batches, many=True).data, f'{len(batches)} stock batches imported')
 
     @action(detail=False, methods=['post'], url_path='import-damage')
@@ -142,7 +177,8 @@ class DesignViewSet(ModelViewSet):
         for row in validated:
             totals[row['design_id']] = totals.get(row['design_id'], 0) + row['quantity']
         with transaction.atomic():
-            designs = {design.code: design for design in Design.objects.select_for_update().filter(code__in=codes)}
+            designs = {design.code: design for design in
+                       Design.objects.select_for_update().filter(code__in=codes).order_by('pk')}
             missing = codes - designs.keys()
             if missing:
                 from rest_framework.exceptions import ValidationError
@@ -151,12 +187,21 @@ class DesignViewSet(ModelViewSet):
                 if quantity > designs[code].quantity:
                     from rest_framework.exceptions import ValidationError
                     raise ValidationError({'quantity': f'{code} has {designs[code].quantity} copies in stock; CSV requests {quantity}.'})
+            movements = []
+            now = timezone.now()
+            for code, quantity in totals.items():
+                design = designs[code]
+                design.quantity -= quantity
+                design.damaged_quantity += quantity
+                design.updated_at = now
             for row in validated:
-                design = services.adjust_stock(designs[row['design_id']].id, -row['quantity'], 'damage',
-                                               reference='damage', note=row.get('note', ''), user=request.user)
-                design.damaged_quantity += row['quantity']
-                design.save(update_fields=['damaged_quantity', 'updated_at'])
-        result = [Design.objects.get(code=code) for code in sorted(codes)]
+                movements.append(StockMovement(
+                    design=designs[row['design_id']], delta=-row['quantity'], reason='damage',
+                    reference='damage', note=row.get('note', ''), created_by=request.user,
+                ))
+            Design.objects.bulk_update(designs.values(), ['quantity', 'damaged_quantity', 'updated_at'])
+            StockMovement.objects.bulk_create(movements)
+        result = Design.objects.filter(code__in=sorted(codes)).select_related('category').prefetch_related('batches')
         return created(DesignSerializer(result, many=True, context={'request': request}).data,
                        f'{len(validated)} damage entries imported')
 
@@ -187,38 +232,47 @@ class DesignViewSet(ModelViewSet):
 
     @action(detail=True, methods=['post'])
     def batches(self, request, pk=None):
-        design = self.get_object()
         serializer = BatchCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         d = serializer.validated_data
-        count = design.batches.count() + 1
-        batch = PrintBatch.objects.create(
-            code=f'{design.code}-B{count}', design=design,
-            date=d.get('date') or timezone.now().date(), copies=d['copies'],
-            print_cost=d['print_cost'], sleeve_cost=d['sleeve_cost'], note=d.get('note', ''),
-        )
-        services.apply_batch(batch)
-        design.refresh_from_db()
+        from rest_framework.exceptions import NotFound
+        with transaction.atomic():
+            try:
+                design = (Design.objects.select_for_update().select_related('category')
+                          .get(code=pk))
+            except Design.DoesNotExist:
+                raise NotFound('Design not found')
+            count = design.batches.count() + 1
+            batch = PrintBatch.objects.create(
+                code=f'{design.code}-B{count}', design=design,
+                date=d.get('date') or timezone.now().date(), copies=d['copies'],
+                print_cost=d['print_cost'], sleeve_cost=d['sleeve_cost'], note=d.get('note', ''),
+            )
+            services.apply_batch(batch, design=design)
+        design = Design.objects.select_related('category').prefetch_related('batches').get(pk=design.pk)
         return created({'batch': PrintBatchSerializer(batch).data,
                         'design': DesignSerializer(design, context={'request': request}).data},
                        'Batch recorded')
 
     @action(detail=True, methods=['post'])
     def damage(self, request, pk=None):
-        design = self.get_object()
         serializer = DamageSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         qty = serializer.validated_data['quantity']
         note = serializer.validated_data.get('note', '')
-        if qty > design.quantity:
-            from rest_framework.exceptions import ValidationError
-            raise ValidationError({'quantity': f'Only {design.quantity} copies on hand.'})
+        from rest_framework.exceptions import NotFound
         with transaction.atomic():
-            services.adjust_stock(design.id, -qty, 'damage', reference='damage', note=note, user=request.user)
-            design.refresh_from_db()
-            design.damaged_quantity = F('damaged_quantity') + qty
-            design.save(update_fields=['damaged_quantity'])
-        design.refresh_from_db()
+            try:
+                design = Design.objects.select_for_update().select_related('category').get(code=pk)
+            except Design.DoesNotExist:
+                raise NotFound('Design not found')
+            if qty > design.quantity:
+                from rest_framework.exceptions import ValidationError
+                raise ValidationError({'quantity': f'Only {design.quantity} copies on hand.'})
+            services.adjust_stock(
+                design.id, -qty, 'damage', reference='damage', note=note, user=request.user,
+                design=design, damaged_delta=qty,
+            )
         return ok(DesignSerializer(design, context={'request': request}).data, 'Damage logged')
 
     @action(detail=True, methods=['get'])
@@ -230,16 +284,18 @@ class DesignViewSet(ModelViewSet):
     @action(detail=False, methods=['get'])
     def stats(self, request):
         qs = Design.objects.filter(archived=False)
-        total_copies = qs.aggregate(t=Sum('quantity'))['t'] or 0
-        value = sum((d.quantity * d.avg_cost for d in qs), Decimal('0'))
-        low = qs.filter(quantity__gt=0, quantity__lte=F('min_stock')).count()
-        out = qs.filter(quantity=0).count()
+        totals = qs.aggregate(
+            designs=Count('id'), total_copies=Sum('quantity'),
+            stock_value=Sum(F('quantity') * F('avg_cost')),
+            low=Count('id', filter=Q(quantity__gt=0, quantity__lte=F('min_stock'))),
+            out=Count('id', filter=Q(quantity=0)),
+        )
         return ok({
-            'designs': qs.count(),
-            'total_copies': total_copies,
-            'stock_value': str(value.quantize(Decimal('0.01'))),
-            'low_stock': low,
-            'out_of_stock': out,
+            'designs': totals['designs'] or 0,
+            'total_copies': totals['total_copies'] or 0,
+            'stock_value': str((totals['stock_value'] or Decimal('0')).quantize(Decimal('0.01'))),
+            'low_stock': totals['low'] or 0,
+            'out_of_stock': totals['out'] or 0,
         }, 'Inventory statistics')
 
 
@@ -248,7 +304,8 @@ class LowStockView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        qs = Design.objects.filter(archived=False, quantity__gt=0, quantity__lte=F('min_stock')).order_by('quantity')
+        qs = (Design.objects.select_related('category').prefetch_related('batches')
+              .filter(archived=False, quantity__gt=0, quantity__lte=F('min_stock')).order_by('quantity'))
         return ok(DesignSerializer(qs, many=True, context={'request': request}).data, 'Low stock')
 
 
@@ -257,5 +314,5 @@ class OutOfStockView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        qs = Design.objects.filter(archived=False, quantity=0)
+        qs = Design.objects.select_related('category').prefetch_related('batches').filter(archived=False, quantity=0)
         return ok(DesignSerializer(qs, many=True, context={'request': request}).data, 'Out of stock')

@@ -1,5 +1,7 @@
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from django.db import transaction
+from django.utils.decorators import method_decorator
+from django.views.decorators.gzip import gzip_page
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -134,13 +136,17 @@ class DiscountRuleViewSet(ModelViewSet):
         return ok(None, 'Rule deleted')
 
 
-@extend_schema(tags=['Backup'], summary='Export full backup (JSON, frontend-compatible)')
+@extend_schema(tags=['Backup'], summary='Export full backup (JSON, frontend-compatible)', parameters=[
+    OpenApiParameter('bootstrap', bool, description='Include current stock and active expense categories for app startup.'),
+])
+@method_decorator(gzip_page, name='dispatch')
 class BackupExportView(APIView):
     permission_classes = [IsOwner]
 
     def get(self, request):
         from django.http import JsonResponse
-        return JsonResponse(dump_state(), safe=True)
+        bootstrap = request.query_params.get('bootstrap') == '1'
+        return JsonResponse(dump_state(include_bootstrap=bootstrap), safe=True)
 
 
 @extend_schema(tags=['Backup'], summary='Restore backup (JSON). Replaces ALL business data.')

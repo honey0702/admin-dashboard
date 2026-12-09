@@ -1,6 +1,6 @@
 """Shared building blocks: base model, sequences, shop settings, discount rules, stock ledger."""
 from django.conf import settings
-from django.db import models, transaction
+from django.db import connection, models, transaction
 from django.utils import timezone
 
 
@@ -19,11 +19,127 @@ class DocumentCounter(models.Model):
 
     @classmethod
     def next(cls, key):
+        if connection.vendor == 'postgresql':
+            table = connection.ops.quote_name(cls._meta.db_table)
+            name_column = connection.ops.quote_name(cls._meta.get_field('name').column)
+            seq_column = connection.ops.quote_name(cls._meta.get_field('seq').column)
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    f'INSERT INTO {table} ({name_column}, {seq_column}) VALUES (%s, 1) '
+                    f'ON CONFLICT ({name_column}) DO UPDATE '
+                    f'SET {seq_column} = {table}.{seq_column} + 1 '
+                    f'RETURNING {seq_column}',
+                    [key],
+                )
+                return cursor.fetchone()[0]
         with transaction.atomic():
             counter, _ = cls.objects.select_for_update().get_or_create(name=key, defaults={'seq': 0})
             counter.seq += 1
             counter.save(update_fields=['seq'])
             return counter.seq
+
+    @classmethod
+    def next_many(cls, key, count):
+        """Reserve a contiguous range with one atomic PostgreSQL statement."""
+        count = int(count)
+        if count <= 0:
+            return []
+        if connection.vendor == 'postgresql':
+            table = connection.ops.quote_name(cls._meta.db_table)
+            name_column = connection.ops.quote_name(cls._meta.get_field('name').column)
+            seq_column = connection.ops.quote_name(cls._meta.get_field('seq').column)
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    f'INSERT INTO {table} ({name_column}, {seq_column}) VALUES (%s, %s) '
+                    f'ON CONFLICT ({name_column}) DO UPDATE '
+                    f'SET {seq_column} = {table}.{seq_column} + EXCLUDED.{seq_column} '
+                    f'RETURNING {seq_column}',
+                    [key, count],
+                )
+                last = cursor.fetchone()[0]
+            first = last - count + 1
+            return range(first, last + 1)
+
+        with transaction.atomic():
+            counter, _ = cls.objects.select_for_update().get_or_create(name=key, defaults={'seq': 0})
+            first = counter.seq + 1
+            counter.seq += count
+            counter.save(update_fields=['seq'])
+            return range(first, counter.seq + 1)
+
+    @classmethod
+    def next_design_number(cls):
+        """Advance from the greatest existing D-number without locking the catalogue."""
+        from inventory.models import Design
+
+        if connection.vendor == 'postgresql':
+            from django.db.models import BigIntegerField, Max
+            from django.db.models.functions import Cast, Substr
+
+            highest = (Design.objects.filter(code__regex=r'^D[0-9]+$')
+                       .annotate(numeric_code=Cast(Substr('code', 2), BigIntegerField()))
+                       .aggregate(value=Max('numeric_code'))['value'] or 0)
+            table = connection.ops.quote_name(cls._meta.db_table)
+            name_column = connection.ops.quote_name(cls._meta.get_field('name').column)
+            seq_column = connection.ops.quote_name(cls._meta.get_field('seq').column)
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    f'INSERT INTO {table} ({name_column}, {seq_column}) VALUES (%s, %s) '
+                    f'ON CONFLICT ({name_column}) DO UPDATE '
+                    f'SET {seq_column} = GREATEST({table}.{seq_column}, EXCLUDED.{seq_column} - 1) + 1 '
+                    f'RETURNING {seq_column}',
+                    ['design', highest + 1],
+                )
+                return cursor.fetchone()[0]
+
+        highest = 0
+        for code in Design.objects.values_list('code', flat=True):
+            if code.startswith('D') and code[1:].isdigit():
+                highest = max(highest, int(code[1:]))
+        with transaction.atomic():
+            counter, _ = cls.objects.get_or_create(name='design', defaults={'seq': highest})
+            counter = cls.objects.select_for_update().get(name='design')
+            counter.seq = max(counter.seq, highest) + 1
+            counter.save(update_fields=['seq'])
+            return counter.seq
+
+    @classmethod
+    def reserve_design_codes(cls, requested_codes):
+        """Allocate codes for an import in row order while locking one counter row."""
+        from inventory.models import Design
+        import re
+
+        with transaction.atomic():
+            counter, _ = cls.objects.get_or_create(name='design', defaults={'seq': 0})
+            counter = cls.objects.select_for_update().get(name='design')
+            if connection.vendor == 'postgresql':
+                from django.db.models import BigIntegerField, Max
+                from django.db.models.functions import Cast, Substr
+
+                highest = (Design.objects.filter(code__regex=r'^D[0-9]+$')
+                           .annotate(numeric_code=Cast(Substr('code', 2), BigIntegerField()))
+                           .aggregate(value=Max('numeric_code'))['value'] or 0)
+            else:
+                highest = 0
+                for code in Design.objects.values_list('code', flat=True):
+                    if code.startswith('D') and code[1:].isdigit():
+                        highest = max(highest, int(code[1:]))
+            sequence = max(counter.seq, highest)
+            allocated = []
+            for requested in requested_codes:
+                if requested:
+                    code = requested
+                    match = re.fullmatch(r'D(\d+)', code)
+                    if match:
+                        sequence = max(sequence, int(match.group(1)))
+                else:
+                    sequence += 1
+                    code = f'D{sequence:03d}'
+                allocated.append(code)
+            if counter.seq != sequence:
+                counter.seq = sequence
+                counter.save(update_fields=['seq'])
+            return allocated
 
 
 def next_sale_number(date=None):
@@ -41,6 +157,10 @@ def next_expense_code():
 def next_order_number():
     seq = DocumentCounter.next('order')
     return f'HD-{seq:04d}'
+
+
+def next_order_numbers(count):
+    return [f'HD-{seq:04d}' for seq in DocumentCounter.next_many('order', count)]
 
 
 class Category(TimeStampedModel):

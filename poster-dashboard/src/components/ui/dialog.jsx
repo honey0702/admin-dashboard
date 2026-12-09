@@ -82,7 +82,7 @@ export function Dialog({ open, onClose, title, subtitle, children, footer, size 
             animate="animate"
             exit="exit"
             className={cn(
-              'relative z-10 flex max-h-[94vh] w-full flex-col overflow-hidden rounded-t-[18px] border border-line bg-card shadow-pop outline-none sm:rounded-[18px]',
+              'dialog-panel relative z-10 flex w-full flex-col overflow-hidden rounded-t-[18px] border border-line bg-card shadow-pop outline-none sm:rounded-[18px]',
               sizes[size],
               className,
             )}

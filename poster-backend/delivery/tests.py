@@ -97,3 +97,23 @@ class DeliveryWorkflowTests(TestCase):
                    'expected_date': 'not-a-date'}
         response = self.client.post('/api/orders/', payload, format='json')
         self.assertEqual(response.status_code, 400, response.data)
+
+    def test_order_history_and_paginated_list_keep_their_response_data(self):
+        order_id = self.create_order()
+        detail = self.client.get(f'/api/orders/{order_id}/')
+        self.assertEqual(detail.status_code, 200)
+        self.assertEqual(detail.data['data']['history'][0]['by'], self.user.username)
+
+        paginated = self.client.get('/api/orders/?page=1&page_size=1')
+        self.assertEqual(paginated.data['data']['count'], 1)
+        self.assertEqual(len(paginated.data['data']['results']), 1)
+
+    def test_order_csv_import_reserves_document_numbers_together(self):
+        customer = {'name': 'Test Customer', 'phone': '9876543210',
+                    'address': '12, Green Park Society, Adajan', 'pin': '395009'}
+        row = {'customer': customer, 'items': [{'design_code': 'D001', 'qty': 1}],
+               'method': 'Home Delivery', 'payment_mode': 'Cash', 'payment_amount': '0',
+               'payment_status': 'unpaid'}
+        response = self.client.post('/api/orders/import-csv/', {'rows': [row, row]}, format='json')
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual([order['id'] for order in response.data['data']], ['HD-0001', 'HD-0002'])

@@ -1,6 +1,7 @@
 """Shared query-param filtering for sales (used by views and dashboard)."""
 from datetime import datetime, time
 
+from django.db.models import Q
 from django.utils import timezone
 
 
@@ -25,6 +26,5 @@ def apply_sales_filters(qs, params):
         qs = qs.filter(status=status.lower())
     search = params.get('search') or params.get('q')
     if search:
-        qs = qs.filter(number__icontains=search) | qs.filter(items__design_code__icontains=search)
-        qs = qs.distinct()
+        qs = qs.filter(Q(number__icontains=search) | Q(items__design_code__icontains=search)).distinct()
     return qs

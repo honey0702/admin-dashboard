@@ -1,0 +1,959 @@
+%PDF-1.4
+%OwnVbe Manual
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R 20 0 R 22 0 R 24 0 R 26 0 R 28 0 R 30 0 R 32 0 R 34 0 R 36 0 R 38 0 R 40 0 R] /Count 18 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 1052 >>
+stream
+0.770 0.180 0.160 rg 0 831 595 11 re f
+0.600 0.460 0.260 rg 55 630 64 3 re f
+BT /F2 18 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 657.00 Tm (OwnV!be) Tj ET
+BT /F3 10 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 610.00 Tm (PRINT. PIN. SELL.) Tj ET
+BT /F2 34 Tf 0.100 0.140 0.200 rg 1 0 0 1 55.00 500.00 Tm (User Manual) Tj ET
+BT /F1 18 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 464.00 Tm (Poster Business Management) Tj ET
+0.830 0.850 0.870 RG 1 w 55 422 m 540 422 l S
+BT /F1 12 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 386.00 Tm (A practical guide to everyday shop work) Tj ET
+BT /F1 10 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 361.00 Tm (For business owners and team members) Tj ET
+BT /F2 9.2 Tf 0.100 0.140 0.200 rg 1 0 0 1 55.00 141.00 Tm (Version 1.0) Tj ET
+BT /F1 9 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 124.00 Tm (Prepared 9 December 2026) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 489.60 14.00 Tm (Page 1 of 18) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 3835 >>
+stream
+0.770 0.180 0.160 rg 0 836 595 6 re f
+0.770 0.180 0.160 rg 0 836 595 6 re f
+BT /F2 22 Tf 0.100 0.140 0.200 rg 1 0 0 1 55.00 761.00 Tm (Contents) Tj ET
+BT /F1 9.5 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 741.00 Tm (Choose a section to find the task you need.) Tj ET
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 701.00 Tm (1. Start here) Tj ET
+BT /F2 9.2 Tf 0.770 0.180 0.160 rg 1 0 0 1 535.00 701.00 Tm (3) Tj ET
+0.910 0.920 0.930 RG 0.35 w 55 695 m 540 695 l S
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 682.00 Tm (2. Sign in or create the first owner account) Tj ET
+BT /F2 9.2 Tf 0.770 0.180 0.160 rg 1 0 0 1 535.00 682.00 Tm (4) Tj ET
+0.910 0.920 0.930 RG 0.35 w 55 676 m 540 676 l S
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 663.00 Tm (3. Find your way around) Tj ET
+BT /F2 9.2 Tf 0.770 0.180 0.160 rg 1 0 0 1 535.00 663.00 Tm (5) Tj ET
+0.910 0.920 0.930 RG 0.35 w 55 657 m 540 657 l S
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 644.00 Tm (4. Overview dashboard) Tj ET
+BT /F2 9.2 Tf 0.770 0.180 0.160 rg 1 0 0 1 535.00 644.00 Tm (6) Tj ET
+0.910 0.920 0.930 RG 0.35 w 55 638 m 540 638 l S
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 625.00 Tm (5. Inventory: manage designs and stock) Tj ET
+BT /F2 9.2 Tf 0.770 0.180 0.160 rg 1 0 0 1 535.00 625.00 Tm (7) Tj ET
+0.910 0.920 0.930 RG 0.35 w 55 619 m 540 619 l S
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 606.00 Tm (6. Record a sale) Tj ET
+BT /F2 9.2 Tf 0.770 0.180 0.160 rg 1 0 0 1 535.00 606.00 Tm (9) Tj ET
+0.910 0.920 0.930 RG 0.35 w 55 600 m 540 600 l S
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 587.00 Tm (7. Sales history) Tj ET
+BT /F2 9.2 Tf 0.770 0.180 0.160 rg 1 0 0 1 530.00 587.00 Tm (10) Tj ET
+0.910 0.920 0.930 RG 0.35 w 55 581 m 540 581 l S
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 568.00 Tm (8. Home Delivery) Tj ET
+BT /F2 9.2 Tf 0.770 0.180 0.160 rg 1 0 0 1 530.00 568.00 Tm (11) Tj ET
+0.910 0.920 0.930 RG 0.35 w 55 562 m 540 562 l S
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 549.00 Tm (9. Expenses) Tj ET
+BT /F2 9.2 Tf 0.770 0.180 0.160 rg 1 0 0 1 530.00 549.00 Tm (12) Tj ET
+0.910 0.920 0.930 RG 0.35 w 55 543 m 540 543 l S
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 530.00 Tm (10. Daily Summary) Tj ET
+BT /F2 9.2 Tf 0.770 0.180 0.160 rg 1 0 0 1 530.00 530.00 Tm (13) Tj ET
+0.910 0.920 0.930 RG 0.35 w 55 524 m 540 524 l S
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 511.00 Tm (11. Settings) Tj ET
+BT /F2 9.2 Tf 0.770 0.180 0.160 rg 1 0 0 1 530.00 511.00 Tm (14) Tj ET
+0.910 0.920 0.930 RG 0.35 w 55 505 m 540 505 l S
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 492.00 Tm (12. Backups and demo data) Tj ET
+BT /F2 9.2 Tf 0.770 0.180 0.160 rg 1 0 0 1 530.00 492.00 Tm (15) Tj ET
+0.910 0.920 0.930 RG 0.35 w 55 486 m 540 486 l S
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 473.00 Tm (13. Roles and access) Tj ET
+BT /F2 9.2 Tf 0.770 0.180 0.160 rg 1 0 0 1 530.00 473.00 Tm (16) Tj ET
+0.910 0.920 0.930 RG 0.35 w 55 467 m 540 467 l S
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 454.00 Tm (14. Common problems) Tj ET
+BT /F2 9.2 Tf 0.770 0.180 0.160 rg 1 0 0 1 530.00 454.00 Tm (17) Tj ET
+0.910 0.920 0.930 RG 0.35 w 55 448 m 540 448 l S
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 435.00 Tm (15. Common tasks at a glance) Tj ET
+BT /F2 9.2 Tf 0.770 0.180 0.160 rg 1 0 0 1 530.00 435.00 Tm (18) Tj ET
+0.910 0.920 0.930 RG 0.35 w 55 429 m 540 429 l S
+BT /F2 8.5 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 811.00 Tm (OWNV!BE) Tj ET
+BT /F1 7.4 Tf 0.400 0.450 0.510 rg 1 0 0 1 420.00 811.00 Tm (POSTER BUSINESS MANAGEMENT) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 798 m 540 798 l S
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 489.60 14.00 Tm (Page 2 of 18) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 3911 >>
+stream
+0.770 0.180 0.160 rg 0 836 595 6 re f
+0.770 0.180 0.160 rg 55 750 4 32 re f
+BT /F2 18.2 Tf 0.100 0.140 0.200 rg 1 0 0 1 71.00 749.80 Tm (1. Start here) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 732.40 Tm (OwnV!be helps a poster business record sales, manage printed stock, track customer delivery orders,) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 719.20 Tm (enter operating expenses, and review daily results.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 703.00 Tm (Website address: The project files do not identify a public website address. Open the link supplied) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 689.80 Tm (by your business owner or administrator. If you do not have the link, ask them for it.) Tj ET
+0.970 0.950 0.910 rg 55 616.1 485 67.1 re f
+0.600 0.460 0.260 rg 55 616.1 3 67.1 re f
+BT /F2 8.1 Tf 0.600 0.460 0.260 rg 1 0 0 1 67.00 669.20 Tm (NOTE) Tj ET
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 67.00 654.20 Tm (This edition does not contain application screenshots. The available authoring environment could) Tj ET
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 67.00 641.50 Tm (not capture the running website reliably, even on a simple test page. The instructions use) Tj ET
+BT /F1 9.2 Tf 0.230 0.270 0.330 rg 1 0 0 1 67.00 628.80 Tm (labels and behavior verified in the application; no sample screen has been invented.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 589.70 Tm (What you can do) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 574.70 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 574.70 Tm (Record sales and see stock update automatically.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 559.60 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 559.60 Tm (Add poster designs, record new print batches, and log damaged copies.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 544.50 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 544.50 Tm (Track home delivery requests and mark their delivery outcome.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 529.40 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 529.40 Tm (Enter and correct expenses.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 514.30 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 514.30 Tm (Review daily and recent business results.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 499.20 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 499.20 Tm (Change shop preferences and download or restore a backup, when your account has permission.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 475.10 Tm (Helpful first steps) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 460.10 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 460.10 Tm (Ask the owner for the correct website link and your username.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 444.00 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 444.00 Tm (Ask whether your account is an Owner or Staff account. Some settings and backup actions are) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 430.90 Tm (limited to the owner.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 414.80 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 414.80 Tm (If you are new to the business, ask which poster categories and payment choices the team uses.) Tj ET
+BT /F2 8.5 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 811.00 Tm (OWNV!BE) Tj ET
+BT /F1 7.4 Tf 0.400 0.450 0.510 rg 1 0 0 1 420.00 811.00 Tm (POSTER BUSINESS MANAGEMENT) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 798 m 540 798 l S
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 489.60 14.00 Tm (Page 3 of 18) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 4238 >>
+stream
+0.770 0.180 0.160 rg 0 836 595 6 re f
+0.770 0.180 0.160 rg 55 750 4 32 re f
+BT /F2 18.2 Tf 0.100 0.140 0.200 rg 1 0 0 1 71.00 749.80 Tm (2. Sign in or create the first owner account) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 723.60 Tm (Sign in) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 708.60 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 708.60 Tm (Open the website address supplied by your business.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 692.50 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 692.50 Tm (On the Welcome back page, enter your Username and Password.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 676.40 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 676.40 Tm (Select Sign in.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 660.30 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 660.30 Tm (If the password is hard to read while typing, use the eye button beside the password field to) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 647.20 Tm (show it briefly. Select it again to hide the password.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 630.90 Tm (The website checks that both fields are filled in before signing in. It does not show a) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 617.70 Tm (self-service password reset link. If you have forgotten your password, contact the business owner) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 604.50 Tm (or administrator.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 579.50 Tm (Create the initial owner account) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 564.30 Tm (Use Sign up only when setting up the first account for a new business.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 548.30 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 548.30 Tm (On the sign-in page, select Sign up.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 532.20 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 532.20 Tm (Enter a Username.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 516.10 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 516.10 Tm (Enter a Password with at least 8 characters. The strength indicator gives a guide; the password) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 503.00 Tm (must also match the confirmation.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 486.90 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 486.90 Tm (Re-enter the same password in Confirm password.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 470.80 Tm (5.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 470.80 Tm (Select Create account.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 454.50 Tm (Public sign-up creates an Owner account. For an existing business, ask the owner to arrange an) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 441.30 Tm (account instead of creating an extra business account.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 416.30 Tm (Sign out) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 401.30 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 401.30 Tm (Open the account menu at the top right.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 385.20 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 385.20 Tm (Select Sign out.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 368.90 Tm (If the website says your session has expired, sign in again. If your business data does not load) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 355.70 Tm (after signing in, see Common problems near the end of this guide.) Tj ET
+BT /F2 8.5 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 811.00 Tm (OWNV!BE) Tj ET
+BT /F1 7.4 Tf 0.400 0.450 0.510 rg 1 0 0 1 420.00 811.00 Tm (POSTER BUSINESS MANAGEMENT) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 798 m 540 798 l S
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 489.60 14.00 Tm (Page 4 of 18) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 15 0 R >>
+endobj
+15 0 obj
+<< /Length 5285 >>
+stream
+0.770 0.180 0.160 rg 0 836 595 6 re f
+0.770 0.180 0.160 rg 55 750 4 32 re f
+BT /F2 18.2 Tf 0.100 0.140 0.200 rg 1 0 0 1 71.00 749.80 Tm (3. Find your way around) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 723.60 Tm (Main navigation) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 708.40 Tm (The main menu is on the left side of the screen. On a phone, open it with the menu button. Choose a) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 695.20 Tm (page by name:) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 679.20 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 679.20 Tm (Overview - a quick view of sales, profit, stock, and popular designs.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 664.10 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 664.10 Tm (Sales - search and review completed or cancelled sales.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 649.00 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 649.00 Tm (Home Delivery - manage customer delivery requests and their progress.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 633.90 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 633.90 Tm (Inventory - manage designs, sale prices, and available stock.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 618.80 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 618.80 Tm (Expenses - record and review shop spending.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 603.70 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 603.70 Tm (Daily Summary - review one day's closing figures and the last 14 days.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 588.60 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 588.60 Tm (Settings - business details, discounts, appearance, preferences, and backup actions.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 573.30 Tm (The menu groups sales and delivery under Shop floor, and stock, expenses, and Daily Summary under) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 560.10 Tm (Back office. Settings is at the bottom of the menu.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 535.10 Tm (Top bar and shortcuts) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 520.10 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 520.10 Tm (Search... opens the command search. On a computer, press Ctrl+K \(or Command+K on a Mac\). Search) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 507.00 Tm (for a page, design, sale, or customer, or choose New Sale or New Home Delivery Order.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 491.90 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 491.90 Tm (Home Delivery opens the delivery page and starts a new order.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 476.80 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 476.80 Tm (New Sale opens the sales entry page.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 461.70 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 461.70 Tm (Account menu shows the signed-in account. It includes a theme shortcut, Shop settings, Export) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 448.60 Tm (backup, and Sign out.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 433.50 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 433.50 Tm (The sidebar can be collapsed to make more room for a page. Select the expand button to show it) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 420.40 Tm (again.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 405.30 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 405.30 Tm (On a phone, the bottom action bar provides shortcuts for New Sale and Home Delivery.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 381.20 Tm (Move between tasks) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 366.20 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 366.20 Tm (Use the left menu to move to a different area.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 350.10 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 350.10 Tm (Use the page's own buttons to open a form or record.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 334.00 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 334.00 Tm (Use Close or Cancel to leave a form without saving.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 317.90 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 317.90 Tm (Use the browser's Back button only when you intend to return to the previous page; unsaved form) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 304.80 Tm (entries may be lost.) Tj ET
+BT /F2 8.5 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 811.00 Tm (OWNV!BE) Tj ET
+BT /F1 7.4 Tf 0.400 0.450 0.510 rg 1 0 0 1 420.00 811.00 Tm (POSTER BUSINESS MANAGEMENT) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 798 m 540 798 l S
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 489.60 14.00 Tm (Page 5 of 18) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 17 0 R >>
+endobj
+17 0 obj
+<< /Length 3485 >>
+stream
+0.770 0.180 0.160 rg 0 836 595 6 re f
+0.770 0.180 0.160 rg 55 750 4 32 re f
+BT /F2 18.2 Tf 0.100 0.140 0.200 rg 1 0 0 1 71.00 749.80 Tm (4. Overview dashboard) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 732.40 Tm (The Overview page gives a quick picture of the shop. It does not replace the detailed Sales,) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 719.20 Tm (Inventory, or Daily Summary pages.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 694.20 Tm (Read the main figures) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 679.20 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 679.20 Tm (Net revenue is the money collected from sales after discounts.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 664.10 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 664.10 Tm (Operating profit subtracts the cost of sold posters and recorded operating expenses from net) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 651.00 Tm (sales.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 635.90 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 635.90 Tm (Posters in stock shows available copies.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 620.80 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 620.80 Tm (Posters sold shows copies sold for the selected period.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 605.70 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 605.70 Tm (Period comparisons show how the current period compares with the previous period of the same) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 592.60 Tm (length.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 568.50 Tm (Change the chart period) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 553.50 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 553.50 Tm (Find the Sales chart.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 537.40 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 537.40 Tm (Open its period menu.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 521.30 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 521.30 Tm (Choose Today, 7 days, 30 days, or 90 days.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 505.20 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 505.20 Tm (Review the chart and the best-seller list for the same period.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 488.90 Tm (The page also highlights best-selling designs and designs at or below the low-stock alert. Select) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 475.70 Tm (Inventory in the main menu to manage any design that needs attention.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 459.50 Tm (The compact break-even indicator in the side menu compares the shop's progress with the monthly) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 446.30 Tm (break-even amount set in Settings.) Tj ET
+BT /F2 8.5 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 811.00 Tm (OWNV!BE) Tj ET
+BT /F1 7.4 Tf 0.400 0.450 0.510 rg 1 0 0 1 420.00 811.00 Tm (POSTER BUSINESS MANAGEMENT) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 798 m 540 798 l S
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 489.60 14.00 Tm (Page 6 of 18) Tj ET
+endstream
+endobj
+18 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 19 0 R >>
+endobj
+19 0 obj
+<< /Length 6951 >>
+stream
+0.770 0.180 0.160 rg 0 836 595 6 re f
+0.770 0.180 0.160 rg 55 750 4 32 re f
+BT /F2 18.2 Tf 0.100 0.140 0.200 rg 1 0 0 1 71.00 749.80 Tm (5. Inventory: manage designs and stock) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 732.40 Tm (Inventory is the list of poster designs the business can sell. Available copies are calculated from) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 719.20 Tm (recorded print batches, sales, and damaged stock.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 694.20 Tm (Find a design) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 679.20 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 679.20 Tm (Open Inventory.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 663.10 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 663.10 Tm (Search by design ID, name, or category.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 647.00 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 647.00 Tm (Use the category menu or stock tabs to narrow the list.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 630.90 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 630.90 Tm (Choose a column heading to sort the list by design, price, stock, or stock value.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 614.80 Tm (5.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 614.80 Tm (Use the status tabs: All, In stock, Low stock, Sold out, Damaged, or Archived.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 598.50 Tm (The summary at the top shows design count, stock value, and damaged copies. A design's stock value) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 585.30 Tm (is an estimate based on the recorded printing costs.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 560.30 Tm (Add a design) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 545.30 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 545.30 Tm (Select Add design.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 529.20 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 529.20 Tm (Enter a unique Design ID and a design name.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 513.10 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 513.10 Tm (Choose an existing category or choose the option to create a new category.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 497.00 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 497.00 Tm (Enter the selling price.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 480.90 Tm (5.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 480.90 Tm (Enter the opening copy count, print cost per copy, and sleeve cost per copy.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 464.80 Tm (6.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 464.80 Tm (Add notes or rights information if useful.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 448.70 Tm (7.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 448.70 Tm (Select Add design.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 432.40 Tm (A new design also creates its first stock batch. The design ID can be up to 12 characters. Names) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 419.20 Tm (and IDs must not duplicate an existing design. The opening copy count must be a whole number of at) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 406.00 Tm (least 1.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 381.00 Tm (Edit a design) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 366.00 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 366.00 Tm (Find the design and open its actions menu.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 349.90 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 349.90 Tm (Select Edit design.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 333.80 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 333.80 Tm (Update its name, category, price, notes, or rights information.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 317.70 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 317.70 Tm (Select Save changes.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 301.40 Tm (The design ID and past print-batch costs are kept as recorded. Editing a design does not add stock.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 276.40 Tm (Add printed copies) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 261.40 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 261.40 Tm (Find the design and open its actions menu.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 245.30 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 245.30 Tm (Select Add stock.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 229.20 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 229.20 Tm (Confirm the design, then enter copies, print cost per copy, sleeve cost per copy, and print) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 216.10 Tm (date.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 200.00 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 200.00 Tm (Add an optional note about the batch.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 183.90 Tm (5.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 183.90 Tm (Review the batch value and select Add batch.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 167.60 Tm (Each new batch is recorded separately, so earlier printing costs remain in the history.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 142.60 Tm (Record damaged copies) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 127.60 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 127.60 Tm (Open the design's actions menu and select Log damage.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 111.50 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 111.50 Tm (Enter the number of damaged copies.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 95.40 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 95.40 Tm (Choose the reason: Misprint / handling, Transit damage, Water / weather damage, Customer return) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 82.30 Tm (- unusable, or Display wear and tear.) Tj ET
+BT /F2 8.5 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 811.00 Tm (OWNV!BE) Tj ET
+BT /F1 7.4 Tf 0.400 0.450 0.510 rg 1 0 0 1 420.00 811.00 Tm (POSTER BUSINESS MANAGEMENT) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 798 m 540 798 l S
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 489.60 14.00 Tm (Page 7 of 18) Tj ET
+endstream
+endobj
+20 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 21 0 R >>
+endobj
+21 0 obj
+<< /Length 3687 >>
+stream
+0.770 0.180 0.160 rg 0 836 595 6 re f
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 758.60 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 758.60 Tm (Select Log damage.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 742.30 Tm (Damaged copies are removed from sellable stock and remain in the stock records. If the wrong number) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 729.10 Tm (or reason is entered, ask the owner how corrections should be handled.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 704.10 Tm (Archive or restore a design) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 689.10 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 689.10 Tm (Open the design's actions menu.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 673.00 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 673.00 Tm (Select Archive design to hide it from normal selling.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 656.90 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 656.90 Tm (To bring it back, choose Archived in the status tabs, open its actions menu, and select Restore) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 643.80 Tm (design.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 627.50 Tm (Archived designs remain in the business history. They are not erased. Use archive when a design) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 614.30 Tm (should no longer be offered for sale.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 589.30 Tm (Import and export inventory files) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 574.10 Tm (The Inventory page has separate export and import menus:) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 558.10 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 558.10 Tm (Design CSV exports design details.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 543.00 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 543.00 Tm (Stock CSV exports print batches or the current stock snapshot.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 527.90 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 527.90 Tm (Damage CSV exports a damage summary.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 512.80 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 512.80 Tm (The import menu accepts design, stock-batch, and damaged-stock spreadsheet files.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 497.50 Tm (Use the page's template for the type of file you are importing. Keep the column headings, use) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 484.30 Tm (design IDs that already exist for stock and damage imports, and check the file before importing.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 471.10 Tm (Design imports include design ID, name, category, price, opening copies, print and sleeve costs,) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 457.90 Tm (minimum stock, notes, and rights. Importing stock adds a new batch; importing damage reduces) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 444.70 Tm (available stock.) Tj ET
+BT /F2 8.5 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 811.00 Tm (OWNV!BE) Tj ET
+BT /F1 7.4 Tf 0.400 0.450 0.510 rg 1 0 0 1 420.00 811.00 Tm (POSTER BUSINESS MANAGEMENT) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 798 m 540 798 l S
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 489.60 14.00 Tm (Page 8 of 18) Tj ET
+endstream
+endobj
+22 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 23 0 R >>
+endobj
+23 0 obj
+<< /Length 4517 >>
+stream
+0.770 0.180 0.160 rg 0 836 595 6 re f
+0.770 0.180 0.160 rg 55 750 4 32 re f
+BT /F2 18.2 Tf 0.100 0.140 0.200 rg 1 0 0 1 71.00 749.80 Tm (6. Record a sale) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 732.40 Tm (A sale should be entered when the customer has paid and the posters have been handed over.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 707.40 Tm (Create a sale) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 692.40 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 692.40 Tm (Select New Sale from the top bar, phone action bar, command search, or Sales page.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 676.30 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 676.30 Tm (Search the poster catalogue by name or design ID. Use a category tab if that helps.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 660.20 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 660.20 Tm (Select the plus button on each design to add one copy.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 644.10 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 644.10 Tm (Use the plus and minus buttons to change the quantity. Use Remove to take a design out of the) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 631.00 Tm (bill. Use Clear to empty the whole unsaved bill.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 614.90 Tm (5.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 614.90 Tm (Check the stock count beside each design. The app will not let the bill exceed available stock.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 598.80 Tm (6.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 598.80 Tm (Review any poster offers. If eligible, use Apply or Remove to include or dismiss an offer.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 582.70 Tm (7.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 582.70 Tm (Choose Cash, UPI, or Other as the payment method.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 566.60 Tm (8.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 566.60 Tm (Add an optional note.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 550.50 Tm (9.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 550.50 Tm (Check the amount shown under Customer pays, then select Complete sale.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 534.20 Tm (The sale is recorded in Sales, the stock is reduced, and the totals update. Do not select Complete) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 521.00 Tm (sale twice. If the screen is slow or shows an error, check Sales for the sale reference before) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 507.80 Tm (trying again.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 482.80 Tm (Import sale lines from a spreadsheet) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 467.60 Tm (On the New Sale page, choose Fill sale from CSV. The file uses Design ID and Quantity. The imported) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 454.40 Tm (quantities are added to the current unsaved bill; they are not saved until you review the bill and) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 441.20 Tm (select Complete sale. If a design is unavailable or there are not enough copies, correct the file) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 428.00 Tm (or reduce the quantity.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 403.00 Tm (Understand offers and totals) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 387.80 Tm (The checkout shows selected posters, free posters, original sale amount, discount, and the final) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 374.60 Tm (amount to collect. Open Profit details to see inventory cost and gross profit. Offers may be) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 361.40 Tm (preselected when the order qualifies; review the final amount before completing the sale.) Tj ET
+BT /F2 8.5 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 811.00 Tm (OWNV!BE) Tj ET
+BT /F1 7.4 Tf 0.400 0.450 0.510 rg 1 0 0 1 420.00 811.00 Tm (POSTER BUSINESS MANAGEMENT) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 798 m 540 798 l S
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 489.60 14.00 Tm (Page 9 of 18) Tj ET
+endstream
+endobj
+24 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 25 0 R >>
+endobj
+25 0 obj
+<< /Length 3567 >>
+stream
+0.770 0.180 0.160 rg 0 836 595 6 re f
+0.770 0.180 0.160 rg 55 750 4 32 re f
+BT /F2 18.2 Tf 0.100 0.140 0.200 rg 1 0 0 1 71.00 749.80 Tm (7. Sales history) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 723.60 Tm (Search and filter sales) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 708.60 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 708.60 Tm (Open Sales.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 692.50 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 692.50 Tm (Search by sale reference, design, or note.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 676.40 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 676.40 Tm (Set the date range to Today, Last 7 days, Last 30 days, This month, or All time.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 660.30 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 660.30 Tm (Filter by payment method \(Cash, UPI, Other\) or status \(Completed, Cancelled\).) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 644.20 Tm (5.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 644.20 Tm (Select the eye/view button on a row to open sale details.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 628.10 Tm (6.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 628.10 Tm (If more than 40 matching rows are found, select Show more to display the rest.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 612.00 Tm (7.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 612.00 Tm (Select Export CSV to download the sales that match the current filters.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 595.70 Tm (The summary at the top shows this month's net sales and transaction count. A sale's details include) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 582.50 Tm (the designs and quantities, original bill, discount, amount collected, payment method, and status.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 557.50 Tm (Cancel a sale) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 542.30 Tm (A completed sale cannot be deleted from the log. If it was entered by mistake:) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 526.30 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 526.30 Tm (Open the sale details.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 510.20 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 510.20 Tm (Select Cancel sale.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 494.10 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 494.10 Tm (Add an optional reason.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 478.00 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 478.00 Tm (Select Confirm cancel.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 461.70 Tm (The sale remains in history as Cancelled and its stock is restored. Cancelled sales are not counted) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 448.50 Tm (as revenue. Check the sale details before confirming.) Tj ET
+BT /F2 8.5 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 811.00 Tm (OWNV!BE) Tj ET
+BT /F1 7.4 Tf 0.400 0.450 0.510 rg 1 0 0 1 420.00 811.00 Tm (POSTER BUSINESS MANAGEMENT) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 798 m 540 798 l S
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 485.40 14.00 Tm (Page 10 of 18) Tj ET
+endstream
+endobj
+26 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 27 0 R >>
+endobj
+27 0 obj
+<< /Length 6479 >>
+stream
+0.770 0.180 0.160 rg 0 836 595 6 re f
+0.770 0.180 0.160 rg 55 750 4 32 re f
+BT /F2 18.2 Tf 0.100 0.140 0.200 rg 1 0 0 1 71.00 749.80 Tm (8. Home Delivery) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 732.40 Tm (Home Delivery keeps customer requests separate from completed sales. Creating an order does not) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 719.20 Tm (reduce stock or count as a sale. The sale is created when the order is marked Delivered.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 694.20 Tm (Add a delivery order) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 679.20 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 679.20 Tm (Open Home Delivery and select New order.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 663.10 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 663.10 Tm (Enter the customer's full name, mobile number, and delivery address. These fields are required.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 647.00 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 647.00 Tm (Add area/locality, PIN code, and city where known. The form checks the name, phone, address, and) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 633.90 Tm (PIN code and highlights anything that needs correction.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 617.80 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 617.80 Tm (Add at least one design and set each quantity. Use Add design to add another line; use the) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 604.70 Tm (minus, plus, and remove controls to adjust the list.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 588.60 Tm (5.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 588.60 Tm (Review eligible offers and the payable amount.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 572.50 Tm (6.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 572.50 Tm (Choose Cash, UPI, or Other.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 556.40 Tm (7.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 556.40 Tm (Choose Paid in advance or Due on delivery.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 540.30 Tm (8.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 540.30 Tm (Change the payable amount only if the agreed order amount differs.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 524.20 Tm (9.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 524.20 Tm (Add an optional delivery note, such as a request to call first.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 508.10 Tm (10.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 508.10 Tm (Select Save order.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 483.00 Tm (Find and review an order) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 467.80 Tm (Use the tabs to view the Action queue \(Request Received and Waiting for Stock\), Out for Delivery,) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 454.60 Tm (Delivered, Not Delivered, or All orders. Search by customer, phone, PIN, or design. Select an order) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 441.40 Tm (card to see contact and delivery details, items, payment details, and the order's status history.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 416.40 Tm (Update delivery progress) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 401.40 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 401.40 Tm (Request Received: Select Out for delivery if all items are in stock. If stock is short, select) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 388.30 Tm (Waiting for stock. You can also cancel the order.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 373.20 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 373.20 Tm (Waiting for Stock: Once stock is available, select Out for delivery. You can cancel the order.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 358.10 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 358.10 Tm (Out for Delivery: Select Delivered - complete sale when it reaches the customer. This records the) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 345.00 Tm (sale and reduces stock. If delivery fails, select Not delivered.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 329.90 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 329.90 Tm (Not Delivered: Select Retry delivery to put it back out for delivery, or cancel the order.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 314.80 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 314.80 Tm (Delivered: The details show the linked sale. Open it from there to view the sale record.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 299.70 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 299.70 Tm (Cancelled: The order stays in history and is not counted as a sale or stock movement.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 284.40 Tm (The order screen provides status actions, not an edit or delete control. To correct customer or) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 271.20 Tm (item details, ask the owner how the business wants the order handled.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 246.20 Tm (Import delivery orders) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 231.00 Tm (Choose the CSV import on Home Delivery and use its template. Each row contains an order group,) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 217.80 Tm (customer details, design ID, quantity, payment information, expected date, and note. Use the same) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 204.60 Tm (order group for design lines that belong to one customer order. Review the imported orders in the) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 191.40 Tm (Action queue.) Tj ET
+BT /F2 8.5 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 811.00 Tm (OWNV!BE) Tj ET
+BT /F1 7.4 Tf 0.400 0.450 0.510 rg 1 0 0 1 420.00 811.00 Tm (POSTER BUSINESS MANAGEMENT) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 798 m 540 798 l S
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 485.40 14.00 Tm (Page 11 of 18) Tj ET
+endstream
+endobj
+28 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 29 0 R >>
+endobj
+29 0 obj
+<< /Length 4868 >>
+stream
+0.770 0.180 0.160 rg 0 836 595 6 re f
+0.770 0.180 0.160 rg 55 750 4 32 re f
+BT /F2 18.2 Tf 0.100 0.140 0.200 rg 1 0 0 1 71.00 749.80 Tm (9. Expenses) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 732.40 Tm (Expenses are shop costs such as travel, rent, or supplies. Printing and sleeve costs for posters) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 719.20 Tm (are recorded in Inventory stock batches; do not enter the same printing cost again as an expense.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 694.20 Tm (Add an expense) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 679.20 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 679.20 Tm (Open Expenses and select Add expense.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 663.10 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 663.10 Tm (Choose a date \(today or earlier\), enter an amount greater than zero, and choose a category.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 647.00 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 647.00 Tm (To add a category, choose the new-category option and type its name. The category list also has) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 633.90 Tm (a remove icon; removing a category takes it out of the choices for new expenses but does not) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 620.80 Tm (erase existing expense records.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 604.70 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 604.70 Tm (Add an optional description.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 588.60 Tm (5.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 588.60 Tm (Choose the payment mode: Cash, UPI, Card, or Bank.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 572.50 Tm (6.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 572.50 Tm (Choose One-time or Recurring.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 556.40 Tm (7.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 556.40 Tm (Add an optional receipt reference or note. This is a text field; the page does not upload) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 543.30 Tm (receipt images.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 527.20 Tm (8.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 527.20 Tm (Select Add expense.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 510.90 Tm (The monthly summary and Daily Summary update from the saved expense.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 485.90 Tm (Find, edit, or delete an expense) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 470.90 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 470.90 Tm (Search by description, category, or note.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 454.80 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 454.80 Tm (Filter by category, payment mode, or One-time/Recurring type.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 438.70 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 438.70 Tm (Select the pencil/edit button to change an expense, then select Save changes.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 422.60 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 422.60 Tm (Select the trash/delete button to remove one. Read the confirmation and select Delete expense) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 409.50 Tm (only if you are sure.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 393.20 Tm (Deleting an expense cannot be undone from the page. Daily totals are recalculated.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 368.20 Tm (Import and export expense files) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 353.00 Tm (Choose the CSV import or export on Expenses. Use the template headings Date, Category, Description,) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 339.80 Tm (Amount, Mode, Type, and Note. Amount must be greater than zero; the payment mode must be Cash, UPI,) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 326.60 Tm (Card, or Bank; the type must be One-time or Recurring. Export CSV downloads the currently filtered) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 313.40 Tm (list.) Tj ET
+BT /F2 8.5 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 811.00 Tm (OWNV!BE) Tj ET
+BT /F1 7.4 Tf 0.400 0.450 0.510 rg 1 0 0 1 420.00 811.00 Tm (POSTER BUSINESS MANAGEMENT) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 798 m 540 798 l S
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 485.40 14.00 Tm (Page 12 of 18) Tj ET
+endstream
+endobj
+30 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 31 0 R >>
+endobj
+31 0 obj
+<< /Length 3230 >>
+stream
+0.770 0.180 0.160 rg 0 836 595 6 re f
+0.770 0.180 0.160 rg 55 750 4 32 re f
+BT /F2 18.2 Tf 0.100 0.140 0.200 rg 1 0 0 1 71.00 749.80 Tm (10. Daily Summary) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 732.40 Tm (Daily Summary is the closing view for one selected day. It is calculated from the Sales and) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 719.20 Tm (Expenses records, so enter each item once in its own page.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 694.20 Tm (Review a day) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 679.20 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 679.20 Tm (Open Daily Summary.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 663.10 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 663.10 Tm (Choose Today or Yesterday, or use the date picker to choose a date in the past.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 647.00 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 647.00 Tm (Review transactions, posters sold, and net collected.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 630.90 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 630.90 Tm (Review gross sales, discounts, cost of goods sold, operating expenses, gross profit, and) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 617.80 Tm (operating profit.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 601.70 Tm (5.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 601.70 Tm (Check the payment breakdown for Cash, UPI, and Other.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 585.60 Tm (6.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 585.60 Tm (Compare operating profit with the previous day when that comparison appears.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 569.30 Tm (Gross profit subtracts poster costs from sales. Operating profit also subtracts recorded expenses.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 544.30 Tm (Review recent days and export) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 529.30 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 529.30 Tm (Select a date in the Last 14 days list to open its closing figures.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 514.20 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 514.20 Tm (The bottom row shows the combined 14-day totals.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 499.10 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 499.10 Tm (Select Export to download a spreadsheet file for the last 14 days.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 483.80 Tm (A day with no sales or expenses shows No activity this day.) Tj ET
+BT /F2 8.5 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 811.00 Tm (OWNV!BE) Tj ET
+BT /F1 7.4 Tf 0.400 0.450 0.510 rg 1 0 0 1 420.00 811.00 Tm (POSTER BUSINESS MANAGEMENT) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 798 m 540 798 l S
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 485.40 14.00 Tm (Page 13 of 18) Tj ET
+endstream
+endobj
+32 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 33 0 R >>
+endobj
+33 0 obj
+<< /Length 4380 >>
+stream
+0.770 0.180 0.160 rg 0 836 595 6 re f
+0.770 0.180 0.160 rg 55 750 4 32 re f
+BT /F2 18.2 Tf 0.100 0.140 0.200 rg 1 0 0 1 71.00 749.80 Tm (11. Settings) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 732.40 Tm (Open Settings from the left menu or the account menu.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 707.40 Tm (Business profile) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 692.40 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 692.40 Tm (Enter the business name. It saves when you leave the field or press Enter.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 677.30 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 677.30 Tm (Update the owner name, mobile number, and stall address.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 662.20 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 662.20 Tm (Currency is fixed to INR \(Indian Rupee\).) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 638.10 Tm (Shop preferences) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 623.10 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 623.10 Tm (Default price: used as the starting price when adding a design.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 608.00 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 608.00 Tm (Low-stock alert at: the stock level that marks a design as low.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 592.90 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 592.90 Tm (Monthly break-even: used for the progress indicator in the side menu.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 577.80 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 577.80 Tm (Default payment at till: the starting choice on New Sale.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 562.50 Tm (These settings are saved as you change them. If a value does not appear to save, wait for the) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 549.30 Tm (message and try again.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 524.30 Tm (Appearance) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 509.10 Tm (Choose Light, Dark, or System. System follows the appearance set on your device. Your choice is) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 495.90 Tm (saved automatically.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 470.90 Tm (Discount rules) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 455.90 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 455.90 Tm (Choose Amount off or Buy posters, get free.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 439.80 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 439.80 Tm (Enter the minimum paid poster quantity.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 423.70 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 423.70 Tm (For Amount off, enter a discount amount greater than zero. For a free-poster rule, enter a whole) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 410.60 Tm (number of free posters.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 394.50 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 394.50 Tm (Select Add rule.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 378.40 Tm (5.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 378.40 Tm (Use Pause or Enable to turn a rule off or on.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 362.30 Tm (6.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 362.30 Tm (Use Remove to delete a rule.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 346.00 Tm (Enabled rules may appear at New Sale and Home Delivery checkout. Review the offer and the final) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 332.80 Tm (amount before completing an order.) Tj ET
+BT /F2 8.5 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 811.00 Tm (OWNV!BE) Tj ET
+BT /F1 7.4 Tf 0.400 0.450 0.510 rg 1 0 0 1 420.00 811.00 Tm (POSTER BUSINESS MANAGEMENT) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 798 m 540 798 l S
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 485.40 14.00 Tm (Page 14 of 18) Tj ET
+endstream
+endobj
+34 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 35 0 R >>
+endobj
+35 0 obj
+<< /Length 3310 >>
+stream
+0.770 0.180 0.160 rg 0 836 595 6 re f
+0.770 0.180 0.160 rg 55 750 4 32 re f
+BT /F2 18.2 Tf 0.100 0.140 0.200 rg 1 0 0 1 71.00 749.80 Tm (12. Backups and demo data) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 723.60 Tm (Download a backup) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 708.60 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 708.60 Tm (Open Settings and find Data & backup, or open the account menu and choose Export backup.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 692.50 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 692.50 Tm (Save the downloaded backup file in a safe business location.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 676.40 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 676.40 Tm (Keep it private because it contains business records.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 660.10 Tm (The backup is a file for restoring OwnV!be data. It is not a spreadsheet to edit by hand.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 635.10 Tm (Restore a backup) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 620.10 Tm (1.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 620.10 Tm (Before restoring, download a backup of the current business data.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 604.00 Tm (2.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 604.00 Tm (In Settings, select Restore backup.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 587.90 Tm (3.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 587.90 Tm (Choose a valid OwnV!be backup file.) Tj ET
+BT /F2 9.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 571.80 Tm (4.) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 77.00 571.80 Tm (Wait for the confirmation and check that the records are present.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 555.50 Tm (Restoring replaces the current business records with the records in the selected backup. Do not) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 542.30 Tm (restore an unfamiliar file. If the file is rejected, ask the owner for a current backup.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 517.30 Tm (Reset demo data) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 502.10 Tm (Reset demo data is for restoring sample/test information. It is not a way to clear one record. The) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 488.90 Tm (confirmation warns that existing real entries will be replaced with demo data. Do not select Yes,) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 475.70 Tm (reset everything for a live business unless the owner has confirmed this is intended. This action) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 462.50 Tm (may be unavailable in a live account.) Tj ET
+BT /F2 8.5 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 811.00 Tm (OWNV!BE) Tj ET
+BT /F1 7.4 Tf 0.400 0.450 0.510 rg 1 0 0 1 420.00 811.00 Tm (POSTER BUSINESS MANAGEMENT) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 798 m 540 798 l S
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 485.40 14.00 Tm (Page 15 of 18) Tj ET
+endstream
+endobj
+36 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 37 0 R >>
+endobj
+37 0 obj
+<< /Length 1401 >>
+stream
+0.770 0.180 0.160 rg 0 836 595 6 re f
+0.770 0.180 0.160 rg 55 750 4 32 re f
+BT /F2 18.2 Tf 0.100 0.140 0.200 rg 1 0 0 1 71.00 749.80 Tm (13. Roles and access) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 732.40 Tm (The website recognizes Owner and Staff accounts. Public sign-up creates the first Owner account.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 719.20 Tm (For an existing business, the Owner arranges accounts for team members.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 703.00 Tm (The website does not include a team-member management page. Some actions, including changing shop) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 689.80 Tm (settings, discount rules, categories, or backup data, may require Owner access. If you see a) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 676.60 Tm (permission message, ask the Owner to complete the action. Do not repeatedly submit the same change.) Tj ET
+BT /F2 8.5 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 811.00 Tm (OWNV!BE) Tj ET
+BT /F1 7.4 Tf 0.400 0.450 0.510 rg 1 0 0 1 420.00 811.00 Tm (POSTER BUSINESS MANAGEMENT) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 798 m 540 798 l S
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 485.40 14.00 Tm (Page 16 of 18) Tj ET
+endstream
+endobj
+38 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 39 0 R >>
+endobj
+39 0 obj
+<< /Length 4446 >>
+stream
+0.770 0.180 0.160 rg 0 836 595 6 re f
+0.770 0.180 0.160 rg 55 750 4 32 re f
+BT /F2 18.2 Tf 0.100 0.140 0.200 rg 1 0 0 1 71.00 749.80 Tm (14. Common problems) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 723.60 Tm ("Invalid username or password") Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 708.40 Tm (Check that the username is spelled correctly and enter the password again. The sign-in page has no) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 695.20 Tm (password-reset link. If you still cannot sign in, contact the Owner.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 670.20 Tm ("Session expired") Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 655.00 Tm (Return to sign-in and sign in again. Your saved business data is stored separately from your) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 641.80 Tm (current sign-in session.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 616.80 Tm ("Could not load your data") Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 601.60 Tm (Select Retry once. If the message remains, check that your internet connection works and contact) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 588.40 Tm (the Owner. Do not create duplicate records while the page is unable to load.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 563.40 Tm ("Could not save" or a highlighted form field) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 548.20 Tm (Read the message and correct the highlighted field. Common reasons include a missing required name,) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 535.00 Tm (an invalid phone or PIN, an amount of zero, a future expense date, or not enough stock. If the) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 521.80 Tm (warning is about permission, ask the Owner.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 496.80 Tm (A sale or order is slow to save) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 481.60 Tm (Wait for the success or error message. Before submitting again, check Sales or Home Delivery for) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 468.40 Tm (the record. This helps avoid entering the same sale or order twice.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 443.40 Tm ("Not enough stock" or "Out of stock") Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 428.20 Tm (Reduce the quantity in the sale or order, or record a new print batch in Inventory first. A home) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 415.00 Tm (delivery order that cannot be filled can stay in Waiting for Stock.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 390.00 Tm (A CSV file is rejected) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 374.80 Tm (Use the template for the correct page and keep its column headings. Check that dates, amounts,) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 361.60 Tm (categories, design IDs, quantities, and payment names are valid. Fix the file and import it again.) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 348.40 Tm (Do not import the same file twice unless you have checked whether the first import succeeded.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 323.40 Tm (A backup file is rejected) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 308.20 Tm (Choose a backup exported by OwnV!be. Make a fresh backup before attempting a restore, then ask the) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 295.00 Tm (Owner if the file still will not load.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 270.00 Tm (A button is missing or blocked) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 254.80 Tm (Some actions require Owner access. On a phone, open the menu or account menu to find the same pages) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 241.60 Tm (and actions. If an action still does not appear, ask the Owner.) Tj ET
+BT /F2 8.5 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 811.00 Tm (OWNV!BE) Tj ET
+BT /F1 7.4 Tf 0.400 0.450 0.510 rg 1 0 0 1 420.00 811.00 Tm (POSTER BUSINESS MANAGEMENT) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 798 m 540 798 l S
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 485.40 14.00 Tm (Page 17 of 18) Tj ET
+endstream
+endobj
+40 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 41 0 R >>
+endobj
+41 0 obj
+<< /Length 3793 >>
+stream
+0.770 0.180 0.160 rg 0 836 595 6 re f
+0.770 0.180 0.160 rg 55 750 4 32 re f
+BT /F2 18.2 Tf 0.100 0.140 0.200 rg 1 0 0 1 71.00 749.80 Tm (15. Common tasks at a glance) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 732.60 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 732.60 Tm (Record a counter sale: New Sale > add designs and quantities > choose payment > Complete sale.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 717.50 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 717.50 Tm (Check a sale: Sales > search or filter > select the view button.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 702.40 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 702.40 Tm (Correct a sale: Sales > open sale > Cancel sale > Confirm cancel. The history stays and stock) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 689.30 Tm (returns.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 674.20 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 674.20 Tm (Add a poster design: Inventory > Add design > complete details and opening stock > Add design.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 659.10 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 659.10 Tm (Restock a design: Inventory > design actions > Add stock > enter batch details > Save.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 644.00 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 644.00 Tm (Log damaged posters: Inventory > design actions > Log damage > choose copies and reason > Log) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 630.90 Tm (damage.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 615.80 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 615.80 Tm (Start a delivery: Home Delivery > New order > enter customer and items > Save order.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 600.70 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 600.70 Tm (Complete delivery: Open the order > Out for Delivery > Delivered - complete sale.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 585.60 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 585.60 Tm (Enter shop spending: Expenses > Add expense > complete amount, category, and payment > Add) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 572.50 Tm (expense.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 557.40 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 557.40 Tm (Close the day: Daily Summary > choose date > review totals and payment breakdown.) Tj ET
+BT /F2 10 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 542.30 Tm (-) Tj ET
+BT /F1 9.4 Tf 0.230 0.270 0.330 rg 1 0 0 1 70.00 542.30 Tm (Download a business copy: Settings > Data & backup > Download backup.) Tj ET
+BT /F2 12.4 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 518.20 Tm (Keep records accurate) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 503.00 Tm (Enter each sale, delivery completion, stock batch, damaged copy, and expense once. Check the date,) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 489.80 Tm (design, quantity, amount, and payment choice before saving. Take a backup regularly and keep it) Tj ET
+BT /F1 9.6 Tf 0.230 0.270 0.330 rg 1 0 0 1 55.00 476.60 Tm (somewhere the business owner can access.) Tj ET
+BT /F2 8.5 Tf 0.770 0.180 0.160 rg 1 0 0 1 55.00 811.00 Tm (OWNV!BE) Tj ET
+BT /F1 7.4 Tf 0.400 0.450 0.510 rg 1 0 0 1 420.00 811.00 Tm (POSTER BUSINESS MANAGEMENT) Tj ET
+0.830 0.850 0.870 RG 0.6 w 55 798 m 540 798 l S
+0.830 0.850 0.870 RG 0.6 w 55 31 m 540 31 l S
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 55.00 14.00 Tm (OwnV!be | Business user guide) Tj ET
+BT /F1 7.8 Tf 0.400 0.450 0.510 rg 1 0 0 1 485.40 14.00 Tm (Page 18 of 18) Tj ET
+endstream
+endobj
+42 0 obj
+<< /Title (OwnVbe User Manual) /Author (OwnV!be) /Creator (OwnV!be user manual) >>
+endobj
+xref
+0 43
+0000000000 65535 f 
+0000000024 00000 n 
+0000000073 00000 n 
+0000000249 00000 n 
+0000000346 00000 n 
+0000000448 00000 n 
+0000000553 00000 n 
+0000000699 00000 n 
+0000001802 00000 n 
+0000001948 00000 n 
+0000005834 00000 n 
+0000005982 00000 n 
+0000009945 00000 n 
+0000010093 00000 n 
+0000014383 00000 n 
+0000014531 00000 n 
+0000019868 00000 n 
+0000020016 00000 n 
+0000023553 00000 n 
+0000023701 00000 n 
+0000030704 00000 n 
+0000030852 00000 n 
+0000034591 00000 n 
+0000034739 00000 n 
+0000039308 00000 n 
+0000039456 00000 n 
+0000043075 00000 n 
+0000043223 00000 n 
+0000049754 00000 n 
+0000049902 00000 n 
+0000054822 00000 n 
+0000054970 00000 n 
+0000058252 00000 n 
+0000058400 00000 n 
+0000062832 00000 n 
+0000062980 00000 n 
+0000066342 00000 n 
+0000066490 00000 n 
+0000067943 00000 n 
+0000068091 00000 n 
+0000072589 00000 n 
+0000072737 00000 n 
+0000076582 00000 n 
+trailer
+<< /Size 43 /Root 1 0 R /Info 42 0 R >>
+startxref
+76681
+%%EOF

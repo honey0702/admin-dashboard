@@ -17,12 +17,12 @@ from expenses.models import Expense, ExpenseCategory
 from delivery.models import Order, OrderItem, OrderStatusHistory
 
 
-def dump_state():
+def dump_state(*, include_bootstrap=False):
     profile = ShopProfile.load()
     categories = list(Category.objects.filter(is_active=True).values_list('name', flat=True))
     designs = []
     for d in Design.objects.prefetch_related('batches').select_related('category'):
-        designs.append({
+        row = {
             'id': d.code, 'name': d.name, 'category': d.category.name,
             'price': float(d.price), 'damaged': d.damaged_quantity, 'notes': d.notes,
             'rights': d.rights, 'archived': d.archived,
@@ -31,7 +31,11 @@ def dump_state():
                 'printCost': float(b.print_cost), 'sleeveCost': float(b.sleeve_cost), 'note': b.note,
             } for b in d.batches.all()],
             'createdAt': d.created_at.isoformat(),
-        })
+        }
+        if include_bootstrap:
+            row['quantity'] = d.quantity
+            row['avgCost'] = float(d.avg_cost)
+        designs.append(row)
     sales = []
     for s in Sale.objects.prefetch_related('items').order_by('date'):
         sales.append({
@@ -69,7 +73,7 @@ def dump_state():
     rules = [{'id': f'rule-{r.min_qty}-{r.rule_type}', 'qty': r.min_qty, 'type': r.rule_type,
               'save': float(r.save_amount), 'freeQty': r.free_qty, 'enabled': r.enabled}
              for r in DiscountRule.objects.order_by('min_qty', 'rule_type')]
-    return {
+    state = {
         'version': 1,
         'meta': {'seededAt': timezone.now().isoformat(), 'business': profile.business_name,
                  'source': 'rang-poster-api'},
@@ -83,6 +87,11 @@ def dump_state():
         'categories': categories, 'designs': designs, 'sales': sales,
         'expenses': expenses, 'orders': orders, 'rules': rules,
     }
+    if include_bootstrap:
+        state['expenseCategories'] = list(
+            ExpenseCategory.objects.filter(is_active=True).values_list('name', flat=True)
+        )
+    return state
 
 
 @transaction.atomic
@@ -113,137 +122,179 @@ def restore_state(payload):
         break_even_target=Decimal(str(st.get('breakEvenTarget', 25000))),
     )
 
-    category_map = {}
-    for name in payload.get('categories') or []:
-        category_map[name] = Category.objects.create(name=name)
+    # Collect and load categories once rather than issuing one lookup/create for
+    # each design and expense in a large backup.
+    design_rows = payload['designs']
+    category_names = list(dict.fromkeys([
+        *(payload.get('categories') or []),
+        *(d.get('category', 'Miscellaneous') for d in design_rows),
+    ]))
+    Category.objects.bulk_create([Category(name=name) for name in category_names])
+    category_map = {category.name: category for category in Category.objects.filter(name__in=category_names)}
 
-    for rule in payload.get('rules') or []:
-        DiscountRule.objects.create(
-            min_qty=int(rule.get('qty', 0)), rule_type=rule.get('type', 'amount'),
-            save_amount=Decimal(str(rule.get('save', 0))), free_qty=int(rule.get('freeQty', 0)),
-            enabled=bool(rule.get('enabled', True)),
-        )
+    rules = [DiscountRule(
+        min_qty=int(rule.get('qty', 0)), rule_type=rule.get('type', 'amount'),
+        save_amount=Decimal(str(rule.get('save', 0))), free_qty=int(rule.get('freeQty', 0)),
+        enabled=bool(rule.get('enabled', True)),
+    ) for rule in payload.get('rules') or []]
+    DiscountRule.objects.bulk_create(rules)
 
-    def cat_for(name):
-        if name not in category_map:
-            category_map[name] = Category.objects.create(name=name)
-        return category_map[name]
-
-    design_map = {}
-    for d in payload['designs']:
-        batches = d.get('batches') or []
+    design_objects = []
+    batches_by_code = {}
+    for row in design_rows:
+        batches = row.get('batches') or []
         qty = 0
         avg_cost = Decimal('0')
-        for b in batches:
-            copies = int(b.get('copies', 0))
-            pc = Decimal(str(b.get('printCost', 0)))
-            sc = Decimal(str(b.get('sleeveCost', 0)))
+        for batch in batches:
+            copies = int(batch.get('copies', 0))
+            print_cost = Decimal(str(batch.get('printCost', 0)))
+            sleeve_cost = Decimal(str(batch.get('sleeveCost', 0)))
             new_qty = qty + copies
-            avg_cost = (Decimal(qty) * avg_cost + Decimal(copies) * (pc + sc)) / Decimal(new_qty) if new_qty else Decimal('0')
+            avg_cost = ((Decimal(qty) * avg_cost + Decimal(copies) * (print_cost + sleeve_cost)) /
+                        Decimal(new_qty)) if new_qty else Decimal('0')
             qty = new_qty
-        design = Design.objects.create(
-            code=d['id'], name=d.get('name', d['id']), category=cat_for(d.get('category', 'Miscellaneous')),
-            price=Decimal(str(d.get('price', 0))), quantity=qty, avg_cost=avg_cost,
-            min_stock=int(d.get('minStock', 5)) if isinstance(d.get('minStock'), int) else 5,
-            damaged_quantity=int(d.get('damaged', 0)),
-            notes=d.get('notes', ''), rights=d.get('rights', ''), archived=bool(d.get('archived', False)),
+        design = Design(
+            code=row['id'], name=row.get('name', row['id']),
+            category=category_map[row.get('category', 'Miscellaneous')],
+            price=Decimal(str(row.get('price', 0))), quantity=qty, avg_cost=avg_cost,
+            min_stock=int(row.get('minStock', 5)) if isinstance(row.get('minStock'), int) else 5,
+            damaged_quantity=int(row.get('damaged', 0)), notes=row.get('notes', ''),
+            rights=row.get('rights', ''), archived=bool(row.get('archived', False)),
         )
-        for b in batches:
-            PrintBatch.objects.create(
-                code=b['id'], design=design, date=b['date'][:10], copies=int(b['copies']),
-                print_cost=Decimal(str(b.get('printCost', 0))), sleeve_cost=Decimal(str(b.get('sleeveCost', 0))),
-                note=b.get('note', ''),
-            )
-        design_map[design.code] = design
+        design_objects.append(design)
+        batches_by_code[design.code] = batches
+    Design.objects.bulk_create(design_objects)
+    design_map = Design.objects.select_related('category').in_bulk(
+        [d.code for d in design_objects], field_name='code',
+    )
 
-    # subtract damaged units once (stock on hand = printed − damaged − sold later)
-    for d in Design.objects.filter(damaged_quantity__gt=0):
-        d.quantity = max(d.quantity - d.damaged_quantity, 0)
-        d.save(update_fields=['quantity'])
+    batch_objects = []
+    for code, rows in batches_by_code.items():
+        design = design_map[code]
+        for batch in rows:
+            batch_objects.append(PrintBatch(
+                code=batch['id'], design=design, date=batch['date'][:10], copies=int(batch['copies']),
+                print_cost=Decimal(str(batch.get('printCost', 0))),
+                sleeve_cost=Decimal(str(batch.get('sleeveCost', 0))), note=batch.get('note', ''),
+            ))
+    PrintBatch.objects.bulk_create(batch_objects)
 
+    # Stock on hand is printed minus damaged units and completed sales, clamped
+    # at zero exactly as in the version 1 restore behavior.
+    for design in design_map.values():
+        design.quantity = max(design.quantity - design.damaged_quantity, 0)
+
+    sale_rows = []
     sale_counter = {}
-    for s in sorted(payload.get('sales') or [], key=lambda s: s.get('date', '')):
-        lines = s.get('lines') or []
+    for row in sorted(payload.get('sales') or [], key=lambda item: item.get('date', '')):
+        lines = row.get('lines') or []
         if not lines:
             continue
-        date = timezone.datetime.fromisoformat(s['date'].replace('Z', '+00:00'))
-        gross = Decimal(str(s.get('gross', 0)))
-        total = Decimal(str(s.get('net', gross)))
-        discount = Decimal(str(s.get('discount', 0)))
-        sale = Sale.objects.create(
-            number=s.get('id') or 'PENDING', date=date, gross=gross, discount=discount, total=total,
-            promotion_code=s.get('promotionCode') or '', free_qty=int(s.get('freeQty') or 0),
-            payment=s.get('payment', 'UPI'), status=s.get('status', 'completed'),
-            cancel_reason=s.get('cancelReason') or '', note=s.get('note', ''),
-        )
-        for l in lines:
-            design = design_map.get(l.get('designId'))
+        date = timezone.datetime.fromisoformat(row['date'].replace('Z', '+00:00'))
+        gross = Decimal(str(row.get('gross', 0)))
+        sale_rows.append(Sale(
+            number=row.get('id') or 'PENDING', date=date, gross=gross,
+            discount=Decimal(str(row.get('discount', 0))), total=Decimal(str(row.get('net', gross))),
+            promotion_code=row.get('promotionCode') or '', free_qty=int(row.get('freeQty') or 0),
+            payment=row.get('payment', 'UPI'), status=row.get('status', 'completed'),
+            cancel_reason=row.get('cancelReason') or '', note=row.get('note', ''),
+        ))
+        sale_counter[date.year] = sale_counter.get(date.year, 0) + 1
+    Sale.objects.bulk_create(sale_rows)
+    sale_map = Sale.objects.in_bulk([sale.number for sale in sale_rows], field_name='number')
+
+    sale_items = []
+    ordered_sales = sorted(payload.get('sales') or [], key=lambda item: item.get('date', ''))
+    for row in ordered_sales:
+        lines = row.get('lines') or []
+        if not lines:
+            continue
+        sale = sale_map[row.get('id') or 'PENDING']
+        for line in lines:
+            design = design_map.get(line.get('designId'))
             if design is None:
                 continue
-            qty = int(l.get('qty', 1))
-            SaleItem.objects.create(
-                sale=sale, design=design, design_code=design.code, name=l.get('name', design.name),
-                category=l.get('category', design.category.name), qty=qty,
-                unit_price=Decimal(str(l.get('unitPrice', design.price))),
-                unit_cost=Decimal(str(l.get('unitCost', design.avg_cost))),
-                line_total=Decimal(qty) * Decimal(str(l.get('unitPrice', design.price))),
-            )
+            qty = int(line.get('qty', 1))
+            unit_price = Decimal(str(line.get('unitPrice', design.price)))
+            sale_items.append(SaleItem(
+                sale=sale, design=design, design_code=design.code,
+                name=line.get('name', design.name),
+                category=line.get('category', design.category.name), qty=qty,
+                unit_price=unit_price,
+                unit_cost=Decimal(str(line.get('unitCost', design.avg_cost))),
+                line_total=Decimal(qty) * unit_price,
+            ))
             if sale.status == 'completed':
                 design.quantity = max(design.quantity - qty, 0)
-        sale.save()
-        year = date.year
-        sale_counter[year] = sale_counter.get(year, 0) + 1
-    for d in design_map.values():
-        d.save(update_fields=['quantity'])
+    SaleItem.objects.bulk_create(sale_items)
+    Design.objects.bulk_update(list(design_map.values()), ['quantity'])
 
     METHOD_MAP = {'Home Delivery': 'home-delivery', 'Customer Pickup': 'pickup'}
-    order_counter = 0
-    for o in payload.get('orders') or []:
-        cust = o.get('customer') or {}
-        raw_date = o.get('date') or timezone.now().isoformat()
-        date = timezone.datetime.fromisoformat(raw_date.replace('Z', '+00:00'))
-        payment = o.get('payment') or {}
-        expected = o.get('expectedDate')
-        order = Order.objects.create(
-            number=o.get('id') or f'HD-{order_counter + 1:04d}',
-            customer_name=cust.get('name', 'Customer'), phone=cust.get('phone', ''),
-            address=cust.get('address', ''), area=cust.get('area', ''),
-            city=cust.get('city', 'Surat'), pin=cust.get('pin', ''),
-            method=METHOD_MAP.get(o.get('method', 'Home Delivery'), 'home-delivery'),
-            status=o.get('status', 'request-received'),
+    order_rows = []
+    for idx, row in enumerate(payload.get('orders') or [], start=1):
+        customer = row.get('customer') or {}
+        raw_date = row.get('date') or timezone.now().isoformat()
+        payment = row.get('payment') or {}
+        expected = row.get('expectedDate')
+        order_rows.append(Order(
+            number=row.get('id') or f'HD-{idx:04d}',
+            customer_name=customer.get('name', 'Customer'), phone=customer.get('phone', ''),
+            address=customer.get('address', ''), area=customer.get('area', ''),
+            city=customer.get('city', 'Surat'), pin=customer.get('pin', ''),
+            method=METHOD_MAP.get(row.get('method', 'Home Delivery'), 'home-delivery'),
+            status=row.get('status', 'request-received'),
             expected_date=timezone.datetime.fromisoformat(expected).date() if expected else None,
             payment_mode=payment.get('mode', 'UPI'),
             payment_amount=Decimal(str(payment.get('amount', 0))),
             payment_status=payment.get('status', 'unpaid'),
-            discount=Decimal(str(o.get('discount', 0))),
-            promotion_code=o.get('promotionCode', 'auto') or '',
-            free_qty=int(o.get('freeQty', 0) or 0),
-            note=o.get('note', ''),
-        )
-        for i in o.get('items') or []:
-            design = design_map.get(i.get('designId'))
-            if design is None:
-                continue
-            OrderItem.objects.create(order=order, design=design, design_code=design.code,
-                                     name=design.name, qty=int(i.get('qty', 1)))
-        for h in o.get('history') or []:
-            at = h.get('at')
-            OrderStatusHistory.objects.create(order=order, status=h.get('status', order.status))
-        order_counter += 1
+            discount=Decimal(str(row.get('discount', 0))),
+            promotion_code=row.get('promotionCode', 'auto') or '',
+            free_qty=int(row.get('freeQty', 0) or 0), note=row.get('note', ''),
+        ))
+    Order.objects.bulk_create(order_rows)
+    order_map = Order.objects.in_bulk([order.number for order in order_rows], field_name='number')
 
-    for year, count in sale_counter.items():
-        DocumentCounter.objects.create(name=f'sale-{year}', seq=count)
-    DocumentCounter.objects.create(name='order', seq=order_counter)
-    DocumentCounter.objects.create(name='expense', seq=sum(1 for _ in payload.get('expenses') or []))
-    for idx, e in enumerate(payload.get('expenses') or [], start=1):
-        cat_name = e.get('category', 'Miscellaneous')
-        cat = ExpenseCategory.objects.filter(name__iexact=cat_name).first() or ExpenseCategory.objects.create(name=cat_name)
-        code = e.get('id') or f'E-{1000 + idx}'
-        date = timezone.datetime.fromisoformat(e['date'].replace('Z', '+00:00'))
-        Expense.objects.create(
-            code=code, title=e.get('description') or e.get('title') or 'Expense',
-            category=cat, amount=Decimal(str(e.get('amount', 0))), date=date,
-            mode=e.get('mode', 'Cash'), kind=e.get('kind', 'one-time'), note=e.get('note', ''),
-        )
+    order_items = []
+    histories = []
+    for idx, row in enumerate(payload.get('orders') or [], start=1):
+        order = order_map[row.get('id') or f'HD-{idx:04d}']
+        for item in row.get('items') or []:
+            design = design_map.get(item.get('designId'))
+            if design is not None:
+                order_items.append(OrderItem(order=order, design=design, design_code=design.code,
+                                             name=design.name, qty=int(item.get('qty', 1))))
+        for history in row.get('history') or []:
+            histories.append(OrderStatusHistory(order=order, status=history.get('status', order.status)))
+    OrderItem.objects.bulk_create(order_items)
+    OrderStatusHistory.objects.bulk_create(histories)
+
+    counters = [DocumentCounter(name=f'sale-{year}', seq=count) for year, count in sale_counter.items()]
+    order_counter = len(order_rows)
+    counters.extend([
+        DocumentCounter(name='order', seq=order_counter),
+        DocumentCounter(name='expense', seq=len(payload.get('expenses') or [])),
+    ])
+    DocumentCounter.objects.bulk_create(counters)
+
+    expense_rows = payload.get('expenses') or []
+    category_by_key = {}
+    for row in expense_rows:
+        category_name = row.get('category', 'Miscellaneous')
+        category_by_key.setdefault(category_name.casefold(), category_name)
+    ExpenseCategory.objects.bulk_create([ExpenseCategory(name=name) for name in category_by_key.values()])
+    expense_categories = {category.name.casefold(): category for category in
+                          ExpenseCategory.objects.filter(name__in=list(category_by_key.values()))}
+    expenses = []
+    for idx, row in enumerate(expense_rows, start=1):
+        category_name = row.get('category', 'Miscellaneous')
+        date = timezone.datetime.fromisoformat(row['date'].replace('Z', '+00:00'))
+        expenses.append(Expense(
+            code=row.get('id') or f'E-{1000 + idx}',
+            title=row.get('description') or row.get('title') or 'Expense',
+            category=expense_categories[category_name.casefold()],
+            amount=Decimal(str(row.get('amount', 0))), date=date,
+            mode=row.get('mode', 'Cash'), kind=row.get('kind', 'one-time'), note=row.get('note', ''),
+        ))
+    Expense.objects.bulk_create(expenses)
     return {'designs': len(design_map), 'sales': len(sale_counter) and sum(sale_counter.values()),
             'expenses': len(payload.get('expenses') or []), 'orders': order_counter}

@@ -36,3 +36,52 @@ class DesignValidationTests(TestCase):
         self.assertEqual(response.status_code, 201, response.data)
         self.assertEqual(response.data['data']['name'], 'New poster')
         self.assertEqual(Decimal(response.data['data']['price']), Decimal('0'))
+
+    def test_batch_and_damage_imports_preserve_stock_ledger_and_cost(self):
+        response = self.client.post('/api/designs/import-batches/', {'rows': [{
+            'design_id': 'D001', 'copies': 3, 'print_cost': '10', 'sleeve_cost': '2',
+        }]}, format='json')
+        self.assertEqual(response.status_code, 201, response.data)
+        self.design = Design.objects.get(code='D001')
+        self.design.refresh_from_db()
+        self.assertEqual(self.design.quantity, 5)
+        self.assertEqual(self.design.avg_cost, Decimal('7.2000'))
+
+        response = self.client.post('/api/designs/import-damage/', {'rows': [
+            {'design_id': 'D001', 'quantity': 1, 'note': 'Torn'},
+            {'design_id': 'D001', 'quantity': 1, 'note': 'Stained'},
+        ]}, format='json')
+        self.assertEqual(response.status_code, 201, response.data)
+        self.design.refresh_from_db()
+        self.assertEqual(self.design.quantity, 3)
+        self.assertEqual(self.design.damaged_quantity, 2)
+        self.assertEqual(self.design.movements.count(), 3)
+
+    def test_design_import_batches_creation_and_auto_numbering(self):
+        response = self.client.post('/api/designs/import-csv/', {'rows': [{
+            'name': 'Imported poster', 'category': 'Prints', 'price': '20',
+            'initial_copies': 2, 'print_cost': '5', 'sleeve_cost': '1',
+        }]}, format='json')
+        self.assertEqual(response.status_code, 201, response.data)
+        design = Design.objects.get(code='D002')
+        self.assertEqual(design.quantity, 2)
+        self.assertEqual(design.avg_cost, Decimal('6.0000'))
+        self.assertEqual(design.batches.count(), 1)
+        self.assertEqual(design.movements.count(), 1)
+
+    def test_single_design_create_auto_number_follows_existing_designs(self):
+        payload = self.payload(name='Automatically numbered')
+        payload.pop('code')
+        response = self.client.post('/api/designs/', payload, format='json')
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data['data']['id'], 'D002')
+
+    def test_design_lists_keep_legacy_shape_and_allow_opt_in_pagination(self):
+        response = self.client.get('/api/designs/')
+        self.assertEqual(response.status_code, 200)
+        self.assertIsInstance(response.data['data'], list)
+
+        response = self.client.get('/api/designs/?page=1&page_size=1')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['data']['count'], 1)
+        self.assertEqual(len(response.data['data']['results']), 1)

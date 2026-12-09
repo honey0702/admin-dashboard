@@ -4,6 +4,7 @@ from datetime import timedelta
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
+
 from django.core.exceptions import ImproperlyConfigured
 import dj_database_url
 from dotenv import load_dotenv

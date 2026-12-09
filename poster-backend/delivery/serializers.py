@@ -59,8 +59,8 @@ class OrderStatusHistorySerializer(serializers.ModelSerializer):
 class OrderSerializer(serializers.ModelSerializer):
     id = serializers.CharField(source='number', read_only=True)
     number = serializers.CharField(read_only=True)
-    items = OrderItemSerializer(many=True, read_only=True)
-    history = OrderStatusHistorySerializer(many=True, read_only=True)
+    items = serializers.SerializerMethodField()
+    history = serializers.SerializerMethodField()
     customer = serializers.SerializerMethodField()
     payment = serializers.SerializerMethodField()
     discount = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
@@ -82,6 +82,20 @@ class OrderSerializer(serializers.ModelSerializer):
 
     def get_payment(self, obj):
         return {'mode': obj.payment_mode, 'amount': str(obj.payment_amount), 'status': obj.payment_status}
+
+    def get_items(self, obj):
+        items = getattr(obj, '_serialized_items', None)
+        if items is None:
+            items = list(obj.items.all())
+            obj._serialized_items = items
+        return OrderItemSerializer(items, many=True, context=self.context).data
+
+    def get_history(self, obj):
+        history = getattr(obj, '_serialized_history', None)
+        if history is None:
+            history = list(obj.history.all())
+            obj._serialized_history = history
+        return OrderStatusHistorySerializer(history, many=True, context=self.context).data
 
     METHOD_MAP = {'home-delivery': 'Home Delivery', 'pickup': 'Customer Pickup'}
 

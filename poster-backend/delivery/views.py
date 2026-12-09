@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from django.db import transaction
+from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework.decorators import action
@@ -10,8 +11,10 @@ from rest_framework.viewsets import ModelViewSet
 from rest_framework.views import APIView
 
 from core.responses import ok, created
+from core.models import next_order_numbers
+from core.pagination import paginated_list_response
 from . import services
-from .models import Order, STATUSES
+from .models import Order, OrderItem, OrderStatusHistory, STATUSES
 from .serializers import (
     OrderCreateSerializer, OrderPatchSerializer, OrderSerializer,
     OrderStatusHistorySerializer, OrderStatusSerializer,
@@ -32,7 +35,9 @@ class OrderViewSet(ModelViewSet):
     http_method_names = ['get', 'post', 'patch', 'head']
 
     def get_queryset(self):
-        qs = Order.objects.prefetch_related('items', 'history').select_related('linked_sale')
+        qs = Order.objects.select_related('linked_sale').prefetch_related(
+            'items', Prefetch('history', queryset=OrderStatusHistory.objects.select_related('by').order_by('at')),
+        )
         params = self.request.query_params
         status = params.get('status')
         if status and status.lower() != 'all':
@@ -46,14 +51,20 @@ class OrderViewSet(ModelViewSet):
             qs = qs.filter(created_at__lte=_parse_bound(params['to'], True))
         search = params.get('search') or params.get('q')
         if search:
-            from django.db.models import Q
-            qs = qs.filter(Q(number__icontains=search) | Q(customer_name__icontains=search) |
-                           Q(phone__icontains=search) | Q(pin__icontains=search) |
-                           Q(items__design_code__icontains=search)).distinct()
+            matching_item = OrderItem.objects.filter(order_id=OuterRef('pk'), design_code__icontains=search)
+            qs = qs.annotate(_has_matching_item=Exists(matching_item)).filter(
+                Q(number__icontains=search) | Q(customer_name__icontains=search) |
+                Q(phone__icontains=search) | Q(pin__icontains=search) | Q(_has_matching_item=True)
+            )
         return qs
 
     def list(self, request, *args, **kwargs):
-        return ok(OrderSerializer(self.get_queryset(), many=True).data, 'Orders')
+        qs = self.get_queryset()
+        page_response = paginated_list_response(request, qs, OrderSerializer, 'Orders',
+                                                context={'request': request}, view=self)
+        if page_response is not None:
+            return page_response
+        return ok(OrderSerializer(qs, many=True).data, 'Orders')
 
     def retrieve(self, request, *args, **kwargs):
         return ok(OrderSerializer(self.get_object()).data, 'Order')
@@ -83,12 +94,14 @@ class OrderViewSet(ModelViewSet):
         serializer = OrderCreateSerializer(data=rows, many=True)
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
+            numbers = next_order_numbers(len(serializer.validated_data))
             orders = [services.create_order(
                 customer=row['customer'], items=row['items'], method=row['method'],
                 payment_mode=row['payment_mode'], payment_amount=row['payment_amount'],
                 payment_status=row['payment_status'], expected_date=row.get('expected_date'),
                 note=row.get('note', ''), promotion_code=row.get('promotion_code', 'auto'), created_by=request.user,
-            ) for row in serializer.validated_data]
+                number=number,
+            ) for row, number in zip(serializer.validated_data, numbers)]
         return created(OrderSerializer(orders, many=True).data, f'{len(orders)} orders imported')
 
     def partial_update(self, request, *args, **kwargs):
@@ -103,24 +116,24 @@ class OrderViewSet(ModelViewSet):
 
     def get_object(self):
         try:
-            return Order.objects.prefetch_related('items', 'history').select_related('linked_sale').get(number=self.kwargs['pk'])
+            return Order.objects.select_related('linked_sale').prefetch_related(
+                'items', Prefetch('history', queryset=OrderStatusHistory.objects.select_related('by').order_by('at')),
+            ).get(number=self.kwargs['pk'])
         except Order.DoesNotExist:
             raise NotFound('Order not found')
 
     @action(detail=True, methods=['post'])
     def status(self, request, pk=None):
-        order = self.get_object()
         serializer = OrderStatusSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         d = serializer.validated_data
-        order = services.transition_status(order, d['status'], note=d.get('note', ''), by=request.user)
+        order = services.transition_status(pk, d['status'], note=d.get('note', ''), by=request.user)
         return ok(OrderSerializer(order).data, f"Order marked {dict(STATUSES).get(d['status'], d['status'])}")
 
     @action(detail=True, methods=['post'])
     def fulfill(self, request, pk=None):
-        order = self.get_object()
-        already = bool(order.linked_sale_id)
-        order = services.fulfill_order(order, created_by=request.user)
+        order = services.fulfill_order(pk, created_by=request.user)
+        already = order._was_already_fulfilled
         message = (f'Already fulfilled — sale {order.linked_sale.number} recorded earlier'
                    if already else 'Order fulfilled — sale recorded')
         return ok(OrderSerializer(order).data, message)

@@ -90,14 +90,17 @@ class SummaryView(APIView):
 
         s_dt, e_dt = bound(first, False), bound(end or timezone.now().strftime('%Y-%m-%d'), True)
         completed = Sale.objects.filter(status='completed', date__gte=s_dt, date__lte=e_dt)
-        items = SaleItem.objects.filter(sale__in=completed)
-        revenue = completed.aggregate(t=Sum('total'))['t'] or Decimal('0')
-        cogs = items.aggregate(c=Sum(F('qty') * F('unit_cost')))['c'] or Decimal('0')
-        posters = items.aggregate(q=Sum('qty'))['q'] or 0
+        sale_totals = completed.aggregate(t=Sum('total'), count=Count('id'))
+        revenue = sale_totals['t'] or Decimal('0')
+        item_totals = SaleItem.objects.filter(sale__in=completed).aggregate(
+            c=Sum(F('qty') * F('unit_cost')), q=Sum('qty'),
+        )
+        cogs = item_totals['c'] or Decimal('0')
+        posters = item_totals['q'] or 0
         expenses = Expense.objects.filter(date__gte=s_dt, date__lte=e_dt).aggregate(t=Sum('amount'))['t'] or Decimal('0')
         return ok({
             'from': s_dt.date().isoformat(), 'to': e_dt.date().isoformat(),
-            'transactions': completed.count(),
+            'transactions': sale_totals['count'] or 0,
             'posters_sold': posters,
             'revenue': str(revenue),
             'cogs': str(cogs.quantize(Decimal('0.01'))),

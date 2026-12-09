@@ -102,7 +102,7 @@ export default function Sales() {
           <Search size={15} strokeWidth={2.1} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search sale ref, design, or note…" className="field pl-9" aria-label="Search sales" />
         </div>
-        <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center">
+        <div className="sales-filter-controls grid grid-cols-3 gap-2 sm:flex sm:items-center">
           <Select value={range} onChange={(e) => setRange(e.target.value)} aria-label="Date range">
             <option value="today">Today</option>
             <option value="7d">Last 7 days</option>

@@ -63,7 +63,8 @@ def create_sale(*, lines, payment, note='', discount=None, discount_override=Non
     if len(codes) != len(set(codes)):
         raise SaleValidationError('Duplicate design in lines. Merge quantities instead.')
 
-    designs = {d.code: d for d in Design.objects.select_for_update().filter(code__in=codes)}
+    designs = {d.code: d for d in
+               Design.objects.select_for_update().select_related('category').filter(code__in=codes).order_by('pk')}
 
     items, paid_gross, poster_count = [], Decimal('0'), 0
     for l in lines:
@@ -158,22 +159,33 @@ def create_sale(*, lines, payment, note='', discount=None, discount_override=Non
         promotion_code=selected_code, free_qty=free_qty,
         payment=payment, note=note, created_by=created_by,
     )
+    from .models import SaleItem
+    sale_items = []
+    movements = []
+    changed_designs = []
+    now = timezone.now()
     for item in items:
         design = item['design']
         qty = item['paid_qty'] + free_by_code.get(design.code, 0)
         line_total = Decimal(qty) * design.price
-        from .models import SaleItem
-        SaleItem.objects.create(
+        sale_items.append(SaleItem(
             sale=sale, design=design,
             design_code=design.code, name=design.name, category=design.category.name,
             qty=qty, unit_price=design.price, unit_cost=design.avg_cost, line_total=line_total,
-        )
+        ))
         design.quantity -= qty
-        design.save(update_fields=['quantity', 'updated_at'])
-        StockMovement.objects.create(
+        design.updated_at = now
+        changed_designs.append(design)
+        movements.append(StockMovement(
             design=design, delta=-qty, reason='sale', reference=sale.number,
             note='', created_by=created_by,
-        )
+        ))
+    SaleItem.objects.bulk_create(sale_items)
+    Design.objects.bulk_update(changed_designs, ['quantity', 'updated_at'])
+    StockMovement.objects.bulk_create(movements)
+    # The create response includes both `items` and its legacy `lines` alias.
+    # Fetch the children once and let the serializer reuse the same objects.
+    sale._serialized_items = list(SaleItem.objects.filter(sale_id=sale.pk).order_by('id'))
     return sale
 
 
@@ -183,14 +195,23 @@ def cancel_sale(sale, *, reason, created_by=None):
     sale = Sale.objects.select_for_update().prefetch_related('items').get(pk=sale.pk)
     if sale.status == 'cancelled':
         raise ValidationError({'status': 'Sale is already cancelled.'})
-    for item in sale.items.all():
-        design = Design.objects.select_for_update().get(pk=item.design_id)
+    items = list(sale.items.all())
+    designs = {design.pk: design for design in
+               Design.objects.select_for_update().filter(pk__in={item.design_id for item in items}).order_by('pk')}
+    changed_designs = []
+    movements = []
+    now = timezone.now()
+    for item in items:
+        design = designs[item.design_id]
         design.quantity += item.qty
-        design.save(update_fields=['quantity', 'updated_at'])
-        StockMovement.objects.create(
+        design.updated_at = now
+        changed_designs.append(design)
+        movements.append(StockMovement(
             design=design, delta=item.qty, reason='sale-cancelled',
             reference=sale.number, note=reason, created_by=created_by,
-        )
+        ))
+    Design.objects.bulk_update(changed_designs, ['quantity', 'updated_at'])
+    StockMovement.objects.bulk_create(movements)
     sale.status = 'cancelled'
     sale.cancel_reason = reason
     sale.save(update_fields=['status', 'cancel_reason', 'updated_at'])

@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Count, Q, Sum
 from django.utils import timezone
 from datetime import datetime
 from drf_spectacular.utils import extend_schema
@@ -11,6 +11,7 @@ from rest_framework.viewsets import ModelViewSet
 from rest_framework.response import Response
 
 from core.responses import ok, created
+from core.pagination import paginated_list_response
 from .models import Expense, ExpenseCategory
 from .serializers import ExpenseCategorySerializer, ExpenseSerializer
 
@@ -52,7 +53,13 @@ class ExpenseViewSet(ModelViewSet):
         return qs
 
     def list(self, request, *args, **kwargs):
-        return ok(ExpenseSerializer(self.get_queryset(), many=True, context={'request': request}).data, 'Expenses')
+        qs = self.get_queryset()
+        page_response = paginated_list_response(
+            request, qs, ExpenseSerializer, 'Expenses', context={'request': request}, view=self,
+        )
+        if page_response is not None:
+            return page_response
+        return ok(ExpenseSerializer(qs, many=True, context={'request': request}).data, 'Expenses')
 
     def retrieve(self, request, *args, **kwargs):
         return ok(ExpenseSerializer(self.get_object(), context={'request': request}).data, 'Expense')
@@ -99,17 +106,23 @@ class ExpenseViewSet(ModelViewSet):
     @action(detail=False, methods=['get'])
     def stats(self, request):
         qs = self.get_queryset()
-        total = qs.aggregate(t=Sum('amount'))['t'] or Decimal('0')
-        one_time = qs.filter(kind='one-time').aggregate(t=Sum('amount'))['t'] or Decimal('0')
-        recurring = qs.filter(kind='recurring').aggregate(t=Sum('amount'))['t'] or Decimal('0')
+        month_start = timezone.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        totals = qs.aggregate(
+            total=Sum('amount'),
+            one_time=Sum('amount', filter=Q(kind='one-time')),
+            recurring=Sum('amount', filter=Q(kind='recurring')),
+            this_month=Sum('amount', filter=Q(date__gte=month_start)),
+            records=Count('id'),
+        )
         by_category = (qs.values('category__name')
                        .annotate(total=Sum('amount'))
                        .order_by('-total'))
-        month_start = timezone.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-        month = qs.filter(date__gte=month_start).aggregate(t=Sum('amount'))['t'] or Decimal('0')
         return ok({
-            'total': str(total), 'one_time': str(one_time), 'recurring': str(recurring),
-            'this_month': str(month), 'records': qs.count(),
+            'total': str(totals['total'] or Decimal('0')),
+            'one_time': str(totals['one_time'] or Decimal('0')),
+            'recurring': str(totals['recurring'] or Decimal('0')),
+            'this_month': str(totals['this_month'] or Decimal('0')),
+            'records': totals['records'] or 0,
             'by_category': [{'category': r['category__name'], 'total': str(r['total'])} for r in by_category],
         }, 'Expense statistics')
 

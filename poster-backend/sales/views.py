@@ -10,7 +10,8 @@ from rest_framework.viewsets import ModelViewSet
 from rest_framework.views import APIView
 
 from core.responses import ok, created
-from .models import Sale
+from core.pagination import paginated_list_response
+from .models import Sale, SaleItem
 from . import services, filters
 from .serializers import (
     CancelSaleSerializer, SaleCreateSerializer, SaleSerializer,
@@ -33,8 +34,13 @@ class SaleViewSet(ModelViewSet):
 
     def list(self, request, *args, **kwargs):
         qs = self.get_queryset()
+        page_response = paginated_list_response(
+            request, qs, SaleSerializer, 'Sales', context={'request': request}, view=self,
+        )
+        if page_response is not None:
+            return page_response
         limit = int(request.query_params.get('limit', 0) or 0)
-        if limit:
+        if limit > 0:
             qs = qs[:limit]
         return ok(SaleSerializer(qs, many=True).data, 'Sales')
 
@@ -74,10 +80,15 @@ class SaleViewSet(ModelViewSet):
     @action(detail=False, methods=['get'])
     def stats(self, request):
         qs = filters.apply_sales_filters(Sale.objects.all(), request.query_params)
-        completed = qs.filter(status='completed')
-        agg = completed.aggregate(count=Count('id'), revenue=Sum('total'), discount=Sum('discount'),
-                                  gross=Sum('gross'), avg_order=Avg('total'))
-        posters = sum(i.qty for s in completed.prefetch_related('items') for i in s.items.all())
+        agg = qs.aggregate(
+            count=Count('id', filter=Q(status='completed')),
+            revenue=Sum('total', filter=Q(status='completed')),
+            discount=Sum('discount', filter=Q(status='completed')),
+            gross=Sum('gross', filter=Q(status='completed')),
+            avg_order=Avg('total', filter=Q(status='completed')),
+            cancelled=Count('id', filter=Q(status='cancelled')),
+        )
+        posters = SaleItem.objects.filter(sale__in=qs.filter(status='completed')).aggregate(total=Sum('qty'))['total'] or 0
         return ok({
             'transactions': agg['count'] or 0,
             'revenue': str(agg['revenue'] or Decimal('0')),
@@ -85,7 +96,7 @@ class SaleViewSet(ModelViewSet):
             'discounts': str(agg['discount'] or Decimal('0')),
             'avg_order_value': str((agg['avg_order'] or Decimal('0')).quantize(Decimal('0.01')) if agg['avg_order'] else '0.00'),
             'posters_sold': posters,
-            'cancelled': qs.filter(status='cancelled').count(),
+            'cancelled': agg['cancelled'] or 0,
         }, 'Sales statistics')
 
 
@@ -95,5 +106,5 @@ class SalesSummaryView(APIView):
 
     def get(self, request):
         qs = filters.apply_sales_filters(Sale.objects.all(), request.query_params).filter(status='completed')
-        total = qs.aggregate(t=Sum('total'))['t'] or Decimal('0')
-        return ok({'revenue': str(total), 'count': qs.count()}, 'Summary')
+        agg = qs.aggregate(t=Sum('total'), count=Count('id'))
+        return ok({'revenue': str(agg['t'] or Decimal('0')), 'count': agg['count'] or 0}, 'Summary')

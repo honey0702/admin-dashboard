@@ -24,7 +24,8 @@ class Sale(TimeStampedModel):
 
     class Meta:
         ordering = ['-date']
-        indexes = [models.Index(fields=['-date']), models.Index(fields=['status'])]
+        indexes = [models.Index(fields=['-date']), models.Index(fields=['status']),
+                   models.Index(fields=['status', '-date'])]
 
     def __str__(self):
         return self.number

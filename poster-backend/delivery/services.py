@@ -2,8 +2,9 @@
 from decimal import Decimal
 
 from django.db import transaction
+from django.db.models import Prefetch
 from django.utils import timezone
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import NotFound, ValidationError
 
 from core.models import DiscountRule, next_order_number
 from .models import Order, OrderItem, OrderStatusHistory, TERMINAL_STATUSES
@@ -11,7 +12,7 @@ from .models import Order, OrderItem, OrderStatusHistory, TERMINAL_STATUSES
 
 @transaction.atomic
 def create_order(*, customer, items, method, payment_mode, payment_amount, payment_status,
-                 expected_date=None, note='', promotion_code='auto', created_by=None):
+                 expected_date=None, note='', promotion_code='auto', created_by=None, number=None):
     from inventory.models import Design
     from sales.services import POSTER_PROMOTIONS, allocate_free_posters
     merged_items = {}
@@ -75,7 +76,7 @@ def create_order(*, customer, items, method, payment_mode, payment_amount, payme
         selected_code = ''
 
     order = Order.objects.create(
-        number=next_order_number(),
+        number=number or next_order_number(),
         customer_name=customer['name'].strip(),
         phone=customer['phone'].strip(),
         address=customer.get('address', '').strip(),
@@ -93,22 +94,26 @@ def create_order(*, customer, items, method, payment_mode, payment_amount, payme
         note=note,
         created_by=created_by,
     )
+    order_items = []
     for code, qty in merged_items.items():
         d = designs[code]
-        OrderItem.objects.create(order=order, design=d, design_code=d.code, name=d.name, qty=qty)
-    OrderStatusHistory.objects.create(order=order, status=order.status, by=created_by, note='Order created')
+        order_items.append(OrderItem(order=order, design=d, design_code=d.code, name=d.name, qty=qty))
+    OrderItem.objects.bulk_create(order_items)
+    history = OrderStatusHistory.objects.create(order=order, status=order.status, by=created_by, note='Order created')
+    order._serialized_items = order_items
+    order._serialized_history = [history]
     return order
 
 
 @transaction.atomic
 def transition_status(order, status, *, note='', by=None):
-    order = Order.objects.select_for_update().get(pk=order.pk)
+    order = _lock_order(order)
     if order.status in TERMINAL_STATUSES:
         raise ValidationError({'status': f'Order {order.number} is {order.status} and cannot be changed.'})
     if status == order.status:
         return order
     if status == 'delivered' and not order.linked_sale_id:
-        order = fulfill_order(order, created_by=by)
+        order = _fulfill_locked(order, created_by=by)
     order.status = status
     now = timezone.now()
     if status == 'out-for-delivery':
@@ -116,15 +121,43 @@ def transition_status(order, status, *, note='', by=None):
     elif status == 'delivered':
         order.delivered_at = now
     order.save(update_fields=['status', 'dispatched_at', 'delivered_at', 'updated_at'])
-    OrderStatusHistory.objects.create(order=order, status=status, by=by, note=note)
+    history = OrderStatusHistory.objects.create(order=order, status=status, by=by, note=note)
+    _append_serialized_history(order, history)
     return order
 
 
 @transaction.atomic
 def fulfill_order(order, *, created_by=None):
     """Create the real sale for this order (idempotent). Stock is reserved here, atomically."""
+    order = _lock_order(order)
+    order._was_already_fulfilled = bool(order.linked_sale_id)
+    return _fulfill_locked(order, created_by=created_by)
+
+
+def _lock_order(order_ref):
+    queryset = (Order.objects.select_for_update().select_related('linked_sale')
+                .prefetch_related(
+                    'items',
+                    Prefetch('history', queryset=OrderStatusHistory.objects.select_related('by').order_by('at')),
+                ))
+    lookup = {'number': order_ref} if isinstance(order_ref, str) else {'pk': getattr(order_ref, 'pk', order_ref)}
+    try:
+        return queryset.get(**lookup)
+    except Order.DoesNotExist as exc:
+        raise NotFound('Order not found') from exc
+
+
+def _append_serialized_history(order, history):
+    existing = getattr(order, '_serialized_history', None)
+    if existing is None:
+        cache = getattr(order, '_prefetched_objects_cache', {}).get('history')
+        existing = list(cache) if cache is not None else []
+    order._serialized_history = [*existing, history]
+
+
+def _fulfill_locked(order, *, created_by=None):
+    """Fulfill an order row already locked by the caller's transaction."""
     from sales.services import create_sale
-    order = Order.objects.select_for_update().prefetch_related('items__design').get(pk=order.pk)
     if order.status == 'cancelled':
         raise ValidationError({'status': 'A cancelled order cannot be fulfilled.'})
     if order.linked_sale_id:
@@ -146,6 +179,7 @@ def fulfill_order(order, *, created_by=None):
     order.linked_sale = sale
     order.payment_status = 'paid' if order.payment_status == 'unpaid' else order.payment_status
     order.save(update_fields=['linked_sale', 'payment_status', 'updated_at'])
-    OrderStatusHistory.objects.create(order=order, status=order.status, by=created_by,
-                                      note=f'Fulfilled — sale {sale.number} recorded')
+    history = OrderStatusHistory.objects.create(order=order, status=order.status, by=created_by,
+                                                note=f'Fulfilled — sale {sale.number} recorded')
+    _append_serialized_history(order, history)
     return order

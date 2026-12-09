@@ -53,7 +53,8 @@ class Order(TimeStampedModel):
 
     class Meta:
         ordering = ['-created_at']
-        indexes = [models.Index(fields=['status']), models.Index(fields=['-created_at'])]
+        indexes = [models.Index(fields=['status']), models.Index(fields=['-created_at']),
+                   models.Index(fields=['status', '-created_at'])]
 
     def __str__(self):
         return self.number
