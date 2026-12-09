@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { fadeVariants, modalVariants, overlayVariants } from '../../lib/motion';
+import { useScrollLock } from '../../lib/scrollLock';
 
 const sizes = {
   sm: 'max-w-md',
@@ -18,11 +19,12 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:n
  * Dialog: portal, blurred overlay, Esc to close, focus moves in and is
  * restored on close, Tab is kept inside. Gentle spring in, animated out.
  */
-export function Dialog({ open, onClose, title, subtitle, children, footer, size = 'md', className }) {
+export function Dialog({ open, onClose, title, subtitle, children, footer, size = 'md', className, layerClassName }) {
   const reduce = useReducedMotion();
   const panelRef = useRef(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  useScrollLock(open);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -38,8 +40,6 @@ export function Dialog({ open, onClose, title, subtitle, children, footer, size 
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
     window.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     // Move focus into the dialog once it has mounted (unless a field already has it).
     const t = window.setTimeout(() => {
       const panel = panelRef.current;
@@ -50,7 +50,6 @@ export function Dialog({ open, onClose, title, subtitle, children, footer, size 
     return () => {
       window.clearTimeout(t);
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
       if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus?.({ preventScroll: true });
     };
   }, [open]);
@@ -60,7 +59,7 @@ export function Dialog({ open, onClose, title, subtitle, children, footer, size 
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-6">
+        <div className={cn('fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-6', layerClassName)}>
           <motion.div
             key="backdrop"
             variants={overlayVariants}
@@ -104,8 +103,8 @@ export function Dialog({ open, onClose, title, subtitle, children, footer, size 
                 </button>
               </div>
             )}
-            <div className="scroll-thin grow overflow-y-auto px-5 pb-6 pt-1 sm:px-8">{children}</div>
-            {footer && <div className="border-t border-line bg-paper/60 px-5 py-4 sm:px-8">{footer}</div>}
+            <div className={cn('scroll-thin sheet-scroll min-h-0 grow overflow-y-auto px-5 pt-1 sm:px-8', footer ? 'pb-5' : 'sheet-safe-bottom')}>{children}</div>
+            {footer && <div className="sheet-footer-safe shrink-0 border-t border-line bg-paper px-5 pt-4 sm:px-8">{footer}</div>}
           </motion.div>
         </div>
       )}

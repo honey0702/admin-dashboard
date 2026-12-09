@@ -18,6 +18,7 @@ import { RestockDialog } from '../components/RestockDialog';
 import { CsvImport } from '../components/CsvImport';
 import { MotionRow, Stagger, StaggerItem } from '../components/ui/motion';
 import { Tabs } from '../components/ui/tabs';
+import { useSubmit } from '../hooks/useSubmit';
 
 const STATUS_FILTERS = [
   { id: 'all', label: 'All' },
@@ -782,6 +783,7 @@ const nextDesignId = (designs) => {
 function DamageDialog({ designId, onClose, recordDamage, pushToast, designs }) {
   const [qty, setQty] = useState('1');
   const [reason, setReason] = useState('Misprint / handling');
+  const [saving, guard] = useSubmit();
 
   useEffect(() => {
     if (designId) {
@@ -793,8 +795,9 @@ function DamageDialog({ designId, onClose, recordDamage, pushToast, designs }) {
   const design = designs.find((d) => d.id === designId);
   if (!design) return <Dialog open={false} onClose={onClose} title="" />;
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const submit = (e) => { e.preventDefault(); return guard(save); };
+
+  const save = async () => {
     const n = Number(qty);
     if (!n || n <= 0) return;
     if (!await recordDamage(design.id, { qty: n, reason })) return;
@@ -821,7 +824,7 @@ function DamageDialog({ designId, onClose, recordDamage, pushToast, designs }) {
         </div>
         <div className="flex items-center justify-end gap-2">
           <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button type="submit" variant="primary"><ShieldAlert size={16} strokeWidth={2} /> Log damage</Button>
+          <Button type="submit" variant="primary" loading={saving}><ShieldAlert size={16} strokeWidth={2} /> Log damage</Button>
         </div>
       </form>
     </Dialog>

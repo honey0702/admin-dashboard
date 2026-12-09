@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Plus, Search, Truck } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { parseImportDate } from '../lib/utils';
-import { listItemProps } from '../lib/motion';
 import { Tabs } from '../components/ui/tabs';
 import { Stagger, StaggerItem } from '../components/ui/motion';
 import { useApp } from '../context/AppContext';
@@ -34,13 +33,16 @@ export default function HomeDelivery() {
   const [newOpen, setNewOpen] = useState(!!location.state?.newOrder);
   const [selectedOrderId, setSelectedOrderId] = useState(null);
 
+  // One-shot navigation hints (open the form / highlight an order). They are consumed here and
+  // cleared through the router - writing to window.history directly would wipe React Router's
+  // own history entry (key / idx) and break Back navigation.
   useEffect(() => {
-    if (location.state?.newOrder) {
-      setNewOpen(true);
-      window.history.replaceState({}, document.title);
-    }
-    if (location.state?.highlightId) setQuery(location.state.highlightId);
-  }, [location.state]);
+    const hint = location.state;
+    if (!hint?.newOrder && !hint?.highlightId) return;
+    if (hint.newOrder) setNewOpen(true);
+    if (hint.highlightId) setQuery(hint.highlightId);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.state, location.pathname, navigate]);
 
   const inv = useMemo(() => inventoryView(state.designs, state.sales), [state.designs, state.sales]);
   const stockById = useMemo(() => new Map(inv.map((d) => [d.id, d])), [inv]);
@@ -74,9 +76,9 @@ export default function HomeDelivery() {
   };
 
   const markDelivered = async (order) => {
-    const saleRef = await fulfillOrder(order.id, { paymentMode: order.payment?.mode || 'Cash' });
+    const saleRef = await fulfillOrder(order.id);
     if (!saleRef) return;
-    pushToast('success', saleRef ? `Delivered — sale ${saleRef} created` : 'Order delivered', saleRef ? 'Stock reduced · revenue, summary and reports updated.' : 'Order marked delivered.');
+    pushToast('success', `Delivered — sale ${saleRef} created`, 'Stock reduced · revenue, summary and reports updated.');
   };
 
   const markWaiting = async (order) => { if (!await setOrderStatus(order.id, 'waiting-stock')) return; pushToast('info', 'Waiting for stock', `${order.id} moved to the waiting list.`); };
@@ -158,15 +160,20 @@ export default function HomeDelivery() {
       {filtered.length === 0 ? (
         <EmptyState icon={Truck} title="No orders here" sub="Nothing matches this view yet. New orders you create will show up here." action={<Button variant="primary" size="sm" onClick={() => setNewOpen(true)}><Plus size={14} strokeWidth={2.4} /> New order</Button>} />
       ) : (
-        <motion.div layout className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {filtered.map((order, i) => (
-              <motion.div key={order.id} {...listItemProps} transition={{ ...listItemProps.transition, delay: Math.min(i, 8) * 0.04 }}>
-                <DeliveryCard order={order} onOpen={openOrder} />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        // Cards fade in per tab. No exit / popLayout animation: Safari leaves the exiting cards
+        // absolutely positioned on top of the new list, which showed as overlapping, duplicated cards.
+        <div key={tab} className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {filtered.map((order, i) => (
+            <motion.div
+              key={order.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24, ease: 'easeOut', delay: Math.min(i, 8) * 0.03 }}
+            >
+              <DeliveryCard order={order} onOpen={openOrder} />
+            </motion.div>
+          ))}
+        </div>
       )}
 
       <NewOrderDialog open={newOpen} onClose={() => setNewOpen(false)} />

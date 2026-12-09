@@ -190,7 +190,7 @@ export default function NewSale() {
   };
 
   return (
-    <div className="new-sale-page grid grid-cols-1 items-start gap-6 pb-4 xl:grid-cols-[minmax(0,1fr)_420px] 2xl:gap-8">
+    <div className={cn('new-sale-page grid grid-cols-1 items-start gap-6 pb-4 xl:grid-cols-[minmax(0,1fr)_420px] 2xl:gap-8', posters > 0 && 'has-sale-bar')}>
       <section className="min-w-0" aria-label="Poster catalogue">
         <div className="mb-6 flex items-end justify-between gap-3">
           <div>
@@ -447,7 +447,7 @@ export default function NewSale() {
       </aside>
 
       {posters > 0 && (
-        <div className="fixed inset-x-0 bottom-[3.5rem] z-30 border-t border-line bg-card px-4 pb-[max(env(safe-area-inset-bottom),0.45rem)] pt-2 xl:hidden">
+        <div className="new-sale-bar fixed inset-x-0 z-30 border-t border-line bg-card px-4 pt-2 xl:hidden">
           <div className="mx-auto flex max-w-lg items-center gap-3">
             <div className="min-w-0 shrink-0 leading-tight">
               <p className="text-[0.58rem] font-semibold uppercase tracking-[0.1em] text-muted tnum">{posters} poster{posters === 1 ? '' : 's'}</p>

@@ -11,6 +11,7 @@ import { salesInRange, totals } from '../../lib/finance';
 import { BrandMark } from '../Brand';
 import { ProgressBar } from '../ui/motion';
 import { EASE, SPRING } from '../../lib/motion';
+import { useScrollLock } from '../../lib/scrollLock';
 
 const GROUPS = [
   {
@@ -143,6 +144,7 @@ function BreakEvenMini({ collapsed }) {
 
 export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
   const reduce = useReducedMotion();
+  useScrollLock(mobileOpen);
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onCloseMobile();
     window.addEventListener('keydown', onKey);

@@ -15,6 +15,7 @@ import { EmptyState } from '../components/ui/empty-state';
 import { CsvImport } from '../components/CsvImport';
 import { MotionRow, Stagger, StaggerSection, StaggerAside } from '../components/ui/motion';
 import { ConfirmDialog } from '../components/ui/confirm-dialog';
+import { useSubmit } from '../hooks/useSubmit';
 
 export default function Expenses() {
   const { state, addExpense, addExpenseCategory, removeExpenseCategory, importExpenses, updateExpense, deleteExpense, pushToast } = useApp();
@@ -259,6 +260,7 @@ export default function Expenses() {
 function ExpenseFormDialog({ open, onClose, expense, isNew, categories, activeCategories, addExpense, addExpenseCategory, removeExpenseCategory, updateExpense, pushToast }) {
   const [form, setForm] = useState({});
   const [customCat, setCustomCat] = useState("");
+  const [saving, guard] = useSubmit();
   const [categoryOpen, setCategoryOpen] = useState(false);
   const categoriesRef = useRef(categories);
   categoriesRef.current = categories;
@@ -278,8 +280,9 @@ function ExpenseFormDialog({ open, onClose, expense, isNew, categories, activeCa
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const submit = (e) => { e.preventDefault(); return guard(save); };
+
+  const save = async () => {
     const amount = Number(form.amount);
     if (!amount || amount <= 0 || !form.date) return;
     if (form.date > todayISO) {
@@ -391,8 +394,8 @@ function ExpenseFormDialog({ open, onClose, expense, isNew, categories, activeCa
         </div>
         <div><label className="label" htmlFor="exp-note">Receipt / note <span className="normal-case text-faint">(optional)</span></label><input id="exp-note" className="field" placeholder="e.g. Bill no. 2314" value={form.note || ''} onChange={set('note')} /></div>
         <div className="flex items-center justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button type="submit" variant="primary">{isNew ? 'Add expense' : 'Save changes'}</Button>
+          <Button type="button" variant="ghost" onClick={onClose} disabled={saving}>Cancel</Button>
+          <Button type="submit" variant="primary" loading={saving}>{isNew ? 'Add expense' : 'Save changes'}</Button>
         </div>
       </form>
     </Dialog>

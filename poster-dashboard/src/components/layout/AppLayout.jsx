@@ -5,6 +5,7 @@ import { Header } from './Header';
 import { MobileActionBar } from './MobileActionBar';
 import { ToastViewport } from '../Toast';
 import { CommandPalette } from '../CommandPalette';
+import { useApp } from '../../context/AppContext';
 
 export function AppLayout({ children }) {
   const [collapsed, setCollapsed] = useState(() => {
@@ -16,6 +17,7 @@ export function AppLayout({ children }) {
   });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const { busy } = useApp();
 
   useEffect(() => {
     try {
@@ -48,11 +50,12 @@ export function AppLayout({ children }) {
 
       <div className={cn('app-viewport flex flex-col transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]', collapsed ? 'lg:pl-[76px]' : 'lg:pl-[256px]')}>
         <Header onOpenMobileNav={() => setMobileOpen(true)} onOpenPalette={() => setPaletteOpen(true)} />
-        <main className="mx-auto w-full max-w-[1640px] flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-14 lg:pt-8 2xl:px-12">
+        <main className="app-main app-main-gutter mx-auto w-full max-w-[1640px] flex-1 pt-6 lg:pt-8">
           {children}
         </main>
       </div>
 
+      {busy && <div className="busy-bar" role="progressbar" aria-label="Saving" aria-busy="true"><span /></div>}
       <MobileActionBar />
       <ToastViewport />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />

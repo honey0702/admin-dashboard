@@ -10,6 +10,7 @@ export function ConfirmDialog({ open, onCancel, onConfirm, title, message, confi
       onClose={loading ? () => {} : onCancel}
       title={title}
       size="sm"
+      layerClassName="z-[120]" /* confirmations stack above any sheet that opened them */
       footer={(
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onCancel} disabled={loading}>{cancelLabel}</Button>

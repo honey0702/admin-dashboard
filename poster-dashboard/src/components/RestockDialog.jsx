@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSubmit } from '../hooks/useSubmit';
 import { PackagePlus } from 'lucide-react';
 import { Dialog } from './ui/dialog';
 import { Select } from './ui/select';
@@ -17,6 +18,7 @@ export function RestockDialog({ designId, open, onClose }) {
   const [sleeveCost, setSleeveCost] = useState('2.5');
   const [date, setDate] = useState(todayISO());
   const [note, setNote] = useState('');
+  const [saving, guard] = useSubmit();
 
   useEffect(() => {
     if (open && designId) {
@@ -34,8 +36,9 @@ export function RestockDialog({ designId, open, onClose }) {
   const unit = (Number(printCost) || 0) + (Number(sleeveCost) || 0);
   const total = unit * (Number(copies) || 0);
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const submit = (e) => { e.preventDefault(); return guard(save); };
+
+  const save = async () => {
     const n = Number(copies);
     if (!design || !n || n <= 0) return;
     if (!await addBatch(design.id, { copies: n, printCost: Number(printCost) || 0, sleeveCost: Number(sleeveCost) || 0, date: new Date(date).toISOString(), note: note || 'Restock' })) return;
@@ -90,7 +93,7 @@ export function RestockDialog({ designId, open, onClose }) {
         </div>
         <div className="flex items-center justify-end gap-2 pt-1">
           <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button type="submit" variant="primary"><PackagePlus size={16} strokeWidth={2.1} /> Add batch</Button>
+          <Button type="submit" variant="primary" loading={saving}><PackagePlus size={16} strokeWidth={2.1} /> Add batch</Button>
         </div>
       </form>
     </Dialog>

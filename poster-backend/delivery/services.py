@@ -113,7 +113,10 @@ def transition_status(order, status, *, note='', by=None):
     if status == order.status:
         return order
     if status == 'delivered' and not order.linked_sale_id:
-        order = _fulfill_locked(order, created_by=by)
+        # The sale reference goes on the single 'delivered' history row below
+        # rather than a second row still labelled with the previous status.
+        order = _fulfill_locked(order, created_by=by, record_history=False)
+        note = note or f'Fulfilled — sale {order.linked_sale.number} recorded'
     order.status = status
     now = timezone.now()
     if status == 'out-for-delivery':
@@ -155,7 +158,7 @@ def _append_serialized_history(order, history):
     order._serialized_history = [*existing, history]
 
 
-def _fulfill_locked(order, *, created_by=None):
+def _fulfill_locked(order, *, created_by=None, record_history=True):
     """Fulfill an order row already locked by the caller's transaction."""
     from sales.services import create_sale
     if order.status == 'cancelled':
@@ -179,7 +182,8 @@ def _fulfill_locked(order, *, created_by=None):
     order.linked_sale = sale
     order.payment_status = 'paid' if order.payment_status == 'unpaid' else order.payment_status
     order.save(update_fields=['linked_sale', 'payment_status', 'updated_at'])
-    history = OrderStatusHistory.objects.create(order=order, status=order.status, by=created_by,
-                                                note=f'Fulfilled — sale {sale.number} recorded')
-    _append_serialized_history(order, history)
+    if record_history:
+        history = OrderStatusHistory.objects.create(order=order, status=order.status, by=created_by,
+                                                    note=f'Fulfilled — sale {sale.number} recorded')
+        _append_serialized_history(order, history)
     return order

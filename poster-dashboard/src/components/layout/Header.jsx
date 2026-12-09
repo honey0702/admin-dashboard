@@ -81,8 +81,8 @@ export function Header({ onOpenMobileNav, onOpenPalette }) {
   const ThemeIcon = theme === 'dark' ? Moon : theme === 'light' ? Sun : Monitor;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-paper/85 backdrop-blur-md supports-[backdrop-filter]:bg-paper/75">
-      <div className="mx-auto flex h-[4.75rem] max-w-[1640px] items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-10 2xl:px-12">
+    <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-md supports-[backdrop-filter]:bg-paper/80">
+      <div className="app-main-gutter mx-auto flex h-[4.75rem] max-w-[1640px] items-center gap-2 sm:gap-3">
         {/* Mobile nav trigger */}
         <button
           onClick={onOpenMobileNav}

@@ -6,7 +6,9 @@ Each CSV contains **250 data rows** (plus its header row), below the website imp
 
 ## Important format note
 
+
 The website does **not** accept Excel workbook files (`.xlsx` or `.xls`). Its upload control accepts **CSV files only** and rejects other extensions. These UTF-8 CSV files use the exact headers shown by the website's templates, can be opened in Excel, and must be uploaded as `.csv`. CSV files have no worksheet names.
+
 
 ## Files and dependencies
 
@@ -29,6 +31,7 @@ CSV files do not have worksheet or sheet names. The first row in each file is th
 - `poster-expenses.csv`: `Date, Category, Description, Amount, Mode, Type, Note`
 - `poster-delivery-orders.csv`: `Order Group, Customer Name, Phone, Address, Area, City, PIN, Design ID, Quantity, Payment Mode, Payment Amount, Payment Status, Expected Date, Note`
 - `poster-sale-lines.csv`: `Design ID, Quantity`
+
 
 The IDs and names in this dataset are unique within the generated files. No database was queried, and no data was written to the database during generation. The generated prefix makes collisions unlikely; if an ID or name already exists in your deployment, the design import will reject the file. It will not replace that design.
 

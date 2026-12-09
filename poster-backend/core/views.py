@@ -11,7 +11,7 @@ from rest_framework.viewsets import ModelViewSet
 from accounts.permissions import IsOwner, IsOwnerOrReadOnly
 from core.models import Category, DiscountRule, ShopProfile
 from core.responses import ok, created
-from .backup import dump_state, restore_state
+from .backup import EXPORT_SECTIONS, dump_state, restore_state
 from .serializers import (
     CategorySerializer, DiscountRuleSerializer, ShopProfileSerializer,
 )
@@ -138,6 +138,8 @@ class DiscountRuleViewSet(ModelViewSet):
 
 @extend_schema(tags=['Backup'], summary='Export full backup (JSON, frontend-compatible)', parameters=[
     OpenApiParameter('bootstrap', bool, description='Include current stock and active expense categories for app startup.'),
+    OpenApiParameter('sections', str, description='Comma-separated subset to return (settings, categories, designs, sales, '
+                                                  'expenses, orders, rules, expenseCategories). Omit for the full snapshot.'),
 ])
 @method_decorator(gzip_page, name='dispatch')
 class BackupExportView(APIView):
@@ -146,7 +148,14 @@ class BackupExportView(APIView):
     def get(self, request):
         from django.http import JsonResponse
         bootstrap = request.query_params.get('bootstrap') == '1'
-        return JsonResponse(dump_state(include_bootstrap=bootstrap), safe=True)
+        raw_sections = request.query_params.get('sections', '')
+        sections = None
+        if raw_sections:
+            sections = [name.strip() for name in raw_sections.split(',') if name.strip()]
+            unknown = sorted(set(sections) - set(EXPORT_SECTIONS))
+            if unknown:
+                return Response({'success': False, 'message': f'Unknown sections: {", ".join(unknown)}'}, status=400)
+        return JsonResponse(dump_state(include_bootstrap=bootstrap, sections=sections), safe=True)
 
 
 @extend_schema(tags=['Backup'], summary='Restore backup (JSON). Replaces ALL business data.')

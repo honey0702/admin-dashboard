@@ -67,3 +67,18 @@ body:has(.new-sale-page) .sidebar-shell [aria-current="page"] svg { color: var(-
   .poster-card, .poster-add, .offer-progress > span { transition: none; }
   .poster-card:not(.is-sold-out):hover, .poster-add:hover { transform: none; }
 }
+
+/*
+ * Mobile "Complete sale" bar. It stacks directly on top of the global mobile action bar
+ * (< lg) using that bar's real height, so the two never overlap on iPhone, where the
+ * home-indicator inset makes the action bar taller. From lg up the action bar is
+ * hidden and this bar sits on the screen edge, clear of the home indicator.
+ */
+.new-sale-bar { bottom: var(--mobile-bar-h); padding-bottom: 0.45rem; padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); }
+@media (min-width: 1024px) {
+  .new-sale-bar { bottom: 0; padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.45rem); }
+}
+/* Reserve room under the catalogue so the last cards are not hidden behind the bars. */
+@media (max-width: 1279px) {
+  .new-sale-page.has-sale-bar { padding-bottom: 5rem; }
+}

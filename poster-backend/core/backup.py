@@ -8,6 +8,7 @@ cleanly into either a live or a demo frontend, and vice-versa.
 from decimal import Decimal
 
 from django.db import transaction
+from django.db.models import Prefetch
 from django.utils import timezone
 
 from core.models import Category, DiscountRule, ShopProfile, StockMovement, DocumentCounter
@@ -17,10 +18,12 @@ from expenses.models import Expense, ExpenseCategory
 from delivery.models import Order, OrderItem, OrderStatusHistory
 
 
-def dump_state(*, include_bootstrap=False):
-    profile = ShopProfile.load()
-    categories = list(Category.objects.filter(is_active=True).values_list('name', flat=True))
-    designs = []
+EXPORT_SECTIONS = ('settings', 'categories', 'designs', 'sales', 'expenses', 'orders', 'rules', 'expenseCategories')
+METHOD_MAP_INV = {'home-delivery': 'Home Delivery', 'pickup': 'Customer Pickup'}
+
+
+def _design_rows(include_bootstrap):
+    rows = []
     for d in Design.objects.prefetch_related('batches').select_related('category'):
         row = {
             'id': d.code, 'name': d.name, 'category': d.category.name,
@@ -35,59 +38,93 @@ def dump_state(*, include_bootstrap=False):
         if include_bootstrap:
             row['quantity'] = d.quantity
             row['avgCost'] = float(d.avg_cost)
-        designs.append(row)
-    sales = []
-    for s in Sale.objects.prefetch_related('items').order_by('date'):
-        sales.append({
-            'id': s.number, 'date': s.date.isoformat(),
-            'lines': [{'designId': i.design_code, 'name': i.name, 'category': i.category,
-                       'qty': i.qty, 'unitPrice': float(i.unit_price), 'unitCost': float(i.unit_cost)}
-                      for i in s.items.all()],
-            'gross': float(s.gross), 'discount': float(s.discount), 'net': float(s.total),
-            'promotionCode': s.promotion_code, 'freeQty': s.free_qty,
-            'payment': s.payment, 'note': s.note, 'status': s.status,
-            'cancelReason': s.cancel_reason or None, 'createdAt': s.created_at.isoformat(),
-        })
-    expenses = []
-    for e in Expense.objects.select_related('category').order_by('date'):
-        expenses.append({
-            'id': e.code, 'date': e.date.isoformat(), 'category': e.category.name,
-            'description': e.title, 'amount': float(e.amount), 'mode': e.mode,
-            'kind': e.kind, 'note': e.note, 'createdAt': e.created_at.isoformat(),
-        })
-    METHOD_MAP_INV = {'home-delivery': 'Home Delivery', 'pickup': 'Customer Pickup'}
-    orders = []
-    for o in Order.objects.prefetch_related('items', 'history').order_by('created_at'):
-        orders.append({
+        rows.append(row)
+    return rows
+
+
+def _sale_rows():
+    return [{
+        'id': s.number, 'date': s.date.isoformat(),
+        'lines': [{'designId': i.design_code, 'name': i.name, 'category': i.category,
+                   'qty': i.qty, 'unitPrice': float(i.unit_price), 'unitCost': float(i.unit_cost)}
+                  for i in s.items.all()],
+        'gross': float(s.gross), 'discount': float(s.discount), 'net': float(s.total),
+        'promotionCode': s.promotion_code, 'freeQty': s.free_qty,
+        'payment': s.payment, 'note': s.note, 'status': s.status,
+        'cancelReason': s.cancel_reason or None, 'createdAt': s.created_at.isoformat(),
+    } for s in Sale.objects.prefetch_related('items').order_by('date')]
+
+
+def _expense_rows():
+    return [{
+        'id': e.code, 'date': e.date.isoformat(), 'category': e.category.name,
+        'description': e.title, 'amount': float(e.amount), 'mode': e.mode,
+        'kind': e.kind, 'note': e.note, 'createdAt': e.created_at.isoformat(),
+    } for e in Expense.objects.select_related('category').order_by('date')]
+
+
+def _order_rows():
+    history = Prefetch('history', queryset=OrderStatusHistory.objects.select_related('by').order_by('at', 'id'))
+    rows = []
+    for o in Order.objects.select_related('linked_sale').prefetch_related('items', history).order_by('created_at'):
+        rows.append({
             'id': o.number, 'date': o.created_at.isoformat(), 'status': o.status,
             'customer': {'name': o.customer_name, 'phone': o.phone, 'address': o.address,
                          'area': o.area, 'city': o.city, 'pin': o.pin},
-            'items': [{'designId': i.design_code, 'qty': i.qty} for i in o.items.all()],
+            'items': [{'designId': i.design_code, 'name': i.name, 'qty': i.qty} for i in o.items.all()],
             'method': METHOD_MAP_INV.get(o.method, o.method),
             'expectedDate': o.expected_date.isoformat() if o.expected_date else None,
+            'dispatchedAt': o.dispatched_at.isoformat() if o.dispatched_at else None,
+            'deliveredAt': o.delivered_at.isoformat() if o.delivered_at else None,
+            'fulfilledSaleId': o.linked_sale.number if o.linked_sale_id else None,
             'payment': {'mode': o.payment_mode, 'amount': float(o.payment_amount), 'status': o.payment_status},
             'discount': float(o.discount), 'promotionCode': o.promotion_code, 'freeQty': o.free_qty,
             'note': o.note,
-            'history': [{'at': h.at.isoformat(), 'status': h.status} for h in o.history.all()],
+            'history': [{'id': h.id, 'at': h.at.isoformat(), 'status': h.status,
+                         'by': h.by.username if h.by_id else None, 'note': h.note}
+                        for h in o.history.all()],
         })
-    rules = [{'id': f'rule-{r.min_qty}-{r.rule_type}', 'qty': r.min_qty, 'type': r.rule_type,
-              'save': float(r.save_amount), 'freeQty': r.free_qty, 'enabled': r.enabled}
-             for r in DiscountRule.objects.order_by('min_qty', 'rule_type')]
-    state = {
-        'version': 1,
-        'meta': {'seededAt': timezone.now().isoformat(), 'business': profile.business_name,
-                 'source': 'rang-poster-api'},
-        'settings': {
+    return rows
+
+
+def dump_state(*, include_bootstrap=False, sections=None):
+    """Full snapshot, or only the requested `sections` (a subset of EXPORT_SECTIONS).
+
+    Partial snapshots let the app refresh just the data a form changed instead of
+    re-downloading every sale, expense and order after each save. A partial
+    `designs` section always carries live stock (`quantity` / `avgCost`).
+    """
+    wanted = set(EXPORT_SECTIONS if sections is None else sections)
+    partial = sections is not None
+    state = {'version': 1}
+    if not partial:
+        profile = ShopProfile.load()
+        state['meta'] = {'seededAt': timezone.now().isoformat(), 'business': profile.business_name,
+                         'source': 'rang-poster-api'}
+    if 'settings' in wanted:
+        profile = ShopProfile.load()
+        state['settings'] = {
             'businessName': profile.business_name, 'ownerName': profile.owner_name,
             'ownerRole': profile.owner_role, 'phone': profile.phone, 'address': profile.address,
             'defaultPrice': float(profile.default_price), 'lowStockThreshold': profile.low_stock_threshold,
             'breakEvenTarget': float(profile.break_even_target), 'currency': profile.currency,
             'defaultPayment': profile.default_payment,
-        },
-        'categories': categories, 'designs': designs, 'sales': sales,
-        'expenses': expenses, 'orders': orders, 'rules': rules,
-    }
-    if include_bootstrap:
+        }
+    if 'categories' in wanted:
+        state['categories'] = list(Category.objects.filter(is_active=True).values_list('name', flat=True))
+    if 'designs' in wanted:
+        state['designs'] = _design_rows(include_bootstrap or partial)
+    if 'sales' in wanted:
+        state['sales'] = _sale_rows()
+    if 'expenses' in wanted:
+        state['expenses'] = _expense_rows()
+    if 'orders' in wanted:
+        state['orders'] = _order_rows()
+    if 'rules' in wanted:
+        state['rules'] = [{'id': f'rule-{r.min_qty}-{r.rule_type}', 'qty': r.min_qty, 'type': r.rule_type,
+                           'save': float(r.save_amount), 'freeQty': r.free_qty, 'enabled': r.enabled}
+                          for r in DiscountRule.objects.order_by('min_qty', 'rule_type')]
+    if 'expenseCategories' in wanted and (include_bootstrap or partial):
         state['expenseCategories'] = list(
             ExpenseCategory.objects.filter(is_active=True).values_list('name', flat=True)
         )

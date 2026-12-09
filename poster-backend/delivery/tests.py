@@ -117,3 +117,47 @@ class DeliveryWorkflowTests(TestCase):
         response = self.client.post('/api/orders/import-csv/', {'rows': [row, row]}, format='json')
         self.assertEqual(response.status_code, 201, response.data)
         self.assertEqual([order['id'] for order in response.data['data']], ['HD-0001', 'HD-0002'])
+
+
+class DeliveryExportTests(TestCase):
+    """The app reads orders from /backup/export/: it must carry everything the details sheet shows."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(username='owner', password='Strong-pass-123', role='owner')
+        self.client = APIClient()
+        self.client.force_authenticate(self.user)
+        self.design = Design.objects.create(code='D001', name='Poster',
+            category=Category.objects.create(name='Art'), price=Decimal('60'), quantity=5)
+
+    def _order(self):
+        response = self.client.post('/api/orders/', {
+            'customer': {'name': 'Test Customer', 'phone': '9876543210', 'address': '12 Green Park', 'pin': '395009'},
+            'items': [{'design_code': 'D001', 'qty': 1}], 'method': 'Home Delivery',
+            'payment_mode': 'Cash', 'payment_amount': '60', 'payment_status': 'unpaid', 'promotion_code': ''}, format='json')
+        self.assertEqual(response.status_code, 201, response.data)
+        return response.data['data']['id']
+
+    def test_delivered_order_exports_timestamps_sale_and_clean_history(self):
+        order_id = self._order()
+        for status in ('out-for-delivery', 'delivered'):
+            r = self.client.post(f'/api/orders/{order_id}/status/', {'status': status}, format='json')
+            self.assertEqual(r.status_code, 200, r.data)
+        exported = self.client.get('/api/backup/export/?bootstrap=1').json()
+        order = next(o for o in exported['orders'] if o['id'] == order_id)
+        self.assertEqual(order['status'], 'delivered')
+        self.assertTrue(order['dispatchedAt'] and order['deliveredAt'])
+        self.assertEqual(order['fulfilledSaleId'], Sale.objects.get().number)
+        # one history row per transition - fulfilment no longer adds a duplicate "out-for-delivery"
+        self.assertEqual([h['status'] for h in order['history']],
+                         ['request-received', 'out-for-delivery', 'delivered'])
+        self.assertIn(order['fulfilledSaleId'], order['history'][-1]['note'])
+        self.assertTrue(all({'id', 'by', 'note'} <= set(h) for h in order['history']))
+
+    def test_partial_export_returns_only_requested_sections_with_live_stock(self):
+        self._order()
+        partial = self.client.get('/api/backup/export/?sections=orders,designs').json()
+        self.assertEqual(set(partial), {'version', 'orders', 'designs'})
+        self.assertEqual(partial['designs'][0]['quantity'], 5)
+        self.assertEqual(self.client.get('/api/backup/export/?sections=nope').status_code, 400)
+        full = self.client.get('/api/backup/export/').json()
+        self.assertTrue({'meta', 'settings', 'categories', 'designs', 'sales', 'expenses', 'orders', 'rules'} <= set(full))

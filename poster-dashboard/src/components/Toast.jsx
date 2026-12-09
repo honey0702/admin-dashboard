@@ -14,7 +14,7 @@ const ICONS = {
 export function ToastViewport() {
   const { toasts, dismissToast } = useApp();
   return (
-    <div className="pointer-events-none fixed bottom-[4.6rem] right-4 z-[70] flex w-[min(92vw,340px)] flex-col gap-2 lg:bottom-6 lg:right-6">
+    <div className="toast-viewport pointer-events-none fixed z-[70] flex w-[min(92vw,340px)] flex-col gap-2">
       <AnimatePresence mode="popLayout">
         {toasts.map((t) => {
           const { Icon, cls } = ICONS[t.type] || ICONS.info;

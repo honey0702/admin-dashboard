@@ -42,6 +42,8 @@
 }
 
 :root {
+  /* Height of the fixed mobile action bar, including the iPhone home-indicator inset. */
+  --mobile-bar-h: calc(3.625rem + 1px + max(env(safe-area-inset-bottom, 0px), 0.5rem));
   --sidebar-bg: var(--studio-sidebar);
   --sidebar-raised: var(--studio-sidebar-raised);
   --sidebar-line: var(--studio-sidebar-line);
@@ -52,7 +54,7 @@
 
 /* ============================== Base ============================== */
 @layer base {
-  html { min-width: 320px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-optical-sizing: auto; }
+  html { min-width: 320px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-optical-sizing: auto; }
   body { min-width: 320px; min-height: 100vh; min-height: 100dvh; margin: 0; background: var(--studio-page); color: var(--studio-ink); font-family: var(--studio-font-body); font-size: 15px; line-height: 1.5; letter-spacing: -0.003em; font-variant-numeric: tabular-nums; transition: background-color var(--studio-transition) ease, color var(--studio-transition) ease; }
   #root { min-height: 100vh; min-height: 100dvh; }
   h1, h2, h3, h4 { font-family: var(--studio-font-display); letter-spacing: -0.025em; font-weight: var(--weight-semibold); }
@@ -64,6 +66,8 @@
   input[type="date"] { color-scheme: light; }
   :root[data-theme="dark"] input[type="date"] { color-scheme: dark; }
   button:disabled { cursor: not-allowed; }
+  /* No 300ms tap delay / double-tap zoom, and no grey flash on tap (iOS Safari). */
+  button, a, summary, select, [role="tab"], [role="button"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 }
 
 /* ============================ Components ============================ */
@@ -126,13 +130,36 @@
 
 @keyframes token-skeleton { to { background-position: -220% 0; } }
 @keyframes button-spin { to { transform: rotate(360deg); } }
+@keyframes busy-slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
 
 @layer components {
   .app-viewport { min-height: 100vh; min-height: 100dvh; }
   .dialog-panel { max-height: 94vh; max-height: 94dvh; }
-  .delivery-dialog-panel { height: 92vh; height: 92dvh; }
+  .delivery-dialog-panel { height: 92vh; height: 92dvh; max-height: 92vh; max-height: 92dvh; }
+  /* Content scrolls inside sheets without chaining to (and moving) the page behind. */
+  .sheet-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  /* Keeps a sheet's last row / action buttons clear of the iPhone home indicator and Safari toolbar. */
+  .sheet-safe-bottom { padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem)); }
+  .sheet-footer-safe { padding-bottom: max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem)); }
+  /* Fixed mobile bars: one source of truth for their height so stacked bars never overlap. */
+  .mobile-action-bar { height: var(--mobile-bar-h); padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.5rem); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  .app-main { padding-bottom: calc(var(--mobile-bar-h) + 1.5rem); }
+  .app-main-gutter { padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); }
+  .toast-viewport { bottom: calc(var(--mobile-bar-h) + 0.75rem); right: max(1rem, env(safe-area-inset-right, 0px)); }
+  body:has(.new-sale-bar) .toast-viewport { bottom: calc(var(--mobile-bar-h) + 5rem); }
+  @media (min-width: 640px) { .app-main-gutter { padding-left: max(1.5rem, env(safe-area-inset-left, 0px)); padding-right: max(1.5rem, env(safe-area-inset-right, 0px)); } }
+  @media (min-width: 1024px) {
+    .app-main { padding-bottom: 3.5rem; }
+    .app-main-gutter { padding-left: 2.5rem; padding-right: 2.5rem; }
+    .toast-viewport { bottom: 1.5rem; right: 1.5rem; }
+  }
+  @media (min-width: 1536px) { .app-main-gutter { padding-left: 3rem; padding-right: 3rem; } }
   .command-palette-layer { padding-top: 10vh; padding-top: 10dvh; }
   .command-palette-panel { max-height: 62vh; max-height: 62dvh; }
+
+  /* Thin indeterminate bar while a save is in flight (see `busy` in AppContext). */
+  .busy-bar { position: fixed; inset: 0 0 auto 0; z-index: 130; height: 3px; overflow: hidden; pointer-events: none; background: color-mix(in srgb, var(--studio-action) 18%, transparent); }
+  .busy-bar > span { display: block; width: 33%; height: 100%; background: var(--studio-action); animation: busy-slide 1s ease-in-out infinite; }
 
   .btn-primary { color: var(--studio-action-ink); background: var(--studio-action); }
   .btn-primary:hover { background: var(--studio-action-hover); }

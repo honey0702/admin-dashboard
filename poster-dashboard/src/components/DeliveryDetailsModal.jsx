@@ -11,6 +11,7 @@ import { allocateFreePosters, posterOffer } from '../lib/finance';
 import { Badge } from './ui/badge';
 import { ConfirmDialog } from './ui/confirm-dialog';
 import { Button } from './ui/button';
+import { useScrollLock } from '../lib/scrollLock';
 
 export function DeliveryDetailsModal({
   order,
@@ -28,17 +29,31 @@ export function DeliveryDetailsModal({
   const closeButtonRef = useRef(null);
   const reduceMotion = useReducedMotion();
   const duration = reduceMotion ? 0 : 0.2;
+  // Which footer action is currently saving (null = idle). Shows a spinner on that button
+  // immediately and ignores further taps until the request settles.
+  const [pending, setPending] = useState(null);
+  const pendingRef = useRef(null);
+  const run = async (key, action) => {
+    if (pendingRef.current) return;
+    pendingRef.current = key;
+    setPending(key);
+    try { await action(); } finally { pendingRef.current = null; setPending(null); }
+  };
+  useScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) return undefined;
 
     const previouslyFocused = document.activeElement;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const focusFrame = window.requestAnimationFrame(() => closeButtonRef.current?.focus());
     const selector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+    // A confirmation dialog opened from this sheet is a second [role=dialog] in the document;
+    // while it is up it owns Escape / Tab / focus.
+    const otherDialogOpen = () => [...document.querySelectorAll('[role="dialog"]')].some((node) => node !== dialogRef.current);
+
     const onKeyDown = (event) => {
+      if (otherDialogOpen()) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose();
@@ -65,6 +80,7 @@ export function DeliveryDetailsModal({
     };
 
     const onFocusIn = (event) => {
+      if (otherDialogOpen()) return;
       if (!dialogRef.current?.contains(event.target)) closeButtonRef.current?.focus();
     };
 
@@ -74,7 +90,6 @@ export function DeliveryDetailsModal({
       window.cancelAnimationFrame(focusFrame);
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('focusin', onFocusIn);
-      document.body.style.overflow = previousOverflow;
       if (previouslyFocused?.isConnected) previouslyFocused.focus();
       else document.querySelector('[aria-label="Search orders"]')?.focus();
     };
@@ -116,14 +131,15 @@ export function DeliveryDetailsModal({
     if (!await setOrderStatus(order.id, 'cancelled')) return;
     pushToast('info', 'Order cancelled', `${order.id} moved to cancelled — kept in history.`);
   };
-  const markNotDelivered = async () => {
+  const markNotDelivered = () => run('not-delivered', async () => {
     if (!await setOrderStatus(order.id, 'not-delivered')) return;
     pushToast('warning', 'Not delivered', `${order.id} marked unsuccessful. No sale created.`);
-  };
-  const retryDelivery = async () => {
+  });
+  const retryDelivery = () => run('retry', async () => {
     if (!await setOrderStatus(order.id, 'out-for-delivery')) return;
     pushToast('info', 'Retry queued', `${order.id} back out for delivery.`);
-  };
+  });
+  const busy = pending !== null;
 
   return createPortal(
     <AnimatePresence>
@@ -142,11 +158,11 @@ export function DeliveryDetailsModal({
 
         <motion.div
           key={`delivery-modal-layer-${order.id}`}
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.96 }}
+          initial={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
           transition={{ duration, ease: [0.22, 1, 0.36, 1] }}
-          className="pointer-events-none fixed inset-0 z-[101] flex origin-bottom items-end justify-center sm:origin-center sm:items-center sm:p-5"
+          className="pointer-events-none fixed inset-0 z-[101] flex items-end justify-center sm:items-center sm:p-5"
         >
           <section
           ref={dialogRef}
@@ -154,7 +170,7 @@ export function DeliveryDetailsModal({
           aria-modal="true"
           aria-labelledby="delivery-modal-title"
           tabIndex={-1}
-          className="delivery-dialog-panel pointer-events-auto relative flex w-full max-w-3xl flex-col overflow-hidden rounded-t-[20px] border border-line bg-card shadow-[0_12px_38px_-22px_rgb(0_0_0/50%)] sm:h-auto sm:max-h-[88vh] sm:rounded-[20px]"
+          className="delivery-dialog-panel pointer-events-auto relative flex w-full max-w-3xl flex-col overflow-hidden rounded-t-[20px] border border-line bg-card shadow-[0_12px_38px_-22px_rgb(0_0_0/50%)] sm:h-auto sm:max-h-[88dvh] sm:rounded-[20px]"
         >
           <header className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-4 sm:px-7 sm:py-5">
             <div className="min-w-0">
@@ -175,7 +191,7 @@ export function DeliveryDetailsModal({
             </button>
           </header>
 
-          <div className="scroll-thin min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-7">
+          <div className="scroll-thin sheet-scroll min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-7">
             <div className={cn('grid gap-3', order.dispatchedAt || order.deliveredAt ? 'sm:grid-cols-2' : 'grid-cols-1')}>
               <DetailSection title="Customer">
                 <p className="text-[0.92rem] font-semibold text-ink">{order.customer?.name || 'Customer'}</p>
@@ -250,41 +266,45 @@ export function DeliveryDetailsModal({
             </DetailSection>
           </div>
 
-          <footer className="shrink-0 border-t border-line bg-card/95 px-5 py-4 backdrop-blur-sm sm:px-7">
+          <footer className="sheet-footer-safe shrink-0 border-t border-line bg-card px-5 pt-4 sm:px-7">
             <div className="flex flex-wrap items-center gap-2">
               {order.status === 'request-received' && (
                 <>
-                  <Button size="sm" variant="primary" onClick={() => onMarkReady(order)} disabled={!allStocked} title={allStocked ? undefined : 'Not enough stock — move to waiting queue'}>
+                  <Button size="sm" variant="primary" loading={pending === 'ready'} disabled={!allStocked || busy} onClick={() => run('ready', () => onMarkReady(order))} title={allStocked ? undefined : 'Not enough stock — move to waiting queue'}>
                     <PackageCheck size={14} />Out for delivery
                   </Button>
-                  <Button size="sm" variant="soft" onClick={() => onMarkWaiting(order)}><Clock3 size={13} />Waiting for stock</Button>
-                  <CancelButton onCancel={cancelOrder} />
+                  <Button size="sm" variant="soft" loading={pending === 'waiting'} disabled={busy} onClick={() => run('waiting', () => onMarkWaiting(order))}><Clock3 size={13} />Waiting for stock</Button>
+                  <CancelButton onCancel={cancelOrder} disabled={busy} run={run} />
                 </>
               )}
               {order.status === 'waiting-stock' && (
                 <>
-                  <Button size="sm" variant="primary" onClick={() => onMarkReady(order)} disabled={!allStocked} title={allStocked ? 'Stock available — mark ready' : 'Stock not available yet'}>
+                  <Button size="sm" variant="primary" loading={pending === 'ready'} disabled={!allStocked || busy} onClick={() => run('ready', () => onMarkReady(order))} title={allStocked ? 'Stock available — mark ready' : 'Stock not available yet'}>
                     <PackageCheck size={14} />{allStocked ? 'Out for delivery' : 'Awaiting stock'}
                   </Button>
-                  <CancelButton onCancel={cancelOrder} />
+                  <CancelButton onCancel={cancelOrder} disabled={busy} run={run} />
                 </>
               )}
               {order.status === 'out-for-delivery' && (
                 <>
-                  <Button size="sm" variant="primary" onClick={() => onMarkDelivered(order)}><CircleCheck size={14} />Delivered — complete sale</Button>
-                  <Button size="sm" variant="danger" onClick={markNotDelivered}><CircleX size={14} />Not delivered</Button>
+                  <Button size="sm" variant="primary" loading={pending === 'delivered'} disabled={busy} onClick={() => run('delivered', () => onMarkDelivered(order))}><CircleCheck size={14} />Delivered — complete sale</Button>
+                  <Button size="sm" variant="danger" loading={pending === 'not-delivered'} disabled={busy} onClick={markNotDelivered}><CircleX size={14} />Not delivered</Button>
                 </>
               )}
               {order.status === 'not-delivered' && (
                 <>
-                  <Button size="sm" variant="soft" onClick={retryDelivery}><Undo2 size={13} />Retry delivery</Button>
-                  <CancelButton onCancel={cancelOrder} />
+                  <Button size="sm" variant="soft" loading={pending === 'retry'} disabled={busy} onClick={retryDelivery}><Undo2 size={13} />Retry delivery</Button>
+                  <CancelButton onCancel={cancelOrder} disabled={busy} run={run} />
                 </>
               )}
               {order.status === 'delivered' && (
-                <button type="button" onClick={() => navigate('/sales', { state: { openId: order.fulfilledSaleId } })} className="inline-flex items-center gap-1.5 text-[0.74rem] font-semibold text-primary hover:text-primary-2">
-                  <CheckCircle2 size={14} />Delivered — sold as {order.fulfilledSaleId || 'sale'}
-                </button>
+                order.fulfilledSaleId ? (
+                  <button type="button" onClick={() => navigate('/sales', { state: { openId: order.fulfilledSaleId } })} className="inline-flex items-center gap-1.5 text-[0.74rem] font-semibold text-primary hover:text-primary-2">
+                    <CheckCircle2 size={14} />Delivered — sold as {order.fulfilledSaleId}
+                  </button>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-[0.74rem] font-semibold text-success"><CheckCircle2 size={14} />Delivered</span>
+                )
               )}
               {order.status === 'cancelled' && <span className="inline-flex items-center gap-1.5 text-[0.74rem] font-medium text-muted"><PackageOpen size={14} />Cancelled — not counted in sales or stock.</span>}
             </div>
@@ -315,16 +335,16 @@ function DetailRow({ label, value, valueClassName }) {
   );
 }
 
-function CancelButton({ onCancel }) {
+function CancelButton({ onCancel, disabled, run }) {
   const [armed, setArmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const confirm = async () => {
     setBusy(true);
-    try { await onCancel(); } finally { setBusy(false); setArmed(false); }
+    try { await run('cancel', onCancel); } finally { setBusy(false); setArmed(false); }
   };
   return (
     <>
-      <Button size="sm" variant="ghost" onClick={() => setArmed(true)}>Cancel</Button>
+      <Button size="sm" variant="ghost" disabled={disabled} onClick={() => setArmed(true)}>Cancel</Button>
       <ConfirmDialog
         open={armed}
         title="Cancel this order?"

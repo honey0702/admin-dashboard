@@ -34,9 +34,11 @@ export default function Sales() {
   useEffect(() => {
     if (location.state?.openId) {
       setOpenId(location.state.openId);
-      window.history.replaceState({}, document.title);
+      // Clear the one-shot deep-link through the router; writing to window.history directly
+      // would erase React Router's own history entry (key / idx) and break Back navigation.
+      navigate(location.pathname, { replace: true, state: null });
     }
-  }, [location.state]);
+  }, [location.state, location.pathname, navigate]);
 
   useEffect(() => { setConfirmCancel(false); setCancelReason(''); }, [openId]);
 
