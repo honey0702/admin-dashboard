@@ -53,12 +53,20 @@ class DeliveryWorkflowTests(TestCase):
     def test_pending_not_revenue_and_fulfillment_idempotent(self):
         order = self.create_order()
         self.assertEqual(Sale.objects.count(), 0)
+        dispatched = self.client.post(f'/api/orders/{order}/status/',
+                                      {'status': 'out-for-delivery'}, format='json')
+        self.assertEqual(dispatched.status_code, 200, dispatched.data)
         for _ in range(2):
             response = self.client.post(f'/api/orders/{order}/fulfill/', {}, format='json')
             self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(Sale.objects.count(), 1)
         self.design.refresh_from_db()
         self.assertEqual(self.design.quantity, 1)
+        completed = self.client.get(f'/api/orders/{order}/').data['data']
+        self.assertEqual(completed['status'], 'delivered')
+        self.assertIsNotNone(completed['delivered_at'])
+        self.assertEqual([event['status'] for event in completed['history']],
+                         ['request-received', 'out-for-delivery', 'delivered'])
 
     def test_delivered_transition_records_sale(self):
         order = self.create_order()

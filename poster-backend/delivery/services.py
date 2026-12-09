@@ -133,8 +133,31 @@ def transition_status(order, status, *, note='', by=None):
 def fulfill_order(order, *, created_by=None):
     """Create the real sale for this order (idempotent). Stock is reserved here, atomically."""
     order = _lock_order(order)
-    order._was_already_fulfilled = bool(order.linked_sale_id)
-    return _fulfill_locked(order, created_by=created_by)
+    was_already_fulfilled = bool(order.linked_sale_id)
+    previous_status = order.status
+    order = _fulfill_locked(order, created_by=created_by, record_history=False)
+
+    # Fulfillment represents a completed delivery. Keep this endpoint consistent
+    # with the delivered status transition, including its timestamp and history.
+    delivered_at = order.delivered_at or timezone.now()
+    if order.status != 'delivered' or order.delivered_at is None:
+        order.status = 'delivered'
+        order.delivered_at = delivered_at
+        order.save(update_fields=['status', 'delivered_at', 'updated_at'])
+
+    # A new sale or a status correction gets one delivered event. Repeating the
+    # request for an already fulfilled, delivered order stays fully idempotent.
+    if not was_already_fulfilled or previous_status != 'delivered':
+        history = OrderStatusHistory.objects.create(
+            order=order,
+            status='delivered',
+            by=created_by,
+            note=f'Fulfilled — sale {order.linked_sale.number} recorded',
+        )
+        _append_serialized_history(order, history)
+
+    order._was_already_fulfilled = was_already_fulfilled
+    return order
 
 
 def _lock_order(order_ref):
