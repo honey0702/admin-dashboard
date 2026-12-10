@@ -95,7 +95,7 @@ export async function apiFetch(path, { method = 'GET', body, params } = {}) {
 
 export const api = {
   auth: {
-    signup: (username, password) => apiFetch('/auth/signup/', { method: 'POST', body: { username, password } }),
+    signup: (username, password, profile = {}) => apiFetch('/auth/signup/', { method: 'POST', body: { username, password, ...profile } }),
     login: (username, password) => apiFetch('/auth/login/', { method: 'POST', body: { username, password } }),
     logout: (refresh) => apiFetch('/auth/logout/', { method: 'POST', body: { refresh } }),
     refresh: (refresh) => apiFetch('/auth/refresh/', { method: 'POST', body: { refresh } }),

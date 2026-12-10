@@ -20,6 +20,7 @@ const dateOnly = d => d ? String(d).slice(0,10) : null;
 
 export function AppProvider({ children }) {
   const [state, setState] = useState(initial);
+  const [currentUser, setCurrentUser] = useState(null);
   const [signedIn, setSignedIn] = useState(() => DEMO_MODE || !!localStorage.getItem(tokenKey));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -72,10 +73,16 @@ export function AppProvider({ children }) {
     }
   }, [state]);
   useEffect(() => {
-    const expire = () => {setSignedIn(false); setState(initial); setError('Session expired. Please sign in again.');};
+    const expire = () => {setSignedIn(false); setState(initial); setCurrentUser(null); setError('Session expired. Please sign in again.');};
     window.addEventListener('session-expired', expire);
     return () => window.removeEventListener('session-expired', expire);
   }, []);
+  useEffect(() => {
+    if (!signedIn || DEMO_MODE) return undefined;
+    let active = true;
+    api.auth.me().then(user => { if (active) setCurrentUser(user); }).catch(() => {});
+    return () => { active = false; };
+  }, [signedIn]);
   useEffect(() => {
     if (!signedIn) {setLoading(false); return;}
     setLoading(true);
@@ -83,15 +90,17 @@ export function AppProvider({ children }) {
   }, [signedIn, reload]);
   const login = async (username, password) => {
     setError(''); setLoading(true);
-    try { const result = await api.auth.login(username, password); localStorage.setItem(tokenKey,result.access); localStorage.setItem(refreshKey,result.refresh); setSignedIn(true); }
+    try { const result = await api.auth.login(username, password); localStorage.setItem(tokenKey,result.access); localStorage.setItem(refreshKey,result.refresh); setCurrentUser(result.user || null); setSignedIn(true); }
     catch(e) {setError(e.message); setLoading(false);}
   };
-  const signup = async (username, password) => {
+  const signup = async (username, password, fullName) => {
     setError(''); setLoading(true);
     try {
-      const result = await api.auth.signup(username, password);
+      const [first_name, ...lastNames] = fullName.trim().replace(/\s+/g, ' ').split(' ');
+      const result = await api.auth.signup(username, password, { first_name, last_name: lastNames.join(' ') });
       localStorage.setItem(tokenKey, result.access);
       localStorage.setItem(refreshKey, result.refresh);
+      setCurrentUser(result.user || { username, first_name, last_name: lastNames.join(' '), role: 'owner' });
       setSignedIn(true);
     } catch (e) {
       setError(e.message);
@@ -101,7 +110,7 @@ export function AppProvider({ children }) {
   const logout = async () => {
     if (DEMO_MODE) return; // standalone preview stays signed in
     try { await api.auth.logout(localStorage.getItem(refreshKey)); } catch { /* clear local session regardless */ }
-    localStorage.removeItem(tokenKey); localStorage.removeItem(refreshKey); setSignedIn(false); setState(initial);
+    localStorage.removeItem(tokenKey); localStorage.removeItem(refreshKey); setSignedIn(false); setCurrentUser(null); setState(initial);
   };
   // Return null on errors; callers must not report success when no value was returned.
   // Only one write runs at a time: a second tap/click/Enter while a save is in flight is ignored
@@ -185,7 +194,7 @@ export function AppProvider({ children }) {
     importBackup: json => mutate(() => call('/backup/import/','POST', typeof json === 'string' ? JSON.parse(json) : json)),
     resetDemoData: () => mutate(() => call('/demo/reset/','POST',{})),
   };
-  const value = {state,busy,toasts,pushToast,dismissToast,...actions,logout};
+  const value = {state,currentUser,busy,toasts,pushToast,dismissToast,...actions,logout};
   if (!signedIn) return (
     <HashRouter>
       <Routes>

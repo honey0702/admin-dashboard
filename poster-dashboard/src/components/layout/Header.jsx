@@ -57,7 +57,7 @@ const itemCls = 'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[0.8
 export function Header({ onOpenMobileNav, onOpenPalette }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { state, pushToast, logout } = useApp();
+  const { state, currentUser, pushToast, logout } = useApp();
   const { theme, setTheme } = useTheme();
   const settings = state.settings;
   const now = new Date();
@@ -77,7 +77,14 @@ export function Header({ onOpenMobileNav, onOpenPalette }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [profileOpen]);
 
-  const initials = (settings.ownerName || 'R P').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+  const accountName = [currentUser?.first_name, currentUser?.last_name].filter(Boolean).join(' ').trim()
+    || currentUser?.username
+    || settings.ownerName
+    || 'Owner';
+  const accountRole = currentUser?.role
+    ? `${currentUser.role[0].toUpperCase()}${currentUser.role.slice(1)}`
+    : settings.ownerRole || settings.businessName || 'OwnV!be';
+  const initials = accountName.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   const ThemeIcon = theme === 'dark' ? Moon : theme === 'light' ? Sun : Monitor;
 
   return (
@@ -138,8 +145,8 @@ export function Header({ onOpenMobileNav, onOpenPalette }) {
             <div className="flex items-center gap-3 px-3 pb-3 pt-2.5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-[0.78rem] font-bold text-paper">{initials}</span>
               <div className="min-w-0">
-                <p className="truncate text-[0.88rem] font-semibold text-ink">{settings.ownerName || 'Owner'}</p>
-                <p className="truncate text-[0.74rem] text-muted">{settings.ownerRole || settings.businessName || 'OwnV!be'}</p>
+                <p className="truncate text-[0.88rem] font-semibold text-ink">{accountName}</p>
+                <p className="truncate text-[0.74rem] text-muted">{accountRole}</p>
               </div>
             </div>
             <div className="mb-1 h-px bg-line" />

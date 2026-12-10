@@ -85,7 +85,7 @@ export default function AuthLayout() {
 /* ------------------------------- */
 /* Shared form pieces (used by both) */
 /* ------------------------------- */
-export function Field({ label, error, type = 'text', value, onChange, onBlur, autoComplete, autoFocus, children }) {
+export function Field({ label, error, type = 'text', value, onChange, onBlur, autoComplete, autoCapitalize = 'none', autoFocus, children }) {
   const id = useId();
   const [visible, setVisible] = useState(false);
   const isPassword = type === 'password';
@@ -107,7 +107,7 @@ export function Field({ label, error, type = 'text', value, onChange, onBlur, au
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={error ? errId : undefined}
           spellCheck={false}
-          autoCapitalize="none"
+          autoCapitalize={autoCapitalize}
         />
         <label htmlFor={id} className="af-label">{label}</label>
         {isPassword && (
