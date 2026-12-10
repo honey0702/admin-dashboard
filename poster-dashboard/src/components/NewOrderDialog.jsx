@@ -6,6 +6,7 @@ import { Button } from './ui/button';
 import { cn, inr } from '../lib/utils';
 import { validateName, validatePhone, validatePin, validateAddress, normalizePhone, sanitizePhoneInput } from '../lib/validate';
 import { useApp } from '../context/AppContext';
+import { useMediaQuery, COMPACT_QUERY } from '../hooks/useMediaQuery';
 import { configuredDiscountOffer, discountRuleOffer, posterOffer, POSTER_PROMOTIONS } from '../lib/finance';
 
 const emptyCustomer = { name: '', phone: '', address: '', area: '', city: 'Surat', pin: '' };
@@ -13,13 +14,13 @@ const emptyErrors = { name: '', phone: '', address: '', pin: '' };
 
 export function NewOrderDialog({ open, onClose }) {
   const { state, addOrder, pushToast } = useApp();
+  const isCompact = useMediaQuery(COMPACT_QUERY);
   const designs = useMemo(() => state.designs.filter((d) => !d.archived), [state.designs]);
 
   const [customer, setCustomer] = useState(emptyCustomer);
   const [items, setItems] = useState([{ designId: '', qty: 1 }]);
   const [payMode, setPayMode] = useState('Cash');
   const [payStatus, setPayStatus] = useState('unpaid');
-  const [amountOverride, setAmountOverride] = useState(null);
   const [selectedPromotionCode, setSelectedPromotionCode] = useState(null);
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
@@ -33,7 +34,6 @@ export function NewOrderDialog({ open, onClose }) {
       setItems([{ designId: '', qty: 1 }]);
       setPayMode('Cash');
       setPayStatus('unpaid');
-      setAmountOverride(null);
       setSelectedPromotionCode(null);
       setNote('');
       setError('');
@@ -70,7 +70,7 @@ export function NewOrderDialog({ open, onClose }) {
   const discount = appliedOffer.discount;
   const paidGross = priced.reduce((a, i) => a + i.lineTotal, 0);
   const gross = paidGross + (appliedOffer.freeQty > 0 ? appliedOffer.discount : 0);
-  const payable = amountOverride ?? Math.max(0, gross - discount);
+  const payable = Math.max(0, gross - discount);
 
   const setItem = (idx, patch) => setItems((arr) => arr.map((it, i) => (i === idx ? { ...it, ...patch } : it)));
 
@@ -129,7 +129,7 @@ export function NewOrderDialog({ open, onClose }) {
       items: cleanItems,
       promotionCode: selectedPromotionCode,
       method: 'Home Delivery',
-      payment: { mode: payMode, amount: payable, status: payStatus },
+      payment: { mode: payMode, status: payStatus },
       note: note.trim(),
       });
     } finally {
@@ -143,9 +143,20 @@ export function NewOrderDialog({ open, onClose }) {
 
   const fieldCls = (k) => cn('field', errors[k] && 'border-danger bg-danger-soft/40');
 
+  // Below xl the actions live in the dialog's pinned, solid, safe-area footer so they can never
+  // cover the last field; on desktop they stay at the end of the form exactly as before.
+  const actions = (
+    <div className="flex items-center justify-end gap-2">
+      <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+      <Button loading={saving} type="submit" form="new-order-form" variant="primary"><Truck size={16} strokeWidth={2.1} /> Save order</Button>
+    </div>
+  );
+
   return (
-    <Dialog open={open} onClose={onClose} size="lg" title="New home delivery order" subtitle="Capture customer requests — nothing enters sales until fulfilled.">
-      <form onSubmit={submit} className="space-y-5" noValidate>
+    <Dialog open={open} onClose={onClose} size="lg" title="New home delivery order" subtitle="Capture customer requests — nothing enters sales until fulfilled."
+      footer={isCompact ? actions : undefined}
+    >
+      <form id="new-order-form" onSubmit={submit} className="space-y-5" noValidate>
         {/* Customer */}
         <fieldset>
           <legend className="label flex items-center gap-1.5"><UserRound size={12} strokeWidth={2.2} /> Customer</legend>
@@ -232,8 +243,8 @@ export function NewOrderDialog({ open, onClose }) {
               return (
                 <div key={rule.id} className={cn('flex items-center gap-3 rounded-md border px-3 py-2.5', selected ? 'border-primary bg-primary-soft/40' : 'border-line bg-card')}>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[0.76rem] font-semibold text-ink">{rule.type === 'free' ? `Select ${ruleOffer.requiredQty} or more, get ${rule.freeQty} free` : `Buy ${rule.qty} or more, save ${inr(rule.save)}`}</p>
-                    <p className="text-[0.66rem] text-muted">{!rule.enabled ? 'Paused in Settings' : paidPosters < ruleOffer.requiredQty ? `Add ${ruleOffer.requiredQty - paidPosters} more posters to unlock` : !ruleOffer.available ? 'Not enough stock for the free posters' : `Save ${inr(ruleOffer.discount)} on this order`}</p>
+                    <p className="text-[0.76rem] font-semibold text-ink">{rule.type === 'free' ? `Buy ${rule.qty}, get ${rule.freeQty} free` : `Select exactly ${rule.qty}, save ${inr(rule.save)}`}</p>
+                    <p className="text-[0.66rem] text-muted">{!rule.enabled ? 'Paused in Settings' : paidPosters > ruleOffer.requiredQty ? `Requires exactly ${ruleOffer.requiredQty} selected posters` : paidPosters < ruleOffer.requiredQty ? `Add ${ruleOffer.requiredQty - paidPosters} more posters to unlock` : !ruleOffer.available ? 'Not enough stock for the free posters' : `Save ${inr(ruleOffer.discount)} on this order`}</p>
                   </div>
                   <button type="button" disabled={!eligible} onClick={() => setSelectedPromotionCode(selected ? null : rule.id)} className="shrink-0 rounded-md border border-line-2 px-2.5 py-1.5 text-[0.68rem] font-semibold text-ink disabled:opacity-45">
                     {selected ? 'Selected' : eligible ? 'Apply' : rule.enabled ? 'Locked' : 'Paused'}
@@ -260,13 +271,7 @@ export function NewOrderDialog({ open, onClose }) {
           </div>
           <div className="mt-2 flex items-center justify-between gap-2 rounded-md border border-line bg-paper px-3 py-2">
             <span className="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-muted">Payable</span>
-            <input
-              type="number" min="0" step="0.01"
-              className="tnum w-24 bg-transparent text-right text-[0.95rem] font-bold text-ink outline-none"
-              value={payable}
-              onChange={(e) => setAmountOverride(e.target.value === '' ? null : Math.max(0, Number(e.target.value)))}
-              aria-label="Payable amount"
-            />
+            <span className="tnum text-right text-[0.95rem] font-bold text-ink" aria-label="Payable amount">{inr(payable)}</span>
           </div>
         </fieldset>
 
@@ -287,10 +292,7 @@ export function NewOrderDialog({ open, onClose }) {
         {offer.rule && !offer.available && <p className="rounded-md border border-warning/20 bg-warning-soft px-3 py-2 text-[0.72rem] font-medium text-warning">The free copies are not in stock yet, so the poster offer is unavailable for this order.</p>}
         {error && <p className="rounded-md border border-danger/20 bg-danger-soft px-3 py-2 text-[0.78rem] font-medium text-danger">{error}</p>}
 
-        <div className="flex items-center justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button loading={saving} type="submit" variant="primary"><Truck size={16} strokeWidth={2.1} /> Save order</Button>
-        </div>
+        {!isCompact && actions}
       </form>
     </Dialog>
   );

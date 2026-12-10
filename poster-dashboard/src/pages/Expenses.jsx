@@ -135,23 +135,24 @@ export default function Expenses() {
 
       {/* ---------- Table ---------- */}
       <StaggerSection className="xl:col-span-8 2xl:col-span-9">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[170px] flex-1">
+        {/* Phones: search full width, then a 2-column grid of full-width filters and actions. From sm up: one wrapping row as before. */}
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <div className="relative col-span-2 min-w-0 sm:min-w-[170px] sm:flex-1">
             <Search size={15} strokeWidth={2.1} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search description, category, note…" className="field pl-9" aria-label="Search expenses" />
           </div>
-          <Select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category" className="w-36 sm:w-40">
+          <Select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category" className="col-span-2 w-full sm:w-40">
             <option value="all">All categories</option>
             {categories.map((c) => <option key={c} value={c}>{c}</option>)}
           </Select>
-          <Select value={mode} onChange={(e) => setMode(e.target.value)} aria-label="Payment mode" className="w-24 sm:w-28">
+          <Select value={mode} onChange={(e) => setMode(e.target.value)} aria-label="Payment mode" className="w-full sm:w-28">
             <option value="all">All modes</option>
             <option>Cash</option>
             <option>UPI</option>
             <option>Card</option>
             <option>Bank</option>
           </Select>
-          <Select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Expense type" className="w-32 sm:w-36">
+          <Select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Expense type" className="w-full sm:w-36">
             <option value="all">All types</option>
             <option value="one-time">One-time</option>
             <option value="recurring">Recurring</option>
@@ -177,8 +178,9 @@ export default function Expenses() {
               return { date: parseImportDate(get('date')), category: category.trim(), title: cleanDescription || 'Expense', description: cleanDescription, amount, mode, kind, note: get('note') || '' };
             }}
             onImport={importExpenseRows}
+            buttonClassName="w-full sm:w-auto"
           />
-          <Button variant="primary" onClick={() => setEditing('new')}><Plus size={16} strokeWidth={2.4} /> Add expense</Button>
+          <Button variant="primary" className="w-full sm:w-auto" onClick={() => setEditing('new')}><Plus size={16} strokeWidth={2.4} /> Add expense</Button>
         </div>
 
         <div className="card mt-3 overflow-hidden">
@@ -192,7 +194,31 @@ export default function Expenses() {
           {filtered.length === 0 ? (
             <EmptyState icon={Wallet} title="No expenses found" sub="Nothing matches these filters. Add the first one, or widen the search." action={<Button size="sm" variant="primary" onClick={() => setEditing('new')}><Plus size={14} strokeWidth={2.4} /> Add expense</Button>} />
           ) : (
-            <div className="overflow-x-auto scroll-thin">
+            <>
+            {/* Phones / small tablets: one card per expense; no column is dropped. */}
+            <ul className="divide-y divide-line xl:hidden" aria-label="Expenses">
+              {filtered.map((e) => (
+                <li key={e.id} className="min-w-0 px-4 py-3">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="shrink-0 text-[0.76rem] text-muted tnum">{formatDay(e.date)}</span>
+                    <span className="min-w-0 truncate rounded-md bg-paper px-2 py-1 text-[0.7rem] font-semibold text-ink-2" title={e.category}>{e.category}</span>
+                    <span className="ml-auto shrink-0 text-[0.9rem] font-semibold text-ink tnum">{inr(e.amount)}</span>
+                  </div>
+                  <p className="mt-1.5 text-[0.82rem] text-ink">{e.description || <span className="text-faint">No description</span>}</p>
+                  <dl className="mt-1.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[0.74rem]">
+                    <dt className="text-muted">Mode</dt><dd className="text-ink-2">{e.mode}</dd>
+                    <dt className="text-muted">Type</dt>
+                    <dd>{e.kind === 'recurring' ? <Badge tone="primary" withDot={false}><RefreshCcw size={10} className="mr-1" />Recurring</Badge> : <Badge tone="neutral" withDot={false}><Zap size={10} className="mr-1" />One-time</Badge>}</dd>
+                    {e.note && <><dt className="text-muted">Note</dt><dd className="text-ink-2">{e.note}</dd></>}
+                  </dl>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <Button variant="outline" size="sm" className="h-11" onClick={() => setEditing(e)} aria-label="Edit expense"><Pencil size={14} strokeWidth={1.9} /> Edit</Button>
+                    <Button variant="danger" size="sm" className="h-11" onClick={() => setConfirmDelete(e.id)} aria-label="Delete expense"><Trash2 size={14} strokeWidth={1.9} /> Delete</Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto scroll-thin xl:block">
               <table className="dense-table w-full min-w-[620px] border-collapse">
                 <thead>
                   <tr className="bg-card"><th className="th">Date</th><th className="th">Category</th><th className="th">Description</th><th className="th">Mode</th><th className="th">Type</th><th className="th text-right">Amount</th><th className="th text-right">Actions</th></tr>
@@ -217,6 +243,7 @@ export default function Expenses() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
       </StaggerSection>

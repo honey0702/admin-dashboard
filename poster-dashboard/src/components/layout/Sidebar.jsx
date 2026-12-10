@@ -231,6 +231,8 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
               exit={reduce ? { opacity: 0 } : { x: '-100%' }}
               transition={{ duration: 0.3, ease: EASE }}
               className="sidebar-shell fixed inset-y-0 left-0 z-50 w-[min(86vw,300px)] border-r lg:hidden"
+              role="dialog"
+              aria-modal="true"
               aria-label="Navigation"
             >
               {body(true)}

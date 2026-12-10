@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   CalendarDays, Download, Banknote, Smartphone, CreditCard, ReceiptText, Info, ArrowUpRight, ArrowDownRight,
 } from 'lucide-react';
@@ -17,6 +17,7 @@ const pretty = (d) => d.toLocaleDateString('en-IN', { weekday: 'short', day: 'nu
 export default function DailySummary() {
   const { state, pushToast } = useApp();
   const [selected, setSelected] = useState(() => startOfDay(new Date()));
+  const closingRef = useRef(null);
 
   const dayData = useMemo(() => computeDay(state.sales, state.expenses, selected), [state.sales, state.expenses, selected]);
   const prevData = useMemo(() => computeDay(state.sales, state.expenses, subDays(selected, 1)), [state.sales, state.expenses, selected]);
@@ -55,8 +56,8 @@ export default function DailySummary() {
     <Stagger className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       {/* ---------- Selected day ---------- */}
       <StaggerSection className="xl:col-span-5">
-        <div className="card p-6">
-          <div className="flex items-center justify-between gap-3">
+        <div ref={closingRef} className="card scroll-mt-24 p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-[1.05rem] font-bold tracking-[-0.02em] text-ink"><CalendarDays size={16} className="text-primary" strokeWidth={2} /> Day closing</h2>
             <div className="flex items-center gap-1.5">
               <button className={cn('chip', isToday && 'chip-active')} onClick={() => setSelected(startOfDay(new Date()))}>Today</button>
@@ -139,9 +140,59 @@ export default function DailySummary() {
               <h2 className="text-[1.05rem] font-bold tracking-[-0.02em] text-ink">Last 14 days</h2>
               <p className="mt-0.5 text-[0.68rem] text-muted">Tap a day to open its full closing view</p>
             </div>
-            <Button variant="outline" size="sm" onClick={exportCSV}><Download size={14} strokeWidth={2} /> Export</Button>
+            <Button variant="outline" size="sm" className="shrink-0" onClick={exportCSV}><Download size={14} strokeWidth={2} /> Export</Button>
           </div>
-          <div className="overflow-x-auto scroll-thin">
+          {/* Phones / small tablets: one card per day, every column as a labelled value. */}
+          <ul className="divide-y divide-line md:hidden" aria-label="Last 14 days">
+            {days14.map((d) => {
+              const isSel = d.date.getTime() === selected.getTime();
+              const dayIsToday = d.date.getTime() === startOfDay(new Date()).getTime();
+              const hasData = d.t.count > 0 || d.expenses > 0;
+              const label = d.date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+              return (
+                <li key={d.iso}>
+                  <button
+                    type="button"
+                    onClick={() => { setSelected(d.date); closingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
+                    aria-pressed={isSel}
+                    aria-label={`Open closing view for ${label}`}
+                    className={cn('block w-full min-w-0 px-4 text-left', hasData ? 'py-3' : 'py-2.5', isSel && 'bg-primary-soft/50')}
+                  >
+                    <span className="flex min-w-0 items-center justify-between gap-3">
+                      <span className={cn('min-w-0 text-[0.84rem] font-medium', hasData ? 'text-ink' : 'text-muted')}>
+                        {label}
+                        {dayIsToday && <span className="ml-1.5 text-[0.62rem] font-semibold uppercase tracking-wide text-brass">Today</span>}
+                      </span>
+                      {hasData
+                        ? <span className="shrink-0 text-[0.95rem] font-semibold text-ink tnum">{inr(d.t.net)}</span>
+                        : <span className="shrink-0 text-[0.72rem] text-faint">No sales</span>}
+                    </span>
+                    {hasData && (
+                      <span className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[0.74rem]">
+                        <LabeledValue label="Txns" value={d.t.count || '—'} />
+                        <LabeledValue label="Posters" value={d.t.posters || '—'} />
+                        <LabeledValue label="Expenses" value={d.expenses ? inr(d.expenses) : '—'} />
+                        <LabeledValue label="Op. profit" value={inr(d.opProfit)} tone={d.opProfit >= 0 ? 'text-success' : 'text-danger'} />
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+            <li className="bg-card px-4 py-3">
+              <span className="flex items-center justify-between gap-3">
+                <span className="text-[0.84rem] font-bold text-ink">14-day total</span>
+                <span className="text-[0.95rem] font-bold text-ink tnum">{inr(fortnight.net)}</span>
+              </span>
+              <span className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[0.74rem]">
+                <LabeledValue label="Txns" value={fortnight.count} />
+                <LabeledValue label="Posters" value={num(fortnight.posters)} />
+                <LabeledValue label="Expenses" value={inr(fortnight.expenses)} />
+                <LabeledValue label="Op. profit" value={inr(fortnight.opProfit)} tone={fortnight.opProfit >= 0 ? 'text-success' : 'text-danger'} />
+              </span>
+            </li>
+          </ul>
+          <div className="hidden overflow-x-auto scroll-thin md:block">
             <table className="w-full min-w-[620px] border-collapse">
               <thead><tr className="bg-card"><th className="th">Date</th><th className="th text-right">Txns</th><th className="th text-right">Posters</th><th className="th text-right">Net</th><th className="th text-right">Expenses</th><th className="th text-right">Op. profit</th></tr></thead>
               <tbody>
@@ -192,10 +243,19 @@ function computeDay(sales, expenses, date) {
   };
 }
 
+function LabeledValue({ label, value, tone }) {
+  return (
+    <span className="flex min-w-0 items-baseline justify-between gap-2">
+      <span className="text-muted">{label}</span>
+      <span className={cn('tnum font-medium', tone || 'text-ink-2')}>{value}</span>
+    </span>
+  );
+}
+
 function HeadStat({ label, value, tone }) {
   return (
-    <div className="rounded-md border border-line bg-card px-3 py-3">
-      <p className="text-[0.6rem] font-bold uppercase tracking-[0.1em] text-faint">{label}</p>
+    <div className="min-w-0 rounded-md border border-line bg-card px-1.5 py-3 sm:px-3">
+      <p className="text-[0.6rem] font-bold uppercase tracking-[0.04em] text-faint [overflow-wrap:break-word] sm:tracking-[0.1em]">{label}</p>
       <p className={cn('tnum mt-1 text-[1.02rem] font-bold leading-none', tone === 'primary' ? 'text-primary-ink' : 'text-ink')}>{value}</p>
     </div>
   );

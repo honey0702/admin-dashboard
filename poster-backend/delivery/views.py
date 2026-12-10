@@ -79,7 +79,7 @@ class OrderViewSet(ModelViewSet):
                 raise ValidationError({field: f'customer.{field} is required.'})
         order = services.create_order(
             customer=customer, items=d['items'], method=d['method'],
-            payment_mode=d['payment_mode'], payment_amount=d['payment_amount'],
+            payment_mode=d['payment_mode'],
             payment_status=d['payment_status'], expected_date=d.get('expected_date'),
             note=d.get('note', ''), promotion_code=d.get('promotion_code', 'auto'), created_by=request.user,
         )

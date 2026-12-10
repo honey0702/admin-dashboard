@@ -135,7 +135,38 @@ export default function Sales() {
         {visible.length === 0 ? (
           <EmptyState icon={ReceiptText} title="No matching sales" sub="Try clearing the search or widening the date range." />
         ) : (
-          <div className="overflow-x-auto scroll-thin">
+          <>
+          {/* Below xl the 880px table does not fit (it needed sideways scrolling to reach View), so
+              each sale is a stacked card. The table stays from xl (desktop) up. */}
+          <ul className="divide-y divide-line xl:hidden" aria-label="Sales">
+            {visible.map((s) => {
+              const posters = s.lines.reduce((a, l) => a + l.qty, 0);
+              const PayIcon = PAY_ICON[s.payment] || Banknote;
+              const cancelled = s.status === 'cancelled';
+              return (
+                <li key={s.id} className={cn('min-w-0', cancelled && 'opacity-55')}>
+                  <button type="button" onClick={() => setOpenId(s.id)} className="block w-full min-w-0 px-4 py-3 text-left" aria-label={`View ${s.id}`}>
+                    <span className="flex min-w-0 items-start justify-between gap-3">
+                      <span className="min-w-0">
+                        <span className="block text-[0.8rem] font-medium text-ink tnum">{formatDateTime(s.date)}</span>
+                        <span className="mt-0.5 block break-all font-mono text-[0.73rem] font-semibold text-primary-ink">{s.id}</span>
+                      </span>
+                      <span className="shrink-0 text-right">
+                        <span className="block text-[0.9rem] font-semibold text-ink tnum">{inr(s.net)}</span>
+                        {s.discount > 0 && <span className="block text-[0.68rem] text-muted tnum">−{inr(s.discount)} disc.</span>}
+                      </span>
+                    </span>
+                    <span className="mt-1.5 block break-words text-[0.77rem] leading-snug text-ink-2">{s.lines.map((l) => l.designId).join(', ')}<span className="text-faint"> · {posters} poster{posters === 1 ? '' : 's'}</span></span>
+                    <span className="mt-2 flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[0.74rem] font-medium text-ink-2"><PayIcon size={13} strokeWidth={2} />{s.payment}</span>
+                      {cancelled ? <Badge tone="danger">Cancelled</Badge> : <Badge tone="success">Completed</Badge>}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="hidden overflow-x-auto scroll-thin xl:block">
             <table className="w-full min-w-[880px] border-collapse">
               <thead>
                 <tr className="bg-card">
@@ -178,6 +209,7 @@ export default function Sales() {
               </tbody>
             </table>
           </div>
+          </>
         )}
         {filtered.length > visible.length && (
           <button onClick={() => setShowAll(true)} className="flex w-full items-center justify-center gap-1.5 border-t border-line py-2.5 text-[0.78rem] font-semibold text-primary transition-colors hover:bg-primary-soft/50">

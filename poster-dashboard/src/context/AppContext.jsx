@@ -157,7 +157,7 @@ export function AppProvider({ children }) {
     importExpenses: rows => mutate(() => api.expenses.importCSV(rows), {sections:['expenses','expenseCategories']}),
     updateExpense: (id,d) => mutate(() => api.expenses.update(id,{...d,title:d.description}), {sections:['expenses']}),
     deleteExpense: id => mutate(() => api.expenses.remove(id), {sections:['expenses']}),
-    addOrder: d => mutate(() => api.orders.create({customer:d.customer,items:d.items.map(i=>({design_code:i.designId,qty:i.qty})),method:d.method,expected_date:dateOnly(d.expectedDate),payment_mode:d.payment.mode,payment_amount:d.payment.amount,payment_status:d.payment.status,promotion_code:d.promotionCode ?? '',note:d.note}), {sections:['orders']}),
+    addOrder: d => mutate(() => api.orders.create({customer:d.customer,items:d.items.map(i=>({design_code:i.designId,qty:i.qty})),method:d.method,expected_date:dateOnly(d.expectedDate),payment_mode:d.payment.mode,payment_status:d.payment.status,promotion_code:d.promotionCode ?? '',note:d.note}), {sections:['orders']}),
     importOrders: rows => mutate(() => api.orders.importCSV(rows), {sections:['orders']}),
     updateOrder: (id,d) => mutate(() => api.orders.update(id,d), {sections:['orders']}),
     // Delivering creates the real sale and deducts stock, so only that transition also refreshes sales + stock.

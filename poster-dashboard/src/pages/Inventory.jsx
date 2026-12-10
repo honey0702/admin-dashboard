@@ -29,7 +29,18 @@ const STATUS_FILTERS = [
   { id: 'archived', label: 'Archived' },
 ];
 
-const sortTh = (label, key, sort, setSort, className) => (
+const SORT_OPTIONS = [
+  { value: 'id:asc', label: 'Sort: ID (A–Z)' },
+  { value: 'id:desc', label: 'Sort: ID (Z–A)' },
+  { value: 'price:asc', label: 'Sort: Price (low–high)' },
+  { value: 'price:desc', label: 'Sort: Price (high–low)' },
+  { value: 'remaining:asc', label: 'Sort: In stock (low–high)' },
+  { value: 'remaining:desc', label: 'Sort: In stock (high–low)' },
+  { value: 'value:asc', label: 'Sort: Stock value (low–high)' },
+  { value: 'value:desc', label: 'Sort: Stock value (high–low)' },
+];
+
+const sortTh =(label, key, sort, setSort, className) => (
   <th className={cn('th', className)}>
     <button className="inline-flex items-center gap-1 uppercase tracking-[0.08em] hover:text-ink" onClick={() => setSort((s) => ({ key, dir: s.key === key && s.dir === 'asc' ? 'desc' : 'asc' }))}>
       {label}
@@ -186,9 +197,10 @@ export default function Inventory() {
           <div className="hidden h-8 w-px bg-line-2 sm:block" />
           <StatChip label="Damaged posters" value={num(stats.damaged)} />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           <ActionDropdown
             label="Export"
+            align="start"
             icon={Download}
             open={exportMenuOpen}
             setOpen={setExportMenuOpen}
@@ -276,7 +288,7 @@ export default function Inventory() {
             onOpen={() => setImportMenuOpen(false)}
           />
           </ActionDropdown>
-          <Button variant="primary" onClick={() => { setEditing(null); setFormOpen(true); }}><Plus size={16} strokeWidth={2.4} /> Add design</Button>
+          <Button variant="primary" className="col-span-2 sm:col-span-1" onClick={() => { setEditing(null); setFormOpen(true); }}><Plus size={16} strokeWidth={2.4} /> Add design</Button>
         </div>
       </StaggerItem>
 
@@ -286,7 +298,21 @@ export default function Inventory() {
           <Search size={15} strokeWidth={2.1} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search ID, name or category…" className="field pl-9" aria-label="Search inventory" />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Phones: every control as a full-width select in a 2-column grid (no sideways scrolling).
+            Sorting is otherwise only reachable from the desktop table headers. */}
+        <div className="grid grid-cols-2 gap-2 xl:hidden">
+          <Select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category">
+            <option value="All">All categories</option>
+            {state.categories.map((c) => <option key={c} value={c}>{c}</option>)}
+          </Select>
+          <Select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Stock status">
+            {STATUS_FILTERS.map((f) => <option key={f.id} value={f.id}>{f.id === 'all' ? 'All stock' : f.label}</option>)}
+          </Select>
+          <Select value={`${sort.key}:${sort.dir}`} onChange={(e) => { const [key, dir] = e.target.value.split(':'); setSort({ key, dir }); }} aria-label="Sort by" className="col-span-2">
+            {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </Select>
+        </div>
+        <div className="hidden flex-wrap items-center gap-2 xl:flex">
           <Select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category" className="w-36">
             <option value="All">All categories</option>
             {state.categories.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -304,27 +330,29 @@ export default function Inventory() {
           <EmptyState title="No designs found" sub="Try a different search or add a design." />
         ) : (
           <>
-            <div className="md:hidden divide-y divide-line">
+            {/* Cards below xl: the 760px table only fits from xl (desktop) up. */}
+            <div className="xl:hidden divide-y divide-line">
               {rows.map((design) => {
                 const low = design.remaining > 0 && design.remaining <= lowThreshold;
                 return (
-                  <article key={design.id} className="px-4 py-3">
+                  <article key={design.id} className={cn('min-w-0 px-4 py-3', design.archived && 'opacity-55')}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-mono text-[0.68rem] font-semibold text-muted">{design.id}</p>
-                        <p className="mt-0.5 truncate text-[0.84rem] font-medium text-ink">{design.name}</p>
+                        <p className="mt-0.5 text-[0.84rem] font-medium text-ink">{design.name}</p>
                         <p className="text-[0.68rem] text-muted">{design.category}</p>
                       </div>
                       {actionMenu(design)}
                     </div>
-                    <div className="mt-2 flex items-center justify-between text-[0.74rem]">
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[0.74rem]">
                       <span className="tnum text-ink-2">{inr(design.price)}</span>
                       <span className={cn('inline-flex items-center gap-1.5 tnum', low ? 'text-warning' : 'text-ink-2')}>
                         <span className={cn('h-1.5 w-1.5 rounded-full', low ? 'bg-warning' : 'bg-success')} />
                         {num(design.remaining)} in stock
                       </span>
+                      <span className="tnum text-muted">Value <span className="text-ink-2">{inr(design.stockValue)}</span></span>
                     </div>
-                    <button className="mt-2 text-[0.68rem] text-muted" onClick={() => toggleExpanded(design.id)} aria-expanded={expandedRows.has(design.id)}>
+                    <button className="mt-1 inline-flex items-center text-[0.68rem] text-muted" onClick={() => toggleExpanded(design.id)} aria-expanded={expandedRows.has(design.id)}>
                       More details <ChevronDown size={13} className={cn('ml-1 inline transition-transform', expandedRows.has(design.id) && 'rotate-180')} />
                     </button>
                     {expandedRows.has(design.id) && <DesignDetails design={design} />}
@@ -332,7 +360,7 @@ export default function Inventory() {
                 );
               })}
             </div>
-            <div className="hidden overflow-x-auto md:block">
+            <div className="hidden overflow-x-auto xl:block">
               <table className="w-full min-w-[760px] border-collapse">
                 <thead>
                   <tr>
@@ -495,7 +523,7 @@ function InventoryActionMenu({ design, onAddStock, onLogDamage, onEdit, onArchiv
   );
 }
 
-function ActionDropdown({ label, icon: Icon, open, setOpen, options, children }) {
+function ActionDropdown({ label, icon: Icon, open, setOpen, options, children, align }) {
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -515,10 +543,11 @@ function ActionDropdown({ label, icon: Icon, open, setOpen, options, children })
   }, [open, setOpen]);
 
   return (
-    <div ref={menuRef} className="relative">
+    <div ref={menuRef} className="relative min-w-0">
       <Button
         type="button"
         variant="outline"
+        className="w-full sm:w-auto"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
@@ -533,7 +562,10 @@ function ActionDropdown({ label, icon: Icon, open, setOpen, options, children })
         animate={{ opacity: open ? 1 : 0, y: open ? 0 : -4, visibility: open ? 'visible' : 'hidden' }}
         transition={{ duration: 0.13 }}
         className={cn(
-          'absolute right-0 z-30 mt-1 min-w-44 rounded-md border border-line bg-card p-1',
+          // Phones: the menu matches its button's width so it can never run off either screen edge.
+          'absolute inset-x-0 z-30 mt-1 rounded-md border border-line bg-card p-1 sm:min-w-44',
+          // The first menu in the row opens rightwards below xl, where the row starts at the left edge.
+          align === 'start' ? 'sm:right-auto xl:left-auto xl:right-0' : 'sm:left-auto sm:right-0',
           !open && 'pointer-events-none',
         )}
       >
@@ -731,7 +763,7 @@ function DesignFormDialog({ open, onClose, design, categories, activeCategories,
           </div>
         </div>
         {!isEdit && (
-          <div className="grid grid-cols-3 gap-3 rounded-md border border-line bg-paper p-3">
+          <div className="grid grid-cols-1 gap-3 rounded-md border border-line bg-paper p-3 sm:grid-cols-3">
             <div><label className="label" htmlFor="df-copies">Initial copies</label><input id="df-copies" type="number" min="1" className="field tnum" value={form.copies || ''} onChange={set('copies')} required /></div>
             <div><label className="label" htmlFor="df-print">Print ₹/copy</label><input id="df-print" type="number" min="0" step="0.01" className="field tnum" value={form.printCost || ''} onChange={set('printCost')} required /></div>
             <div><label className="label" htmlFor="df-sleeve">Sleeve ₹/copy</label><input id="df-sleeve" type="number" min="0" step="0.01" className="field tnum" value={form.sleeveCost || ''} onChange={set('sleeveCost')} required /></div>

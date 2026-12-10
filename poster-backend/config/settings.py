@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     'corsheaders',
     # local
     'core',
+    
     'accounts',
     'inventory',
     'sales',
@@ -163,6 +164,7 @@ else:
             'PASSWORD': os.getenv('DB_PASSWORD', ''),
             'HOST': os.getenv('DB_HOST', 'localhost'),
             'PORT': os.getenv('DB_PORT', '3306'),
+
             'OPTIONS': {
                 'charset': 'utf8mb4',
                 'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
@@ -206,7 +208,7 @@ VERCEL_FRONTEND_URL = os.getenv('VERCEL_FRONTEND_URL', '').strip().rstrip('/')
 if VERCEL_FRONTEND_URL and VERCEL_FRONTEND_URL not in CORS_ALLOWED_ORIGINS:
     CORS_ALLOWED_ORIGINS.append(VERCEL_FRONTEND_URL)
 CORS_ALLOW_CREDENTIALS = True
-# In DEBUG, also allow Arena.ai live-preview origins (any port, any sandbox subdomain)
+# In DEBUG, also allow Arena.ai live-preview origins (any port, any sandbox subdomain)  
 CORS_ALLOWED_ORIGIN_REGEXES = [r'^https://\d+-[a-z0-9-]+\.e2b\.app$'] if DEBUG else []
 
 CSRF_TRUSTED_ORIGINS = [o.strip().rstrip('/') for o in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()]

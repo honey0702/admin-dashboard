@@ -74,26 +74,92 @@ class DeliveryWorkflowTests(TestCase):
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(Sale.objects.count(), 1)
 
-    def test_free_discount_rule_requires_buy_and_free_quantity_in_order_cart(self):
+    def test_free_discount_rule_requires_exact_buy_and_free_quantity_in_order_cart(self):
         self.design.quantity = 20
         self.design.save(update_fields=['quantity'])
-        DiscountRule.objects.create(min_qty=5, rule_type='free', free_qty=7)
+        DiscountRule.objects.create(min_qty=3, rule_type='free', free_qty=4)
         payload = {
             'customer': {'name': 'Test Customer', 'phone': '9876543210',
                          'address': '12, Green Park Society', 'pin': '395009'},
-            'items': [{'design_code': 'D001', 'qty': 5}], 'method': 'Home Delivery',
-            'payment_mode': 'Cash', 'payment_amount': '300', 'payment_status': 'unpaid',
-            'promotion_code': 'rule-5-free',
+            'items': [{'design_code': 'D001', 'qty': 3}], 'method': 'Home Delivery',
+            'payment_mode': 'Cash', 'payment_amount': '999.99', 'payment_status': 'unpaid',
+            'promotion_code': 'rule-3-free',
         }
-        rejected = self.client.post('/api/orders/', payload, format='json')
-        self.assertEqual(rejected.status_code, 400, rejected.data)
+        for qty in (3, 6, 8, 14):
+            payload['items'][0]['qty'] = qty
+            rejected = self.client.post('/api/orders/', payload, format='json')
+            self.assertEqual(rejected.status_code, 400, rejected.data)
 
-        payload['items'][0]['qty'] = 12
-        payload['payment_amount'] = '720'
+        payload['items'][0]['qty'] = 7
         accepted = self.client.post('/api/orders/', payload, format='json')
         self.assertEqual(accepted.status_code, 201, accepted.data)
-        self.assertEqual(accepted.data['data']['free_qty'], 7)
+        self.assertEqual(accepted.data['data']['free_qty'], 4)
+        self.assertEqual(Decimal(accepted.data['data']['discount']), Decimal('240'))
+        self.assertEqual(Decimal(accepted.data['data']['payment_amount']), Decimal('420'))
         self.assertEqual(accepted.data['data']['status'], 'request-received')
+
+        delivered = self.client.post(f"/api/orders/{accepted.data['data']['id']}/status/",
+                                     {'status': 'delivered'}, format='json')
+        self.assertEqual(delivered.status_code, 200, delivered.data)
+        sale = Sale.objects.get()
+        self.assertEqual(Decimal(sale.gross), Decimal('660'))
+        self.assertEqual(Decimal(sale.discount), Decimal('240'))
+        self.assertEqual(Decimal(sale.total), Decimal('420'))
+        self.design.refresh_from_db()
+        self.assertEqual(self.design.quantity, 9)
+
+    def test_buy_three_get_one_free_applies_at_four_selected_order_posters(self):
+        self.design.quantity = 10
+        self.design.save(update_fields=['quantity'])
+        DiscountRule.objects.create(min_qty=3, rule_type='free', free_qty=1)
+        payload = {
+            'customer': {'name': 'Test Customer', 'phone': '9876543210',
+                         'address': '12, Green Park Society', 'pin': '395009'},
+            'items': [{'design_code': 'D001', 'qty': 3}], 'method': 'Home Delivery',
+            'payment_mode': 'Cash', 'payment_status': 'unpaid',
+            'promotion_code': 'rule-3-free',
+        }
+        for qty in (3, 5):
+            payload['items'][0]['qty'] = qty
+            response = self.client.post('/api/orders/', payload, format='json')
+            self.assertEqual(response.status_code, 400, response.data)
+
+        payload['items'][0]['qty'] = 4
+        payload['payment_amount'] = '999.99'
+        response = self.client.post('/api/orders/', payload, format='json')
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data['data']['free_qty'], 1)
+        self.assertEqual(Decimal(response.data['data']['discount']), Decimal('60'))
+        self.assertEqual(Decimal(response.data['data']['payment_amount']), Decimal('240'))
+
+    def test_amount_rule_requires_exact_quantity_and_can_be_deselected_and_reselected(self):
+        self.design.quantity = 20
+        self.design.save(update_fields=['quantity'])
+        DiscountRule.objects.create(min_qty=3, rule_type='amount', save_amount=Decimal('30'))
+        payload = {
+            'customer': {'name': 'Test Customer', 'phone': '9876543210',
+                         'address': '12, Green Park Society', 'pin': '395009'},
+            'items': [{'design_code': 'D001', 'qty': 4}], 'method': 'Home Delivery',
+            'payment_mode': 'Cash', 'payment_amount': '999.99', 'payment_status': 'unpaid',
+            'promotion_code': 'rule-3-amount',
+        }
+        for qty in (2, 4, 14):
+            payload['items'][0]['qty'] = qty
+            response = self.client.post('/api/orders/', payload, format='json')
+            self.assertEqual(response.status_code, 400, response.data)
+
+        payload['items'][0]['qty'] = 3
+        payload['promotion_code'] = ''
+        deselected = self.client.post('/api/orders/', payload, format='json')
+        self.assertEqual(deselected.status_code, 201, deselected.data)
+        self.assertEqual(Decimal(deselected.data['data']['discount']), Decimal('0'))
+        self.assertEqual(Decimal(deselected.data['data']['payment_amount']), Decimal('180'))
+
+        payload['promotion_code'] = 'rule-3-amount'
+        selected = self.client.post('/api/orders/', payload, format='json')
+        self.assertEqual(selected.status_code, 201, selected.data)
+        self.assertEqual(Decimal(selected.data['data']['discount']), Decimal('30'))
+        self.assertEqual(Decimal(selected.data['data']['payment_amount']), Decimal('150'))
 
     def test_empty_order_and_archived_design_are_rejected(self):
         payload = {'customer': {'name': 'Test Customer', 'phone': '9876543210',

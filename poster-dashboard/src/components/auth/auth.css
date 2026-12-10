@@ -457,6 +457,10 @@
   text-underline-offset: 4px;
   border-radius: 2px;
 }
+@media (max-width: 1279px) {
+  /* 44px tap area; negative margins keep the line's spacing exactly as before. */
+  .auth-switch a { display: inline-block; line-height: 44px; padding: 0 6px; margin: -12px -6px; }
+}
 .auth-switch a:hover { text-decoration-thickness: 3px; }
 .auth-switch a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .auth-note { margin: -8px 0 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }

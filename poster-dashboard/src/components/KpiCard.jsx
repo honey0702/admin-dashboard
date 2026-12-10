@@ -25,7 +25,8 @@ export function KpiCard({ label, value, format = 'inr', delta, icon: Icon, tone 
           </span>
         )}
       </div>
-      <p className="font-display tnum mt-6 text-[2.25rem] leading-none text-ink">
+      {/* Scales down only where three cards share a tablet row; 2.25rem (unchanged) from ~1125px up. */}
+      <p className="font-display tnum mt-6 text-[2.25rem] sm:text-[clamp(1.75rem,3.2vw,2.25rem)] leading-none text-ink [overflow-wrap:anywhere]">
         <CountUp value={value} format={fmt} />
         {suffix && <span className="ml-1.5 text-[0.78rem] font-medium tracking-normal text-muted">{suffix}</span>}
       </p>

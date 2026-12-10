@@ -67,38 +67,76 @@ class SalesWorkflowTests(TestCase):
             'payment': 'Cash'}, format='json')
         self.assertEqual(response.status_code, 400, response.data)
 
-    def test_free_discount_rule_unlocks_after_buy_and_free_quantity_are_selected(self):
+    def test_free_discount_rule_requires_exact_buy_and_free_quantity(self):
         self.design.quantity = 20
         self.design.save(update_fields=['quantity'])
-        DiscountRule.objects.create(min_qty=5, rule_type='free', free_qty=7)
+        DiscountRule.objects.create(min_qty=3, rule_type='free', free_qty=4)
 
-        for qty in (5, 11):
+        for qty in (3, 6, 8, 14):
             response = self.client.post('/api/sales/', {
                 'lines': [{'design_code': 'D001', 'qty': qty}],
-                'payment': 'Cash', 'promotion_code': 'rule-5-free',
+                'payment': 'Cash', 'promotion_code': 'rule-3-free',
             }, format='json')
             self.assertEqual(response.status_code, 400, response.data)
         self.assertEqual(Sale.objects.count(), 0)
 
         response = self.client.post('/api/sales/', {
-            'lines': [{'design_code': 'D001', 'qty': 12}],
-            'payment': 'Cash', 'promotion_code': 'rule-5-free',
+            'lines': [{'design_code': 'D001', 'qty': 7}],
+            'payment': 'Cash', 'promotion_code': 'rule-3-free',
         }, format='json')
         self.assertEqual(response.status_code, 201, response.data)
         sale = Sale.objects.get()
-        self.assertEqual(sale.free_qty, 7)
-        self.assertEqual(sale.items.get().qty, 19)
+        self.assertEqual(sale.free_qty, 4)
+        self.assertEqual(sale.items.get().qty, 11)
         self.design.refresh_from_db()
-        self.assertEqual(self.design.quantity, 1)
+        self.assertEqual(self.design.quantity, 9)
 
-    def test_amount_rule_keeps_its_existing_minimum_quantity(self):
-        DiscountRule.objects.create(min_qty=5, rule_type='amount', save_amount=Decimal('40'))
+    def test_buy_three_get_one_free_applies_at_four_selected_posters(self):
+        self.design.quantity = 10
+        self.design.save(update_fields=['quantity'])
+        DiscountRule.objects.create(min_qty=3, rule_type='free', free_qty=1)
+        for qty in (3, 5):
+            response = self.client.post('/api/sales/', {
+                'lines': [{'design_code': 'D001', 'qty': qty}],
+                'payment': 'Cash', 'promotion_code': 'rule-3-free',
+            }, format='json')
+            self.assertEqual(response.status_code, 400, response.data)
+
         response = self.client.post('/api/sales/', {
-            'lines': [{'design_code': 'D001', 'qty': 5}],
-            'payment': 'Cash', 'promotion_code': 'rule-5-amount',
+            'lines': [{'design_code': 'D001', 'qty': 4}],
+            'payment': 'Cash', 'promotion_code': 'rule-3-free',
         }, format='json')
         self.assertEqual(response.status_code, 201, response.data)
-        self.assertEqual(Decimal(response.data['data']['discount']), Decimal('40'))
+        self.assertEqual(response.data['data']['free_qty'], 1)
+        self.assertEqual(Decimal(response.data['data']['discount']), Decimal('60'))
+        self.assertEqual(Decimal(response.data['data']['total']), Decimal('240'))
+
+    def test_amount_rule_requires_exact_quantity_and_can_be_deselected_and_reselected(self):
+        self.design.quantity = 20
+        self.design.save(update_fields=['quantity'])
+        DiscountRule.objects.create(min_qty=3, rule_type='amount', save_amount=Decimal('30'))
+        for qty in (2, 4, 14):
+            response = self.client.post('/api/sales/', {
+                'lines': [{'design_code': 'D001', 'qty': qty}],
+                'payment': 'Cash', 'promotion_code': 'rule-3-amount',
+            }, format='json')
+            self.assertEqual(response.status_code, 400, response.data)
+
+        deselected = self.client.post('/api/sales/', {
+            'lines': [{'design_code': 'D001', 'qty': 3}],
+            'payment': 'Cash', 'promotion_code': '',
+        }, format='json')
+        self.assertEqual(deselected.status_code, 201, deselected.data)
+        self.assertEqual(Decimal(deselected.data['data']['discount']), Decimal('0'))
+        self.assertEqual(deselected.data['data']['promotion_code'], '')
+
+        response = self.client.post('/api/sales/', {
+            'lines': [{'design_code': 'D001', 'qty': 3}],
+            'payment': 'Cash', 'promotion_code': 'rule-3-amount',
+        }, format='json')
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(Decimal(response.data['data']['discount']), Decimal('30'))
+        self.assertEqual(Decimal(response.data['data']['total']), Decimal('150'))
 
     def test_private_endpoints_require_login(self):
         self.client.force_authenticate(user=None)

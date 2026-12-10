@@ -6,12 +6,18 @@ from django.db.models import Prefetch
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
 
-from core.models import DiscountRule, next_order_number
+from core.discounts import (
+    DiscountRuleCodeError,
+    discount_rule_matches_quantity,
+    discount_rule_required_quantity,
+    resolve_discount_rule,
+)
+from core.models import next_order_number
 from .models import Order, OrderItem, OrderStatusHistory, TERMINAL_STATUSES
 
 
 @transaction.atomic
-def create_order(*, customer, items, method, payment_mode, payment_amount, payment_status,
+def create_order(*, customer, items, method, payment_mode, payment_amount=None, payment_status,
                  expected_date=None, note='', promotion_code='auto', created_by=None, number=None):
     from inventory.models import Design
     from sales.services import POSTER_PROMOTIONS, allocate_free_posters
@@ -42,21 +48,15 @@ def create_order(*, customer, items, method, payment_mode, payment_amount, payme
         selected_code = selected_rule['code'] if selected_rule else ''
     if selected_code.startswith('rule-'):
         try:
-            rule_parts = selected_code.removeprefix('rule-').split('-')
-            if len(rule_parts) not in (1, 2):
-                raise ValueError
-            min_qty = int(rule_parts[0])
-        except ValueError as exc:
-            raise ValidationError({'promotion_code': 'Unknown discount rule.'}) from exc
-        rules = DiscountRule.objects.filter(min_qty=min_qty, enabled=True)
-        if len(rule_parts) == 2:
-            rules = rules.filter(rule_type=rule_parts[1])
-        rule = rules.first()
-        required_qty = (rule.min_qty + rule.free_qty
-                        if rule and rule.rule_type == 'free'
-                        else rule.min_qty if rule else 0)
-        if rule is None or poster_count < required_qty:
-            raise ValidationError({'promotion_code': 'This discount rule is unavailable for the selected poster quantity.'})
+            rule = resolve_discount_rule(selected_code)
+        except DiscountRuleCodeError as exc:
+            raise ValidationError({'promotion_code': str(exc)}) from exc
+        required_qty = discount_rule_required_quantity(rule)
+        if not discount_rule_matches_quantity(rule, poster_count):
+            message = (f'This free-poster offer applies to exactly {required_qty} selected posters.'
+                       if rule.rule_type == 'free'
+                       else f'This discount rule applies to exactly {required_qty} selected posters.')
+            raise ValidationError({'promotion_code': message})
         if rule.rule_type == 'free':
             free_qty = rule.free_qty
             gift_items = [{'design': designs[code], 'paid_qty': qty} for code, qty in merged_items.items()]
@@ -78,6 +78,11 @@ def create_order(*, customer, items, method, payment_mode, payment_amount, payme
     else:
         selected_code = ''
 
+    payable = max(Decimal('0'), paid_gross + (discount if free_qty else Decimal('0')) - discount)
+    # Any selected offer uses the server-priced payable amount. Undiscounted
+    # CSV imports may retain their supplied historical amount.
+    final_payment_amount = payable if payment_amount is None or selected_code else payment_amount
+
     order = Order.objects.create(
         number=number or next_order_number(),
         customer_name=customer['name'].strip(),
@@ -89,7 +94,7 @@ def create_order(*, customer, items, method, payment_mode, payment_amount, payme
         method=method,
         expected_date=expected_date,
         payment_mode=payment_mode,
-        payment_amount=payment_amount,
+        payment_amount=final_payment_amount,
         payment_status=payment_status,
         discount=discount,
         promotion_code=selected_code,
@@ -164,7 +169,8 @@ def fulfill_order(order, *, created_by=None):
 
 
 def _lock_order(order_ref):
-    queryset = (Order.objects.select_for_update().select_related('linked_sale')
+    # Lock only the order row; PostgreSQL cannot lock the nullable linked-sale join.
+    queryset = (Order.objects.select_for_update(of=('self',)).select_related('linked_sale')
                 .prefetch_related(
                     'items',
                     Prefetch('history', queryset=OrderStatusHistory.objects.select_related('by').order_by('at')),

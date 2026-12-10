@@ -264,7 +264,8 @@ export function discountRuleOffer(lines = [], rule) {
   const paidQty = lines.reduce((sum, line) => sum + Number(line.qty || 0), 0);
   const gross = lines.reduce((sum, line) => sum + Number(line.qty || 0) * Number(line.unitPrice || 0), 0);
   const requiredQty = discountRuleRequiredQty(rule);
-  const eligible = Boolean(rule && rule.enabled !== false && Number(rule.qty) > 0 && requiredQty <= paidQty);
+  const quantityMatches = paidQty === requiredQty;
+  const eligible = Boolean(rule && rule.enabled !== false && Number(rule.qty) > 0 && quantityMatches);
   const freeQty = eligible && rule.type === 'free' ? Math.max(0, Number(rule.freeQty) || 0) : 0;
   const allocation = allocateFreePosters(lines, freeQty);
   const discount = rule?.type === 'free'

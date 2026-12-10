@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import {
   Search, Plus, Minus, X, Trash2, Banknote, Smartphone, CreditCard, ReceiptText, Sparkles, CircleCheck,
@@ -13,6 +14,8 @@ import { EmptyState } from '../components/ui/empty-state';
 import { Tabs } from '../components/ui/tabs';
 import { EASE } from '../lib/motion';
 import { CsvImport } from '../components/CsvImport';
+import { useScrollLock } from '../lib/scrollLock';
+import { useMediaQuery, COMPACT_QUERY } from '../hooks/useMediaQuery';
 import './NewSale.css';
 
 const PAYMENTS = [
@@ -20,6 +23,9 @@ const PAYMENTS = [
   { id: 'UPI', icon: Smartphone },
   { id: 'Other', icon: CreditCard },
 ];
+
+/** Designs rendered per chunk on compact screens (300+ cards at once is slow on phones). */
+const CHUNK = 24;
 
 export default function NewSale() {
   const { state, addSale, pushToast } = useApp();
@@ -38,8 +44,21 @@ export default function NewSale() {
   const [note, setNote] = useState('');
   const [justSaved, setJustSaved] = useState(null);
   const searchRef = useRef(null);
+  const isCompact = useMediaQuery(COMPACT_QUERY);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [selectedOnly, setSelectedOnly] = useState(false);
+  const [chunk, setChunk] = useState({ key: '', count: CHUNK });
+  const sheetOpenNow = sheetOpen && isCompact;
+  useScrollLock(sheetOpenNow);
 
-  const inv = useMemo(() => inventoryView(state.designs, state.sales), [state.designs, state.sales]);
+  useEffect(() => {
+    if (!sheetOpenNow) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setSheetOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [sheetOpenNow]);
+
+  const inv =useMemo(() => inventoryView(state.designs, state.sales), [state.designs, state.sales]);
   const stockById = useMemo(() => new Map(inv.map((d) => [d.id, d])), [inv]);
 
   // Ctrl/Cmd + K focuses the design search
@@ -58,15 +77,24 @@ export default function NewSale() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const selectedFilter = selectedOnly && isCompact && cart.length > 0;
+  const cartIds = useMemo(() => new Set(cart.map((l) => l.designId)), [cart]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return inv.filter((d) => {
       if (d.archived) return false;
+      if (selectedFilter && !cartIds.has(d.id)) return false;
       if (category !== 'All' && d.category !== category) return false;
       if (!q) return true;
       return [d.id, d.name, d.category].join(' ').toLowerCase().includes(q);
     });
-  }, [inv, query, category]);
+  }, [inv, query, category, selectedFilter, cartIds]);
+
+  // A fresh chunk whenever the filters change (derived: the stored count only applies to its filter key).
+  const filterKey = `${query}\u0000${category}\u0000${selectedFilter}`;
+  const visibleCount = chunk.key === filterKey ? chunk.count : CHUNK;
+  const loadMore = () => setChunk({ key: filterKey, count: visibleCount + CHUNK });
+  const shown = isCompact ? filtered.slice(0, visibleCount) : filtered;
 
   const categories = useMemo(() => ['All', ...state.categories], [state.categories]);
 
@@ -102,6 +130,17 @@ export default function NewSale() {
     return sum + (line.qty + freeQty) * Number(line.unitCost || 0);
   }, 0);
   const grossProfit = net - inventoryCost;
+
+  // Short offer hint for the mobile summary bar (display only; the offer logic above is unchanged).
+  const eligiblePromotion = offer.available ? POSTER_PROMOTIONS.find((p) => p.id === offer.rule?.id) : null;
+  const nextPromotion = POSTER_PROMOTIONS.filter((p) => p.quantity > paidPosters).sort((a, b) => a.quantity - b.quantity)[0];
+  const offerHint = effectiveDiscount > 0
+    ? `Offer applied · −${inr(effectiveDiscount)}`
+    : eligiblePromotion
+      ? `Buy ${eligiblePromotion.buy} Get ${eligiblePromotion.free} Free available`
+      : nextPromotion
+        ? `Add ${nextPromotion.quantity - paidPosters} more to unlock Buy ${nextPromotion.buy} Get ${nextPromotion.free} Free`
+        : null;
 
   const commitCart = (nextCart) => {
     cartRef.current = nextCart;
@@ -185,6 +224,8 @@ export default function NewSale() {
     if (!sale) return;
     setJustSaved(sale.id);
     clearCart();
+    setSheetOpen(false);
+    setSelectedOnly(false);
     pushToast('success', `Sale ${sale.id} recorded`, `${posters} poster${posters === 1 ? '' : 's'} · ${inr(net)} · ${payment}`);
     window.setTimeout(() => setJustSaved(null), 3500);
   };
@@ -235,13 +276,28 @@ export default function NewSale() {
                 </button>
               )}
             </div>
-            <span className="shrink-0 text-[0.72rem] text-muted"><span className="tnum font-semibold text-ink">{filtered.length}</span> designs</span>
+            {isCompact ? (
+              <div className="flex min-w-0 shrink-0 items-center justify-between gap-2">
+                <span className="text-[0.72rem] text-muted"><span className="tnum font-semibold text-ink">{filtered.length}</span> designs</span>
+                <button
+                  type="button"
+                  className={cn('chip', selectedFilter && 'chip-active')}
+                  aria-pressed={selectedFilter}
+                  disabled={cart.length === 0}
+                  onClick={() => setSelectedOnly((v) => !v)}
+                >
+                  Selected ({cart.length})
+                </button>
+              </div>
+            ) : (
+              <span className="shrink-0 text-[0.72rem] text-muted"><span className="tnum font-semibold text-ink">{filtered.length}</span> designs</span>
+            )}
           </div>
           <Tabs id="sale-category" aria-label="Filter by category" className="new-sale-categories mt-4" value={category} onChange={setCategory} tabs={categories.map((c) => ({ id: c, label: c }))} />
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 2xl:grid-cols-4">
-          {filtered.map((d, cardIndex) => {
+          {shown.map((d, cardIndex) => {
             const inCart = cart.find((l) => l.designId === d.id)?.qty || 0;
             const soldOut = d.remaining === 0;
             const low = !soldOut && d.remaining <= state.settings.lowStockThreshold;
@@ -253,15 +309,15 @@ export default function NewSale() {
                 transition={{ duration: 0.32, ease: EASE, delay: Math.min(cardIndex, 12) * 0.03 }}
                 role="group"
                 className={cn(
-                  'poster-card group relative flex min-h-[250px] flex-col rounded-xl border p-3 text-left transition-all duration-150 sm:min-h-[276px] sm:p-4',
+                  'poster-card group relative flex min-h-[250px] min-w-0 flex-col rounded-xl border p-3 text-left transition-all duration-150 sm:min-h-[276px] sm:p-4',
                   soldOut ? 'is-sold-out cursor-not-allowed border-line bg-elevated' : 'border-line bg-card',
                 )}
               >
                 <span className="poster-art" aria-hidden="true"><span className="poster-art-mark">R</span>{soldOut && <span className="poster-sold-badge">Sold out</span>}</span>
                 <span className="mt-4 font-mono text-[0.65rem] font-medium tracking-[0.12em] text-muted">{d.id}</span>
                 <span className="mt-1 line-clamp-2 min-h-[2.3rem] text-[0.88rem] font-semibold leading-snug text-ink">{d.name}</span>
-                <span className="mt-auto flex w-full items-end justify-between gap-2 pt-3">
-                  <span>
+                <span className="poster-card-foot mt-auto flex w-full flex-wrap items-end justify-between gap-2 pt-3">
+                  <span className="min-w-0">
                     <span className="block font-display text-[1.55rem] font-medium leading-none text-ink">{inr(d.price)}</span>
                     <span className={cn('mt-2 flex items-center gap-1.5 text-[0.66rem] font-medium', soldOut ? 'text-danger' : low ? 'text-warning' : 'text-success')}>
                       <span className={cn('h-1.5 w-1.5 rounded-full', soldOut ? 'bg-danger' : low ? 'bg-warning' : 'bg-success')} />
@@ -280,10 +336,18 @@ export default function NewSale() {
             );
           })}
         </div>
-        {filtered.length === 0 && <div className="card mt-3"><EmptyState icon={Search} title="No designs found" sub={`Nothing matches “${query}”. Try another name, ID, or category.`} /></div>}
+        {shown.length < filtered.length && (
+          <button type="button" onClick={loadMore} className="chip mx-auto mt-5 flex min-h-11 px-6">
+            Load more <span className="tnum text-faint">({num(filtered.length - shown.length)} left)</span>
+          </button>
+        )}
+        {filtered.length === 0 &&<div className="card mt-3"><EmptyState icon={Search} title="No designs found" sub={`Nothing matches “${query}”. Try another name, ID, or category.`} /></div>}
       </section>
 
-      <aside className="new-sale-checkout min-w-0 xl:sticky xl:top-20 xl:h-[calc(100dvh-6rem)] xl:min-h-0">
+      {(() => {
+        // One checkout panel, two hosts: the sticky right column on desktop (xl+), a bottom sheet below xl.
+        // `contents` wrappers keep the desktop DOM layout identical to before.
+        const checkoutCard = (
         <div className="card flex max-h-none min-h-0 flex-col overflow-hidden border-ink xl:h-full">
           <div className="flex shrink-0 items-center justify-between gap-3 bg-ink px-4 py-3.5 text-paper sm:px-5">
             <div>
@@ -293,9 +357,15 @@ export default function NewSale() {
             <div className="flex items-center gap-2">
               <span className="text-right text-[0.69rem] leading-tight text-paper/75"><span className="block tnum text-[0.86rem] font-semibold text-paper">{num(paidPosters)}</span>selected</span>
               {cart.length > 0 && <button type="button" onClick={clearCart} className="rounded-md px-2 py-1.5 text-[0.7rem] font-medium text-paper/75 transition-colors hover:bg-paper/10 hover:text-paper">Clear</button>}
+              {isCompact && (
+                <button type="button" onClick={() => setSheetOpen(false)} className="-mr-1 flex h-10 w-10 items-center justify-center rounded-full text-paper/80 hover:bg-paper/10 hover:text-paper" aria-label="Close cart">
+                  <X size={18} strokeWidth={2} />
+                </button>
+              )}
             </div>
           </div>
 
+          <div className={isCompact ? 'ns-sheet-body scroll-thin sheet-scroll min-h-0 flex-1 overflow-y-auto' : 'contents'}>
           <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-4 sm:px-5">
             {cart.length === 0 ? (
               <div className="flex h-full min-h-[150px] flex-col items-center justify-center py-8 text-center">
@@ -391,7 +461,7 @@ export default function NewSale() {
                     const progress = Math.min(100, (paidPosters / required) * 100);
                     return (
                       <div key={rule.id} className={cn('offer-card rounded-lg border px-3 py-2.5', isSelected ? 'is-unlocked border-primary bg-paper' : 'border-line bg-card')}>
-                        <span className="min-w-0 text-[0.69rem] font-medium text-ink">{rule.type === 'free' ? `Select ${required} or more, get ${rule.freeQty} free` : `Buy ${required} or more, save ${inr(rule.save)}`}</span>
+                        <span className="min-w-0 text-[0.69rem] font-medium text-ink">{rule.type === 'free' ? `Buy ${rule.qty}, get ${rule.freeQty} free` : `Select exactly ${required}, save ${inr(rule.save)}`}</span>
                         <span className={cn('shrink-0 text-[0.62rem] font-semibold', isSelected ? 'text-primary' : isEligible ? 'text-success' : 'text-faint')}>
                           {isSelected ? <span className="inline-flex items-center gap-1"><CircleCheck size={13} /> Selected</span> : !rule.enabled ? 'Paused' : isEligible ? 'Available' : 'Locked'}
                         </span>
@@ -399,7 +469,7 @@ export default function NewSale() {
                           setSelectedPromotionCode(isSelected ? null : rule.id);
                           setDismissedPromotionQty(isSelected ? paidPosters : null);
                         }}>{isSelected ? 'Remove' : 'Apply'}</button>}
-                        <p className="mt-1 text-[0.64rem] text-muted">{!rule.enabled ? 'This rule is paused in Settings' : remaining > 0 ? `Add ${remaining} more to unlock this offer` : !ruleOffer.available ? 'Not enough stock for the free posters' : rule.type === 'free' ? `Save ${inr(ruleOffer.discount)} with the free posters` : `Save up to ${inr(ruleOffer.discount)} on this bill`}</p>
+                        <p className="mt-1 text-[0.64rem] text-muted">{!rule.enabled ? 'This rule is paused in Settings' : paidPosters > required ? `Requires exactly ${required} selected posters` : remaining > 0 ? `Add ${remaining} more to unlock this offer` : !ruleOffer.available ? 'Not enough stock for the free posters' : rule.type === 'free' ? `Save ${inr(ruleOffer.discount)} with the free posters` : `Save ${inr(ruleOffer.discount)} on this bill`}</p>
                         <div className="offer-progress mt-2" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
                       </div>
                     );
@@ -409,7 +479,7 @@ export default function NewSale() {
             )}
           </section>
 
-          <section className="shrink-0 border-t border-line bg-paper px-4 py-3 sm:px-5" aria-label="Sale totals">
+          <section className={cn('shrink-0 border-t border-line bg-paper px-4 sm:px-5', isCompact ? 'py-3' : 'pt-3')} aria-label="Sale totals">
             <div className="space-y-1.5 text-[0.72rem]">
               <div className="flex justify-between text-muted"><span>Selected posters</span><span className="tnum">{num(paidPosters)}</span></div>
               <div className="flex justify-between text-muted"><span>Free posters</span><span className="tnum">{num(appliedOffer.freeQty)}</span></div>
@@ -417,13 +487,18 @@ export default function NewSale() {
               <div className="flex justify-between text-muted"><span>Discount</span><span className={cn('tnum', effectiveDiscount > 0 && 'font-semibold text-success')}>−{inr(effectiveDiscount)}</span></div>
             </div>
             <details className="profit-details mt-2"><summary>Profit details</summary><div className="mt-2 space-y-1.5 text-[0.72rem] text-muted"><div className="flex justify-between"><span>Inventory cost</span><span className="tnum">{inr(inventoryCost)}</span></div><div className="flex justify-between"><span>Gross profit</span><span className={cn('tnum', grossProfit < 0 && 'text-danger')}>{inr(grossProfit)}</span></div></div></details>
-            <div className="mt-2.5 flex items-end justify-between border-t border-line pt-2">
+          </section>
+          </div>
+
+          <div className={isCompact ? 'ns-sheet-footer shrink-0' : 'contents'}>
+          <div className={cn('shrink-0 bg-paper px-4 sm:px-5', isCompact ? 'border-t border-line py-2.5' : 'pb-3')}>
+            <div className={cn('flex items-end justify-between', !isCompact && 'mt-2.5 border-t border-line pt-2')}>
               <span className="text-[0.67rem] font-semibold uppercase tracking-[0.08em] text-muted">Customer pays</span>
               <span className="font-display text-[1.75rem] font-medium leading-none text-ink tnum">{inr(net)}</span>
             </div>
-          </section>
+          </div>
 
-          <section className="shrink-0 border-t border-line px-4 py-3 sm:px-5">
+          <section className={cn('shrink-0 border-t border-line px-4 py-3 sm:px-5', isCompact && 'ns-sheet-safe')}>
             <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Payment method">
               {PAYMENTS.map(({ id, icon: Icon }) => (
                 <button
@@ -443,21 +518,63 @@ export default function NewSale() {
             </Button>
             <button type="button" onClick={() => navigate('/sales')} className="mt-2 w-full text-center text-[0.67rem] font-medium text-muted hover:text-ink">Open sales history</button>
           </section>
-        </div>
-      </aside>
-
-      {posters > 0 && (
-        <div className="new-sale-bar fixed inset-x-0 z-30 border-t border-line bg-card px-4 pt-2 xl:hidden">
-          <div className="mx-auto flex max-w-lg items-center gap-3">
-            <div className="min-w-0 shrink-0 leading-tight">
-              <p className="text-[0.58rem] font-semibold uppercase tracking-[0.1em] text-muted tnum">{posters} poster{posters === 1 ? '' : 's'}</p>
-              <p className="font-display text-[1.1rem] font-medium text-ink tnum">{inr(net)}</p>
-            </div>
-            <Button size="lg" className="sale-complete-button h-11 flex-1 text-[0.88rem]" onClick={completeSale} disabled={saving}>
-              Complete sale
-            </Button>
           </div>
         </div>
+        );
+
+        if (!isCompact) {
+          return <aside className="new-sale-checkout min-w-0 xl:sticky xl:top-20 xl:h-[calc(100dvh-6rem)] xl:min-h-0">{checkoutCard}</aside>;
+        }
+        // Portalled to <body>: a fixed element inside the page's transformed (animated) wrapper
+        // would be positioned against that wrapper instead of the screen.
+        return createPortal(
+          <AnimatePresence>
+            {sheetOpenNow && (
+              <motion.div
+                key="sheet-backdrop"
+                className="new-sale-portal overlay-backdrop fixed inset-0 z-[90]"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                onClick={() => setSheetOpen(false)}
+                aria-hidden="true"
+              />
+            )}
+            {sheetOpenNow && (
+              <motion.aside
+                key="sheet"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Current sale"
+                className="new-sale-portal new-sale-checkout ns-sheet fixed inset-x-0 bottom-0 z-[91]"
+                initial={reduce ? { opacity: 0 } : { y: '100%' }}
+                animate={reduce ? { opacity: 1 } : { y: 0 }}
+                exit={reduce ? { opacity: 0 } : { y: '100%' }}
+                transition={{ duration: 0.32, ease: EASE }}
+              >
+                {checkoutCard}
+              </motion.aside>
+            )}
+          </AnimatePresence>,
+          document.body,
+        );
+      })()}
+
+      {isCompact && cart.length > 0 && !sheetOpenNow && createPortal(
+        <div className="new-sale-portal new-sale-bar fixed inset-x-0 z-30 border-t border-line bg-card px-4 pt-2">
+          <div className="mx-auto flex max-w-lg items-center gap-3">
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="text-[0.58rem] font-semibold uppercase tracking-[0.1em] text-muted tnum">{posters} poster{posters === 1 ? '' : 's'}</p>
+              <p className="font-display text-[1.1rem] font-medium text-ink tnum">{inr(net)}</p>
+              {offerHint && <p className={cn('truncate text-[0.66rem] font-medium', effectiveDiscount > 0 || eligiblePromotion ? 'text-success' : 'text-muted')}>{offerHint}</p>}
+            </div>
+            <Button size="lg" className="sale-complete-button h-11 shrink-0 px-5 text-[0.88rem]" onClick={() => setSheetOpen(true)} aria-haspopup="dialog">
+              <ReceiptText size={16} strokeWidth={1.8} /> View cart
+            </Button>
+          </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

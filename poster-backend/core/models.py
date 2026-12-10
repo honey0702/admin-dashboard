@@ -225,9 +225,8 @@ class DiscountRule(TimeStampedModel):
 
     def __str__(self):
         if self.rule_type == 'free':
-            required_qty = self.min_qty + self.free_qty
-            return f'Select {required_qty}+ posters, get {self.free_qty} free'
-        return f'{self.min_qty}+ posters save ₹{self.save_amount}'
+            return f'Buy {self.min_qty}, get {self.free_qty} free'
+        return f'Select exactly {self.min_qty} posters, save ₹{self.save_amount}'
 
 
 class StockMovement(TimeStampedModel):

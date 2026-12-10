@@ -95,13 +95,13 @@ export default function Settings() {
     setRuleSave('');
     setRuleFreeQty('');
     pushToast('success', 'Discount rule added', ruleType === 'free'
-      ? `Select ${qty + freeQty} posters or more to unlock ${freeQty} free posters.`
-      : `Buy ${qty} or more posters and save ${inr(save)}.`);
+      ? `Buy ${qty}, get ${freeQty} free. Applies when exactly ${qty + freeQty} posters are selected.`
+      : `Select exactly ${qty} posters to save ${inr(save)}.`);
   };
 
   const ruleDescription = (rule) => rule.type === 'free'
-    ? `Select ${Number(rule.qty) + Number(rule.freeQty)} or more, get ${rule.freeQty} free`
-    : `Buy ${rule.qty} or more, save ${inr(rule.save)}`;
+    ? `Buy ${rule.qty}, get ${rule.freeQty} free`
+    : `Select exactly ${rule.qty}, save ${inr(rule.save)}`;
 
   const toggleDiscountRule = async (rule) => {
     if (!await updateRule(rule.id, { enabled: !rule.enabled })) return;
@@ -163,23 +163,27 @@ export default function Settings() {
                 <option value="free">Buy posters, get free</option>
               </Select>
             </Field>
-            <Field label={ruleType === 'free' ? 'Buy quantity' : 'Minimum posters'}><input className="field tnum" type="number" min="1" step="1" value={ruleQty} onChange={(e) => setRuleQty(e.target.value)} placeholder="e.g. 1" required /></Field>
+            <Field label="Buy quantity"><input className="field tnum" type="number" min="1" step="1" value={ruleQty} onChange={(e) => setRuleQty(e.target.value)} placeholder="e.g. 1" required /></Field>
             {ruleType === 'amount' ? (<Field label="Discount amount ₹"><input className="field tnum" type="number" min="0.01" step="0.01" value={ruleSave} onChange={(e) => setRuleSave(e.target.value)} placeholder="e.g. 40" required /></Field>) : <Field label="Free posters"><input className="field tnum" type="number" min="1" step="1" value={ruleFreeQty} onChange={(e) => setRuleFreeQty(e.target.value)} placeholder="e.g. 3" required /></Field>}
             <Button type="submit" variant="primary"><Plus size={15} /> Add rule</Button>
           </form>
-          <p className="mt-2 text-[0.68rem] text-muted">{ruleType === 'free' ? 'Free offers unlock when the selected quantity reaches buy quantity + free posters. Example: 5 + 7 unlocks at 12 selected; the 7 free posters are then added.' : 'Example: buy 1 poster and take ₹60 off.'}</p>
+          <p className="mt-2 text-[0.68rem] text-muted">{ruleType === 'free' ? 'Buy quantity and free quantity are shown separately. Example: Buy 3, get 1 free applies when exactly 4 posters are selected; the free copy is then added.' : 'Amount discounts apply only when the selected quantity exactly matches the buy quantity. Example: select exactly 3 posters and take ₹30 off.'}</p>
           <div className="mt-4 divide-y divide-line border-t border-line">
             {state.rules.length === 0 ? (
               <p className="py-4 text-[0.78rem] text-muted">No custom discount rules yet.</p>
             ) : state.rules.map((rule) => (
-              <div key={rule.id} className="flex flex-wrap items-center gap-3 py-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-soft text-[0.78rem] font-bold text-primary tnum">{rule.qty}</span>
-                <div className="min-w-0 flex-1">
+              // Phones: badge + text on row one (text gets all the remaining width), Pause / Remove as
+              // equal 44px buttons on row two. From sm up: the original single row (`sm:contents`).
+              <div key={rule.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 py-3 sm:flex sm:flex-wrap">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[0.78rem] font-bold text-primary tnum">{rule.qty}</span>
+                <div className="min-w-0 flex-1 [overflow-wrap:break-word] [word-break:normal]">
                   <p className="text-[0.82rem] font-semibold text-ink">{ruleDescription(rule)}</p>
                   <p className="text-[0.68rem] text-muted">{rule.enabled ? 'Available at New Sale and Home Delivery checkout' : 'Paused'}</p>
                 </div>
-                <Button type="button" size="sm" variant="outline" onClick={() => toggleDiscountRule(rule)}>{rule.enabled ? 'Pause' : 'Enable'}</Button>
-                <Button type="button" size="sm" variant="danger" onClick={() => removeDiscountRule(rule)}>Remove</Button>
+                <div className="col-span-2 grid grid-cols-2 gap-2 sm:contents">
+                  <Button type="button" size="sm" variant="outline" className="h-11 sm:h-9" onClick={() => toggleDiscountRule(rule)}>{rule.enabled ? 'Pause' : 'Enable'}</Button>
+                  <Button type="button" size="sm" variant="danger" className="h-11 sm:h-9" onClick={() => removeDiscountRule(rule)}>Remove</Button>
+                </div>
               </div>
             ))}
           </div>

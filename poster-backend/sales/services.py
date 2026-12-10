@@ -4,7 +4,13 @@ from decimal import Decimal
 from django.db import transaction
 from django.utils import timezone
 
-from core.models import DiscountRule, StockMovement, next_sale_number
+from core.discounts import (
+    DiscountRuleCodeError,
+    discount_rule_matches_quantity,
+    discount_rule_required_quantity,
+    resolve_discount_rule,
+)
+from core.models import StockMovement, next_sale_number
 from inventory.models import Design
 from sales.models import Sale
 
@@ -98,21 +104,15 @@ def create_sale(*, lines, payment, note='', discount=None, discount_override=Non
     elif str(promotion_code).startswith('rule-'):
         selected_rule = None
         try:
-            rule_parts = str(promotion_code).removeprefix('rule-').split('-')
-            if len(rule_parts) not in (1, 2):
-                raise ValueError
-            min_qty = int(rule_parts[0])
-        except ValueError as exc:
-            raise SaleValidationError('Unknown discount rule.', 'promotion_code') from exc
-        rules = DiscountRule.objects.filter(min_qty=min_qty, enabled=True)
-        if len(rule_parts) == 2:
-            rules = rules.filter(rule_type=rule_parts[1])
-        configured_rule = rules.first()
-        required_qty = (configured_rule.min_qty + configured_rule.free_qty
-                        if configured_rule and configured_rule.rule_type == 'free'
-                        else configured_rule.min_qty if configured_rule else 0)
-        if configured_rule is None or poster_count < required_qty:
-            raise SaleValidationError('This discount rule is unavailable for the selected poster quantity.', 'promotion_code')
+            configured_rule = resolve_discount_rule(str(promotion_code))
+        except DiscountRuleCodeError as exc:
+            raise SaleValidationError(str(exc), 'promotion_code') from exc
+        required_qty = discount_rule_required_quantity(configured_rule)
+        if not discount_rule_matches_quantity(configured_rule, poster_count):
+            message = (f'This free-poster offer applies to exactly {required_qty} selected posters.'
+                       if configured_rule.rule_type == 'free'
+                       else f'This discount rule applies to exactly {required_qty} selected posters.')
+            raise SaleValidationError(message, 'promotion_code')
         if configured_rule.rule_type == 'free':
             custom_free_qty = configured_rule.free_qty
         else:

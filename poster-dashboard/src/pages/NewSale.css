@@ -1,10 +1,11 @@
-.new-sale-page {
+/* .new-sale-portal: the mobile sheet and summary bar are portalled to <body>, outside .new-sale-page. */
+.new-sale-page, .new-sale-portal {
   --sale-accent: var(--studio-action);
   --sale-shadow: var(--studio-shadow-card);
   --sale-shadow-hover: var(--studio-shadow-lift);
 }
 
-:root[data-theme="dark"] .new-sale-page {
+:root[data-theme="dark"] .new-sale-page, :root[data-theme="dark"] .new-sale-portal {
   --sale-shadow: 0 12px 32px rgb(0 0 0 / 22%);
   --sale-shadow-hover: 0 16px 34px rgb(0 0 0 / 34%);
 }
@@ -47,7 +48,7 @@
 .sale-complete-button:not(:disabled):hover { background: var(--studio-action-hover) !important; }
 .new-sale-checkout button:focus-visible, .poster-card button:focus-visible { outline: 2px solid var(--sale-accent); outline-offset: 2px; }
 .new-sale-checkout > .card { box-shadow: var(--sale-shadow); border-radius: 12px; }
-.new-sale-checkout [aria-label="Poster offers"] { max-height: 22rem; overflow-y: auto; }
+.new-sale-checkout:not(.ns-sheet) [aria-label="Poster offers"] { max-height: 22rem; overflow-y: auto; overscroll-behavior: contain; }
 .new-sale-checkout [aria-label="Payment method"] button[aria-pressed="true"] { border-color: var(--sale-accent); background: var(--sale-accent); color: var(--studio-action-ink); }
 .new-sale-checkout button:disabled { opacity: 0.48; }
 
@@ -61,7 +62,35 @@ body:has(.new-sale-page) .sidebar-shell [aria-current="page"] svg { color: var(-
 @media (max-width: 639px) {
   .poster-art { height: 78px; }
   .poster-card { min-height: 238px; }
+  /* Two narrow columns: price/stock above, full-width stepper (or add button) below. */
+  .poster-card-foot { flex-direction: column; align-items: stretch; }
+  .poster-card-foot .poster-stepper { width: 100%; justify-content: space-between; }
+  .poster-card-foot .poster-stepper button { width: 40px; }
+  .poster-card-foot .poster-add { width: 100%; }
 }
+
+/* ---------- Single-column New Sale (< xl): sticky filters + checkout bottom sheet ---------- */
+@media (max-width: 1279px) {
+  .new-sale-toolbar { padding: 0.75rem; }
+  .new-sale-toolbar .new-sale-categories { margin-top: 0.625rem; }
+}
+/* Sticky only on screens tall enough for it; in phone landscape it would cover most of the grid. */
+@media (max-width: 1279px) and (min-height: 600px) {
+  .new-sale-toolbar { position: -webkit-sticky; position: sticky; top: calc(4.75rem + 1px); z-index: 20; }
+}
+
+.ns-sheet { height: 88vh; height: 88dvh; max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); }
+.ns-sheet > .card { height: 100%; border-bottom: 0; border-radius: 18px 18px 0 0; }
+.ns-sheet-body { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+/* Solid footer so the pinned total / Complete sale never shows content through it. */
+.ns-sheet-footer { background: var(--studio-card); }
+/* Phone landscape: a pinned footer would leave no room for the cart, so the whole sheet scrolls. */
+@media (max-width: 1279px) and (max-height: 500px) {
+  .ns-sheet { height: calc(100dvh - 0.75rem); max-height: none; }
+  .ns-sheet > .card { overflow-y: auto; overscroll-behavior: contain; }
+  .ns-sheet-body, .ns-sheet-body > div { flex: none; min-height: auto; overflow: visible; }
+}
+.ns-sheet-safe { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); }
 
 @media (prefers-reduced-motion: reduce) {
   .poster-card, .poster-add, .offer-progress > span { transition: none; }

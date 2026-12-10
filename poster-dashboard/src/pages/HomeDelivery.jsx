@@ -107,8 +107,10 @@ export default function HomeDelivery() {
 
   return (
     <Stagger className="space-y-6">
-      <StaggerItem className="flex justify-end gap-2">
+      {/* Phones: both actions side by side, full width. From sm up: right-aligned as before. */}
+      <StaggerItem className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
         <CsvImport
+          buttonClassName="w-full sm:w-auto"
           title="Import delivery orders from CSV"
           description="Use one row per design line. Repeat an Order Group value to combine lines into the same order. Imports are validated and saved together."
           templateName="poster-delivery-orders-template.csv"
@@ -144,7 +146,7 @@ export default function HomeDelivery() {
           }}
           onImport={importDeliveryRows}
         />
-        <Button variant="primary" onClick={() => setNewOpen(true)}><Plus size={15} strokeWidth={2.2} /> New order</Button>
+        <Button variant="primary" className="w-full sm:w-auto" onClick={() => setNewOpen(true)}><Plus size={15} strokeWidth={2.2} /> New order</Button>
       </StaggerItem>
 
       {/* Tabs + filters */}
