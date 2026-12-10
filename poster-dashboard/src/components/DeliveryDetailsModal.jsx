@@ -267,8 +267,7 @@ export function DeliveryDetailsModal({
           </div>
 
           <footer className="sheet-footer-safe shrink-0 border-t border-line bg-card px-5 pt-4 sm:px-7">
-            {/* Phones: actions wrap and share each row's width; from sm up they keep their natural size. */}
-            <div className="flex flex-wrap items-center gap-2 max-sm:[&>button]:min-w-[8.5rem] max-sm:[&>button]:flex-1 max-sm:[&>button]:whitespace-normal">
+            <div className="delivery-modal-actions">
               {order.status === 'request-received' && (
                 <>
                   <Button size="sm" variant="primary" loading={pending === 'ready'} disabled={!allStocked || busy} onClick={() => run('ready', () => onMarkReady(order))} title={allStocked ? undefined : 'Not enough stock — move to waiting queue'}>
