@@ -5,7 +5,7 @@
  * numbers flow everywhere.
  */
 
-import { startOfDay, subDays, isSameDay, format } from './dates';
+import { startOfDay, subDays, isSameDay, format } from './dates.js';
 export { startOfDay };
 
 /* ---------- date range helpers ---------- */

@@ -6,6 +6,7 @@ class User(AbstractUser):
     ROLES = [('owner', 'Owner'), ('staff', 'Staff')]
     role = models.CharField(max_length=12, choices=ROLES, default='owner')
     phone = models.CharField(max_length=20, blank=True)
+    companion_state = models.JSONField(default=dict, blank=True)
 
     @property
     def is_owner(self):

@@ -100,6 +100,7 @@ export const api = {
     logout: (refresh) => apiFetch('/auth/logout/', { method: 'POST', body: { refresh } }),
     refresh: (refresh) => apiFetch('/auth/refresh/', { method: 'POST', body: { refresh } }),
     me: () => apiFetch('/auth/me/'),
+    updateMe: (profile) => apiFetch('/auth/me/', { method: 'PATCH', body: profile }),
   },
   inventory: {
     list: (params) => apiFetch('/designs/', { params }),

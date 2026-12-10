@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.conf import settings
 from rest_framework import serializers
 
 User = get_user_model()
@@ -7,11 +8,22 @@ User = get_user_model()
 
 class UserSerializer(serializers.ModelSerializer):
     is_owner = serializers.BooleanField(read_only=True)
+    business_timezone = serializers.SerializerMethodField()
+    companion_state = serializers.JSONField(required=False)
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'first_name', 'last_name', 'email', 'phone', 'role', 'is_owner', 'date_joined']
-        read_only_fields = ['id', 'role', 'date_joined']
+        fields = ['id', 'username', 'first_name', 'last_name', 'email', 'phone', 'role', 'is_owner',
+                  'date_joined', 'business_timezone', 'companion_state']
+        read_only_fields = ['id', 'role', 'date_joined', 'business_timezone']
+
+    def get_business_timezone(self, obj):
+        return settings.TIME_ZONE
+
+    def validate_companion_state(self, value):
+        if not isinstance(value, dict):
+            raise serializers.ValidationError('Companion state must be an object.')
+        return value
 
 
 class RegisterSerializer(serializers.ModelSerializer):

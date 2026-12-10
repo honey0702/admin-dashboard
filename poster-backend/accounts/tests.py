@@ -1,4 +1,5 @@
 from django.test import TestCase
+from django.conf import settings
 from rest_framework.test import APIClient
 
 from accounts.models import User
@@ -30,3 +31,28 @@ class AuthenticationFormTests(TestCase):
         }, format='json')
         self.assertEqual(staff.status_code, 201, staff.data)
         self.assertEqual(staff.data['data']['role'], 'staff')
+
+
+class BusinessCompanionProfileTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(username='companion-owner', password='Strong-pass-123')
+        self.client.force_authenticate(self.user)
+
+    def test_rotation_state_persists_in_the_current_user_profile(self):
+        companion_state = {
+            'version': 1,
+            'seen': {'loss': ['m01'], 'lowProfit': [], 'normal': [], 'goodProfit': []},
+            'monthly': {
+                'forMonth': '2027-01', 'closedMonth': '2026-12', 'displayDate': '2027-01-01',
+                'category': 'loss', 'messageId': 'm01',
+            },
+            'daily': None,
+        }
+        response = self.client.patch('/api/auth/me/', {'companion_state': companion_state}, format='json')
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data['data']['companion_state'], companion_state)
+        self.assertEqual(response.data['data']['business_timezone'], settings.TIME_ZONE)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.companion_state, companion_state)

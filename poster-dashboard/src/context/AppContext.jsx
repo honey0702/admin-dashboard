@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { apiFetch, api } from '../lib/api';
 import { seedState } from '../data/seed';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
@@ -12,17 +12,26 @@ const AppContext = createContext(null);
 const tokenKey = 'rang-poster-co:token';
 const refreshKey = 'rang-poster-co:refresh';
 const demoKey = 'rang-poster-co:v1';
+const demoCompanionKey = 'rang-poster-co:business-companion:v1';
 // VITE_DEMO_MODE=true builds a standalone, fully offline preview: seed data in
 // localStorage, no backend, no login. Never set in normal dev/prod builds.
 const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
 const initial = {version:1, designs:[], sales:[], expenses:[], orders:[], rules:[], categories:[], settings:{}};
+const emptyCompanionState = {};
 const dateOnly = d => d ? String(d).slice(0,10) : null;
+
+function readDemoCompanionState() {
+  if (!DEMO_MODE) return {};
+  try { return JSON.parse(localStorage.getItem(demoCompanionKey) || '{}'); } catch { return {}; }
+}
 
 export function AppProvider({ children }) {
   const [state, setState] = useState(initial);
   const [currentUser, setCurrentUser] = useState(null);
+  const [demoCompanionState, setDemoCompanionState] = useState(readDemoCompanionState);
   const [signedIn, setSignedIn] = useState(() => DEMO_MODE || !!localStorage.getItem(tokenKey));
   const [loading, setLoading] = useState(true);
+  const [profileLoading, setProfileLoading] = useState(() => !DEMO_MODE && !!localStorage.getItem(tokenKey));
   const [error, setError] = useState('');
   const [toasts, setToasts] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -73,16 +82,19 @@ export function AppProvider({ children }) {
     }
   }, [state]);
   useEffect(() => {
-    const expire = () => {setSignedIn(false); setState(initial); setCurrentUser(null); setError('Session expired. Please sign in again.');};
+    const expire = () => {setSignedIn(false); setState(initial); setCurrentUser(null); setProfileLoading(false); setError('Session expired. Please sign in again.');};
     window.addEventListener('session-expired', expire);
     return () => window.removeEventListener('session-expired', expire);
   }, []);
   useEffect(() => {
-    if (!signedIn || DEMO_MODE) return undefined;
+    if (!signedIn || DEMO_MODE || currentUser) return undefined;
     let active = true;
-    api.auth.me().then(user => { if (active) setCurrentUser(user); }).catch(() => {});
+    api.auth.me()
+      .then(user => { if (active) setCurrentUser(user); })
+      .catch(() => {})
+      .finally(() => { if (active) setProfileLoading(false); });
     return () => { active = false; };
-  }, [signedIn]);
+  }, [signedIn, currentUser]);
   useEffect(() => {
     if (!signedIn) {setLoading(false); return;}
     setLoading(true);
@@ -110,8 +122,27 @@ export function AppProvider({ children }) {
   const logout = async () => {
     if (DEMO_MODE) return; // standalone preview stays signed in
     try { await api.auth.logout(localStorage.getItem(refreshKey)); } catch { /* clear local session regardless */ }
-    localStorage.removeItem(tokenKey); localStorage.removeItem(refreshKey); setSignedIn(false); setCurrentUser(null); setState(initial);
+    localStorage.removeItem(tokenKey); localStorage.removeItem(refreshKey); setSignedIn(false); setCurrentUser(null); setProfileLoading(false); setState(initial);
   };
+  const companionSaveRef = useRef({ key: null, promise: Promise.resolve(true) });
+  const saveCompanionState = useCallback((nextState) => {
+    if (DEMO_MODE) {
+      setDemoCompanionState(nextState);
+      try { localStorage.setItem(demoCompanionKey, JSON.stringify(nextState)); } catch { /* storage may be unavailable */ }
+      return Promise.resolve(true);
+    }
+    const key = JSON.stringify(nextState);
+    if (companionSaveRef.current.key === key) return companionSaveRef.current.promise;
+    setCurrentUser(previous => ({ ...(previous || {}), companion_state: nextState }));
+    const pending = companionSaveRef.current.promise.catch(() => {}).then(() => api.auth.updateMe({ companion_state: nextState }))
+      .then(user => { setCurrentUser(user); return true; })
+      .catch(error => {
+        pushToast('warning', 'Motivation history could not be saved', error.message);
+        return false;
+      });
+    companionSaveRef.current = { key, promise: pending };
+    return pending;
+  }, [pushToast]);
   // Return null on errors; callers must not report success when no value was returned.
   // Only one write runs at a time: a second tap/click/Enter while a save is in flight is ignored
   // instead of being sent to the server twice. `busy` drives the global progress bar.
@@ -194,7 +225,8 @@ export function AppProvider({ children }) {
     importBackup: json => mutate(() => call('/backup/import/','POST', typeof json === 'string' ? JSON.parse(json) : json)),
     resetDemoData: () => mutate(() => call('/demo/reset/','POST',{})),
   };
-  const value = {state,currentUser,busy,toasts,pushToast,dismissToast,...actions,logout};
+  const companionState = DEMO_MODE ? demoCompanionState : currentUser?.companion_state || emptyCompanionState;
+  const value = {state,currentUser,companionState,saveCompanionState,busy,toasts,pushToast,dismissToast,...actions,logout};
   if (!signedIn) return (
     <HashRouter>
       <Routes>
@@ -206,7 +238,7 @@ export function AppProvider({ children }) {
       </Routes>
     </HashRouter>
   );
-  if (loading && !state.designs.length) return <BootSkeleton />;
+  if (profileLoading || (loading && !state.designs.length)) return <BootSkeleton />;
   if (error && !state.designs.length) return (
     <div className="flex min-h-dvh items-center justify-center bg-paper p-6">
       <div className="card w-full max-w-md p-8 text-center" role="alert">
