@@ -13,9 +13,8 @@ function strength(pw) {
   return Math.min(s, 4);
 }
 
-function validate({ fullName, username, password, confirmPassword }) {
+function validate({ username, password, confirmPassword }) {
   const e = {};
-  if (!fullName.trim()) e.fullName = 'Your name is required';
   if (!username.trim()) e.username = 'Username is required';
   if (!password) e.password = 'Password is required';
   else if (password.length < 8) e.password = 'Use at least 8 characters';
@@ -25,14 +24,13 @@ function validate({ fullName, username, password, confirmPassword }) {
 }
 
 export default function Signup({ onSignup, loading, error }) {
-  const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [touched, setTouched] = useState({});
   const [submitted, setSubmitted] = useState(false);
 
-  const errors = validate({ fullName, username, password, confirmPassword });
+  const errors = validate({ username, password, confirmPassword });
   const show = (k) => (submitted || touched[k]) && errors[k];
   const blur = (k) => () => setTouched((t) => ({ ...t, [k]: true }));
   const score = strength(password);
@@ -42,7 +40,7 @@ export default function Signup({ onSignup, loading, error }) {
     event.preventDefault();
     setSubmitted(true);
     if (Object.keys(errors).length) return;
-    onSignup(username.trim(), password, fullName.trim());
+    onSignup(username.trim(), password);
   };
 
   return (
@@ -50,8 +48,7 @@ export default function Signup({ onSignup, loading, error }) {
       <h1 className="auth-title">Create your account</h1>
       <p className="auth-sub">Create the first owner account.</p>
 
-      <Field label="Full name" value={fullName} onChange={setFullName} onBlur={blur('fullName')} autoComplete="name" autoCapitalize="words" autoFocus error={show('fullName')} />
-      <Field label="Username" value={username} onChange={setUsername} onBlur={blur('username')} autoComplete="username" error={show('username')} />
+      <Field label="Username" value={username} onChange={setUsername} onBlur={blur('username')} autoComplete="username" autoFocus error={show('username')} />
 
       <Field label="Password" type="password" value={password} onChange={setPassword} onBlur={blur('password')} autoComplete="new-password" error={show('password')}>
         {password && (

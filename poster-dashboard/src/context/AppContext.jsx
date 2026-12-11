@@ -105,14 +105,13 @@ export function AppProvider({ children }) {
     try { const result = await api.auth.login(username, password); localStorage.setItem(tokenKey,result.access); localStorage.setItem(refreshKey,result.refresh); setCurrentUser(result.user || null); setSignedIn(true); }
     catch(e) {setError(e.message); setLoading(false);}
   };
-  const signup = async (username, password, fullName) => {
+  const signup = async (username, password) => {
     setError(''); setLoading(true);
     try {
-      const [first_name, ...lastNames] = fullName.trim().replace(/\s+/g, ' ').split(' ');
-      const result = await api.auth.signup(username, password, { first_name, last_name: lastNames.join(' ') });
+      const result = await api.auth.signup(username, password);
       localStorage.setItem(tokenKey, result.access);
       localStorage.setItem(refreshKey, result.refresh);
-      setCurrentUser(result.user || { username, first_name, last_name: lastNames.join(' '), role: 'owner' });
+      setCurrentUser(result.user || { username, role: 'owner' });
       setSignedIn(true);
     } catch (e) {
       setError(e.message);
