@@ -74,4 +74,4 @@ class SaleCreateSerializer(serializers.Serializer):
 
 
 class CancelSaleSerializer(serializers.Serializer):
-    reason = serializers.CharField(max_length=255)
+    reason = serializers.CharField(max_length=255, required=False, allow_blank=True, default='')

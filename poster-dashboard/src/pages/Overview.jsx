@@ -4,7 +4,6 @@ import { KpiCard } from '../components/KpiCard';
 import { SalesChart } from '../components/SalesChart';
 import { BestSellers } from '../components/BestSellers';
 import { LowStock } from '../components/LowStock';
-import { BusinessCompanion } from '../components/BusinessCompanion';
 import { useApp } from '../context/AppContext';
 import { expenseTotal, expensesInRange, inventoryView, salesInRange, totals } from '../lib/finance';
 import { startOfDay, subDays } from '../lib/dates';
@@ -50,7 +49,6 @@ export default function Overview() {
         <StaggerItem><KpiCard label="Posters in stock" value={posterStock} format="num" icon={Boxes} tone="ink" foot="across active designs" /></StaggerItem>
       </Stagger>
 
-      <BusinessCompanion />
 
       <StaggerItem as="p" className="t-caption -mt-5 text-ink-2">{current.posters.toLocaleString('en-IN')} posters sold {periodLabel}.</StaggerItem>
 

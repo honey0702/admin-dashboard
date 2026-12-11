@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  Menu, Search, Plus, Truck, ChevronDown,
+  Menu, Search, Plus, Truck, ChevronDown, Bell, Heart,
   Settings, LogOut, Download,
   Sun, Moon, Monitor,
 } from 'lucide-react';
@@ -10,6 +10,7 @@ import { cn, fullDate, downloadJSON } from '../../lib/utils';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../ui/button';
 import { useTheme } from '../../context/ThemeContext';
+import { evaluateBusinessCompanion } from '../../lib/businessCompanion';
 
 const TITLES = {
   '/': 'Overview',
@@ -32,7 +33,7 @@ function useClickOutside(ref, onClose) {
   }, [ref, onClose]);
 }
 
-function DropdownPanel({ open, children, className }) {
+function DropdownPanel({ open, children, className, role = 'menu' }) {
   return (
     <AnimatePresence>
       {open && (
@@ -43,7 +44,7 @@ function DropdownPanel({ open, children, className }) {
           transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
           style={{ transformOrigin: 'top right' }}
           className={cn('absolute right-0 z-50 mt-2 overflow-hidden rounded-xl border border-line bg-card shadow-pop', className)}
-          role="menu"
+          role={role}
         >
           {children}
         </motion.div>
@@ -57,16 +58,49 @@ const itemCls = 'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[0.8
 export function Header({ onOpenMobileNav, onOpenPalette }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { state, currentUser, pushToast, logout } = useApp();
+  const { state, currentUser, companionState, saveCompanionState, pushToast, logout } = useApp();
   const { theme, setTheme } = useTheme();
   const settings = state.settings;
-  const now = new Date();
+  const [now, setNow] = useState(() => new Date());
+  const timeZone = currentUser?.business_timezone || 'Asia/Kolkata';
+  const motivation = useMemo(() => evaluateBusinessCompanion({
+    sales: state.sales,
+    expenses: state.expenses,
+    breakEvenTarget: settings.breakEvenTarget,
+    now,
+    timeZone,
+    savedState: companionState,
+  }), [state.sales, state.expenses, settings.breakEvenTarget, now, timeZone, companionState]);
 
   const title = TITLES[pathname] || TITLES['/' + pathname.split('/')[1]] || 'Overview';
 
   const [profileOpen, setProfileOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const profileRef = useRef(null);
+  const notificationsRef = useRef(null);
+  const toastedMotivationRef = useRef(null);
   useClickOutside(profileRef, () => setProfileOpen(false));
+  useClickOutside(notificationsRef, () => setNotificationsOpen(false));
+  useEffect(() => {
+    const refreshDate = () => setNow(new Date());
+    const refreshWhenVisible = () => { if (document.visibilityState === 'visible') refreshDate(); };
+    window.addEventListener('focus', refreshDate);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    return () => {
+      window.removeEventListener('focus', refreshDate);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
+  }, []);
+  useEffect(() => {
+    if (motivation.changed) saveCompanionState(motivation.state);
+  }, [motivation, saveCompanionState]);
+  useEffect(() => {
+    if (!motivation.message) return;
+    const key = `${motivation.kind}-${motivation.period}-${motivation.messageId}`;
+    if (toastedMotivationRef.current === key) return;
+    toastedMotivationRef.current = key;
+    pushToast('info', 'A Little Motivation for You', motivation.message);
+  }, [motivation, pushToast]);
   useEffect(() => {
     setProfileOpen(false);
   }, [pathname]);
@@ -121,6 +155,34 @@ export function Header({ onOpenMobileNav, onOpenPalette }) {
         <button onClick={onOpenPalette} aria-label="Search (Ctrl+K)" title="Search (Ctrl+K)" className="flex h-10 w-10 items-center justify-center rounded-[10px] text-ink-2 transition-colors hover:bg-elevated hover:text-ink xl:hidden">
           <Search size={18} strokeWidth={1.8} />
         </button>
+
+        {/* Motivation notification */}
+        <div className="relative" ref={notificationsRef}>
+          <button
+            onClick={() => setNotificationsOpen((value) => !value)}
+            aria-label={motivation.message ? 'Notifications, motivation message available' : 'Notifications'}
+            aria-haspopup="dialog"
+            aria-expanded={notificationsOpen}
+            title="Notifications"
+            className="relative flex h-10 w-10 items-center justify-center rounded-[10px] text-ink-2 transition-colors hover:bg-elevated hover:text-ink"
+          >
+            <Bell size={18} strokeWidth={1.9} />
+            {motivation.message && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary ring-2 ring-paper" aria-hidden="true" />}
+          </button>
+          <DropdownPanel open={notificationsOpen} className="w-[min(22rem,calc(100vw-2rem))] p-3" role="dialog">
+            <h2 className="px-1 pb-2 text-[0.72rem] font-bold uppercase tracking-[0.08em] text-muted">Notifications</h2>
+            {motivation.message ? (
+              <div className="flex items-start gap-3 rounded-lg bg-elevated p-3" role="status" aria-live="polite">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary" aria-hidden="true"><Heart size={16} /></span>
+                <div>
+                  <p className="text-[0.72rem] font-bold text-ink">A Little Motivation for You</p>
+                  <p className="mt-1 text-[0.82rem] leading-relaxed text-ink-2">{motivation.message}</p>
+                  <p className="mt-1 text-[0.68rem] text-faint">{motivation.kind === 'monthly' ? 'Based on last month' : 'Based on today'}</p>
+                </div>
+              </div>
+            ) : <p className="px-1 py-3 text-[0.82rem] text-muted">You’re all caught up.</p>}
+          </DropdownPanel>
+        </div>
 
         {/* Quick actions */}
         <div className="hidden items-center gap-2 md:flex">
