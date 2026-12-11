@@ -2,7 +2,8 @@ from decimal import Decimal
 
 from django.db.models import Avg, Count, Q, Sum
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
@@ -10,7 +11,7 @@ from rest_framework.viewsets import ModelViewSet
 from rest_framework.views import APIView
 
 from core.responses import ok, created
-from core.pagination import paginated_list_response
+from core.pagination import PAGINATION_PARAMETERS, paginated_list_response
 from .models import Sale, SaleItem
 from . import services, filters
 from .serializers import (
@@ -19,6 +20,11 @@ from .serializers import (
 
 
 @extend_schema(tags=['Sales'])
+@extend_schema_view(
+    list=extend_schema(parameters=PAGINATION_PARAMETERS + [
+        OpenApiParameter('limit', OpenApiTypes.INT, description='Return only the first N sales (ignored when paginating).'),
+    ]),
+)
 class SaleViewSet(ModelViewSet):
     """List/create/retrieve sales. Creating validates stock and deducts it atomically."""
     serializer_class = SaleSerializer

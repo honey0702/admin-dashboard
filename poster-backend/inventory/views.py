@@ -5,8 +5,9 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 from django.http import HttpResponse
 from django.db import transaction
-from drf_spectacular.utils import extend_schema, OpenApiParameter
+from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter
 from rest_framework.decorators import action
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import ModelViewSet, ReadOnlyModelViewSet
 from rest_framework.views import APIView
@@ -14,7 +15,7 @@ from rest_framework.decorators import api_view
 
 from core.models import ShopProfile, StockMovement
 from core.responses import ok, created
-from core.pagination import paginated_list_response
+from core.pagination import PAGINATION_PARAMETERS, paginated_list_response
 from .models import Design, PrintBatch
 from . import services
 from .serializers import (
@@ -22,11 +23,25 @@ from .serializers import (
     PrintBatchSerializer, StockMovementSerializer, BatchImportRowSerializer, DamageImportRowSerializer,
 )
 
+# Design create/update accept an `image` file, so document them as multipart
+# (JSON still works for clients that send no file).
+_DESIGN_UPLOAD_REQUEST = {
+    'multipart/form-data': DesignWriteSerializer,
+    'application/json': DesignWriteSerializer,
+}
+
 
 @extend_schema(tags=['Inventory'])
+@extend_schema_view(
+    list=extend_schema(parameters=PAGINATION_PARAMETERS),
+    create=extend_schema(request=_DESIGN_UPLOAD_REQUEST, responses=DesignSerializer),
+    partial_update=extend_schema(request=_DESIGN_UPLOAD_REQUEST, responses=DesignSerializer),
+    movements=extend_schema(parameters=PAGINATION_PARAMETERS),
+)
 class DesignViewSet(ModelViewSet):
     """Designs (products). Search by code/name/category; filter by category/stock/archived."""
     permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
     pagination_class = None  # catalogue is small (<100); return plain list in data envelope
 
     def get_queryset(self):
@@ -207,7 +222,8 @@ class DesignViewSet(ModelViewSet):
 
     def partial_update(self, request, *args, **kwargs):
         instance = self.get_object()
-        data = request.data.copy()
+        # QueryDict.copy() deep-copies uploaded files and can fail on multipart; .dict() keeps the file object
+        data = request.data.dict() if hasattr(request.data, 'dict') else dict(request.data)
         # never allow direct stock edits here — use batches / damage / adjustment
         for forbidden in ('quantity', 'avg_cost', 'damaged_quantity', 'code'):
             data.pop(forbidden, None)
@@ -278,7 +294,11 @@ class DesignViewSet(ModelViewSet):
     @action(detail=True, methods=['get'])
     def movements(self, request, pk=None):
         design = self.get_object()
-        rows = StockMovement.objects.filter(design=design).order_by('-created_at')[:100]
+        rows = StockMovement.objects.filter(design=design).order_by('-created_at')
+        page_response = paginated_list_response(request, rows, StockMovementSerializer, 'Stock movements', view=self)
+        if page_response is not None:
+            return page_response
+        rows = rows[:100]
         return ok(StockMovementSerializer(rows, many=True).data, 'Stock movements')
 
     @action(detail=False, methods=['get'])
@@ -299,20 +319,29 @@ class DesignViewSet(ModelViewSet):
         }, 'Inventory statistics')
 
 
-@extend_schema(tags=['Inventory'], summary='Low-stock designs')
+@extend_schema(tags=['Inventory'], summary='Low-stock designs', parameters=PAGINATION_PARAMETERS)
 class LowStockView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         qs = (Design.objects.select_related('category').prefetch_related('batches')
               .filter(archived=False, quantity__gt=0, quantity__lte=F('min_stock')).order_by('quantity'))
+        page_response = paginated_list_response(request, qs, DesignSerializer, 'Low stock',
+                                                context={'request': request}, view=self)
+        if page_response is not None:
+            return page_response
         return ok(DesignSerializer(qs, many=True, context={'request': request}).data, 'Low stock')
 
 
-@extend_schema(tags=['Inventory'], summary='Out-of-stock designs')
+@extend_schema(tags=['Inventory'], summary='Out-of-stock designs', parameters=PAGINATION_PARAMETERS)
 class OutOfStockView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        qs = Design.objects.select_related('category').prefetch_related('batches').filter(archived=False, quantity=0)
+        qs = (Design.objects.select_related('category').prefetch_related('batches')
+              .filter(archived=False, quantity=0).order_by('code'))
+        page_response = paginated_list_response(request, qs, DesignSerializer, 'Out of stock',
+                                                context={'request': request}, view=self)
+        if page_response is not None:
+            return page_response
         return ok(DesignSerializer(qs, many=True, context={'request': request}).data, 'Out of stock')

@@ -1,4 +1,4 @@
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from django.db import transaction
 from django.utils.decorators import method_decorator
 from django.views.decorators.gzip import gzip_page
@@ -10,6 +10,7 @@ from rest_framework.viewsets import ModelViewSet
 
 from accounts.permissions import IsOwner, IsOwnerOrReadOnly
 from core.models import Category, DiscountRule, ShopProfile
+from core.pagination import PAGINATION_PARAMETERS, paginated_list_response
 from core.responses import ok, created
 from .backup import EXPORT_SECTIONS, dump_state, restore_state
 from .serializers import (
@@ -52,6 +53,7 @@ class ShopProfileView(APIView):
 
 
 @extend_schema(tags=['Settings'], summary='Poster categories')
+@extend_schema_view(list=extend_schema(parameters=PAGINATION_PARAMETERS))
 class CategoryViewSet(ModelViewSet):
     serializer_class = CategorySerializer
     permission_classes = [IsAuthenticated]
@@ -65,6 +67,10 @@ class CategoryViewSet(ModelViewSet):
         return [IsOwner()]
 
     def list(self, request, *args, **kwargs):
+        page_response = paginated_list_response(request, self.get_queryset(), CategorySerializer,
+                                                'Categories', view=self)
+        if page_response is not None:
+            return page_response
         return ok(CategorySerializer(self.get_queryset(), many=True).data, 'Categories')
 
     def create(self, request, *args, **kwargs):

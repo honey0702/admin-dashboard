@@ -4,16 +4,24 @@ from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.utils import timezone
 from datetime import datetime
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.decorators import action
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.response import Response
 
 from core.responses import ok, created
-from core.pagination import paginated_list_response
+from core.pagination import PAGINATION_PARAMETERS, paginated_list_response
 from .models import Expense, ExpenseCategory
 from .serializers import ExpenseCategorySerializer, ExpenseSerializer
+
+# Expense create/update accept a `receipt` image, so document them as multipart
+# (JSON still works for clients that send no file).
+_EXPENSE_UPLOAD_REQUEST = {
+    'multipart/form-data': ExpenseSerializer,
+    'application/json': ExpenseSerializer,
+}
 
 
 def _parse_bound(value, end_of_day=False):
@@ -23,9 +31,15 @@ def _parse_bound(value, end_of_day=False):
 
 
 @extend_schema(tags=['Expenses'])
+@extend_schema_view(
+    list=extend_schema(parameters=PAGINATION_PARAMETERS),
+    create=extend_schema(request=_EXPENSE_UPLOAD_REQUEST),
+    partial_update=extend_schema(request=_EXPENSE_UPLOAD_REQUEST),
+)
 class ExpenseViewSet(ModelViewSet):
     serializer_class = ExpenseSerializer
     permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
     pagination_class = None
     http_method_names = ['get', 'post', 'patch', 'delete', 'head']
 
@@ -128,6 +142,7 @@ class ExpenseViewSet(ModelViewSet):
 
 
 @extend_schema(tags=['Expenses'])
+@extend_schema_view(list=extend_schema(parameters=PAGINATION_PARAMETERS))
 class ExpenseCategoryViewSet(ModelViewSet):
     serializer_class = ExpenseCategorySerializer
     permission_classes = [IsAuthenticated]
@@ -135,6 +150,11 @@ class ExpenseCategoryViewSet(ModelViewSet):
     queryset = ExpenseCategory.objects.all()
 
     def list(self, request, *args, **kwargs):
+        page_response = paginated_list_response(
+            request, self.get_queryset(), ExpenseCategorySerializer, 'Expense categories', view=self,
+        )
+        if page_response is not None:
+            return page_response
         return ok(ExpenseCategorySerializer(self.get_queryset(), many=True).data, 'Expense categories')
 
     def create(self, request, *args, **kwargs):

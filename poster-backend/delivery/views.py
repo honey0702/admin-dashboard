@@ -3,7 +3,7 @@ from datetime import datetime
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import IsAuthenticated
@@ -12,7 +12,7 @@ from rest_framework.views import APIView
 
 from core.responses import ok, created
 from core.models import next_order_numbers
-from core.pagination import paginated_list_response
+from core.pagination import PAGINATION_PARAMETERS, paginated_list_response, paginated_rows_response
 from . import services
 from .models import Order, OrderItem, OrderStatusHistory, STATUSES
 from .serializers import (
@@ -28,6 +28,7 @@ def _parse_bound(value, end_of_day=False):
 
 
 @extend_schema(tags=['Delivery'])
+@extend_schema_view(list=extend_schema(parameters=PAGINATION_PARAMETERS))
 class OrderViewSet(ModelViewSet):
     permission_classes = [IsAuthenticated]
     serializer_class = OrderSerializer
@@ -144,13 +145,13 @@ class OrderViewSet(ModelViewSet):
         return ok(OrderStatusHistorySerializer(order.history.all(), many=True).data, 'Status history')
 
 
-@extend_schema(tags=['Delivery'], summary='Waiting-for-stock radar')
+@extend_schema(tags=['Delivery'], summary='Waiting-for-stock radar', parameters=PAGINATION_PARAMETERS)
 class WaitingRadarView(APIView):
     """Which customers are queued for which out-of-stock / low-stock design."""
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        orders = Order.objects.filter(status='waiting-stock').prefetch_related('items__design')
+        orders = Order.objects.filter(status='waiting-stock').prefetch_related('items__design').order_by('created_at')
         rows = []
         for o in orders:
             rows.append({
@@ -161,4 +162,7 @@ class WaitingRadarView(APIView):
                            'design_quantity': i.design.quantity} for i in o.items.all()],
                 'since': o.created_at.isoformat(),
             })
+        page_response = paginated_rows_response(request, rows, 'Waiting-for-stock orders', view=self)
+        if page_response is not None:
+            return page_response
         return ok(rows, 'Waiting-for-stock orders')
