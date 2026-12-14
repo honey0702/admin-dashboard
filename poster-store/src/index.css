@@ -1,0 +1,265 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+@theme {
+  --radius-sm: 6px;
+  --radius-surface: var(--studio-radius);
+  --radius-control: var(--studio-radius-sm);
+  --radius-md: var(--studio-radius-sm);
+  --radius-lg: var(--studio-radius);
+  --radius-xl: var(--studio-radius);
+  --color-paper: var(--studio-page);
+  --color-card: var(--studio-card);
+  --color-elevated: var(--studio-raised);
+  --color-field: var(--studio-field);
+  --color-ink: var(--studio-ink);
+  --color-ink-2: var(--studio-secondary);
+  --color-muted: var(--studio-secondary);
+  --color-faint: var(--studio-muted);
+  --color-line: var(--studio-border);
+  --color-line-2: var(--studio-border-strong);
+  --color-primary: var(--studio-action);
+  --color-primary-2: var(--studio-action-hover);
+  --color-primary-3: var(--studio-action);
+  --color-primary-soft: var(--studio-action-soft);
+  --color-primary-soft2: color-mix(in srgb, var(--studio-action) 18%, var(--studio-card));
+  --color-primary-ink: var(--studio-ink);
+  --color-on-ink: var(--studio-action-ink);
+  --color-brass: var(--studio-brass);
+  --color-brass-soft: var(--studio-action-soft);
+  --color-success: var(--studio-good);
+  --color-success-soft: var(--studio-good-soft);
+  --color-warning: var(--studio-warning);
+  --color-warning-soft: var(--studio-warning-soft);
+  --color-danger: var(--studio-danger);
+  --color-danger-soft: var(--studio-danger-soft);
+  --shadow-card: var(--studio-shadow-card);
+  --shadow-lift: var(--studio-shadow-lift);
+  --shadow-pop: var(--studio-shadow-pop);
+  --font-sans: var(--studio-font-body);
+  --font-display: var(--studio-font-display);
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Consolas", monospace;
+}
+
+:root {
+  /* Height of the fixed mobile action bar, including the iPhone home-indicator inset. */
+  --mobile-bar-h: calc(3.625rem + 1px + max(env(safe-area-inset-bottom, 0px), 0.5rem));
+  --sidebar-bg: var(--studio-sidebar);
+  --sidebar-raised: var(--studio-sidebar-raised);
+  --sidebar-line: var(--studio-sidebar-line);
+  --sidebar-ink: #F4F1EC;
+  --sidebar-muted: var(--studio-sidebar-icon);
+  --overlay-color: var(--studio-overlay);
+}
+
+/* ============================== Base ============================== */
+@layer base {
+  html { min-width: 320px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-optical-sizing: auto; }
+  body { min-width: 320px; min-height: 100vh; min-height: 100dvh; margin: 0; background: var(--studio-page); color: var(--studio-ink); font-family: var(--studio-font-body); font-size: 15px; line-height: 1.5; letter-spacing: -0.003em; font-variant-numeric: tabular-nums; transition: background-color var(--studio-transition) ease, color var(--studio-transition) ease; }
+  #root { min-height: 100vh; min-height: 100dvh; }
+  /* Final safety net only (real overflow causes are fixed at the source). `clip` does not
+     create a scroll container, so position: sticky keeps working. */
+  body { overflow-x: clip; }
+  h1, h2, h3, h4 { font-family: var(--studio-font-display); letter-spacing: -0.025em; font-weight: var(--weight-semibold); }
+  h1 { font-weight: var(--weight-bold); letter-spacing: -0.03em; }
+  ::selection { background: color-mix(in srgb, var(--studio-action) 22%, transparent); color: var(--studio-ink); }
+  :focus-visible { outline: 2px solid var(--studio-action); outline-offset: 2px; border-radius: 6px; }
+  html { scroll-behavior: smooth; }
+  *, *::before, *::after { box-sizing: border-box; }
+  img, svg, video, canvas { max-width: 100%; }
+  input, select, textarea, button { font: inherit; letter-spacing: inherit; max-width: 100%; }
+  /* A <fieldset> defaults to min-inline-size: min-content, so one long <option> label in a
+     select (design names) made the whole form wider than an iPhone screen. */
+  fieldset { min-width: 0; min-inline-size: 0; }
+  select { -webkit-appearance: none; appearance: none; }
+  /* iOS renders native date/time inputs at an intrinsic width that ignores width: 100%. */
+  input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"], input[type="number"] { min-width: 0; }
+  input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; }
+  /* iOS draws date/time inputs with native chrome and its own min-height; reset like selects. */
+  input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"] { -webkit-appearance: none; appearance: none; }
+  /* Long refs / names / notes wrap instead of pushing their container past the viewport. */
+  p, h1, h2, h3, h4, li, dd, td { overflow-wrap: break-word; }
+  input[type="date"] { color-scheme: light; }
+  :root[data-theme="dark"] input[type="date"] { color-scheme: dark; }
+  button:disabled { cursor: not-allowed; }
+  /* No 300ms tap delay / double-tap zoom, and no grey flash on tap (iOS Safari). */
+  button, a, summary, select, [role="tab"], [role="button"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+}
+
+/* ============================ Components ============================ */
+@layer components {
+  /* Surfaces */
+  .card { background: var(--studio-card); border: 1px solid var(--studio-border); border-radius: var(--studio-radius); box-shadow: var(--studio-shadow-card); transition: transform var(--dur-hover) var(--studio-ease), background-color var(--studio-transition) ease, border-color var(--dur-hover) ease, box-shadow var(--dur-hover) var(--studio-ease); }
+  .card-hover:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--studio-action) 55%, var(--studio-border-strong)); }
+  .card-hover:active { transform: translateY(0); }
+
+  /* Form controls */
+  .field { width: 100%; height: 2.75rem; padding: 0 0.875rem; color: var(--studio-ink); background: var(--studio-field); border: 1px solid var(--studio-border-strong); border-radius: var(--radius-control); font-size: 0.9rem; font-weight: 450; transition: border-color var(--studio-transition) ease, background-color var(--studio-transition) ease, box-shadow 180ms ease; }
+  .field::placeholder { color: var(--studio-muted); font-weight: 400; }
+  .field:hover { border-color: color-mix(in srgb, var(--studio-ink) 35%, var(--studio-border-strong)); }
+  .field:focus { outline: none; border-color: var(--studio-action); box-shadow: 0 0 0 4px color-mix(in srgb, var(--studio-action) 16%, transparent); }
+  .field[aria-invalid="true"] { border-color: var(--studio-danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--studio-danger) 10%, transparent); }
+  .field:disabled { color: var(--studio-secondary); background: var(--studio-raised); cursor: not-allowed; }
+  textarea.field { height: auto; min-height: 5rem; padding-top: 0.7rem; padding-bottom: 0.7rem; resize: vertical; line-height: 1.5; }
+  .label { display: block; margin-bottom: 0.5rem; color: var(--studio-secondary); font-size: var(--type-caption); font-weight: 600; letter-spacing: 0; }
+
+  /* Chips / segmented filters */
+  .chip { display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; min-height: 2rem; padding: 0 0.85rem; color: var(--studio-secondary); background: var(--studio-card); border: 1px solid var(--studio-border); border-radius: var(--studio-radius-pill); font-size: 0.78rem; font-weight: 550; white-space: nowrap; transition: color var(--studio-transition) ease, background-color var(--studio-transition) ease, border-color var(--studio-transition) ease; }
+  .chip:hover { border-color: var(--studio-border-strong); color: var(--studio-ink); }
+  .chip-active, .chip-active:hover { color: var(--studio-action-ink); background: var(--studio-action); border-color: var(--studio-action); }
+
+  /* Type scale */
+  .t-page { font-family: var(--studio-font-display); font-size: var(--type-page); font-weight: var(--weight-bold); line-height: 1.15; letter-spacing: -0.03em; }
+  .t-section { font-family: var(--studio-font-display); font-size: var(--type-section); font-weight: var(--weight-semibold); line-height: 1.25; letter-spacing: -0.025em; }
+  .t-card { font-family: var(--studio-font-display); font-size: var(--type-card); font-weight: var(--weight-semibold); line-height: 1.3; letter-spacing: -0.02em; }
+  .t-body { font-size: var(--type-body); line-height: 1.55; }
+  .t-caption { font-size: var(--type-caption); line-height: 1.45; }
+  .t-label { font-size: var(--type-label); font-weight: var(--weight-semibold); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* Utilities */
+  .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+  .kbd { display: inline-flex; align-items: center; height: 1.3rem; padding: 0 0.4rem; color: var(--studio-secondary); background: var(--studio-card); border: 1px solid var(--studio-border-strong); border-bottom-width: 2px; border-radius: 5px; font-size: 0.66rem; font-weight: 600; }
+  .eyebrow { color: var(--studio-muted); font-size: var(--type-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+  .scroll-thin { scrollbar-width: thin; scrollbar-color: var(--studio-border-strong) transparent; }
+  .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scroll-thin::-webkit-scrollbar-thumb { background: var(--studio-border-strong); border-radius: 3px; }
+  .scroll-thin::-webkit-scrollbar-track { background: transparent; }
+
+  /* Tables */
+  .th { position: sticky; top: 0; z-index: 1; padding: 0.7rem 1rem; color: var(--studio-muted); background: var(--studio-card); border-bottom: 1px solid var(--studio-border); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+  .td { padding: 0.85rem 1rem; color: var(--studio-secondary); border-bottom: 1px solid color-mix(in srgb, var(--studio-border) 70%, transparent); font-size: 0.8125rem; vertical-align: middle; white-space: nowrap; }
+  .dense-table .th, .dense-table .td { padding-left: 0.7rem; padding-right: 0.7rem; }
+  tbody tr { transition: background-color var(--studio-transition) ease; }
+  tbody tr:hover { background: color-mix(in srgb, var(--studio-raised) 70%, transparent); }
+  tbody tr:last-child .td { border-bottom: none; }
+
+  /* Loading */
+  .skeleton { background: linear-gradient(90deg, var(--studio-raised) 25%, color-mix(in srgb, var(--studio-border) 60%, var(--studio-raised)) 50%, var(--studio-raised) 75%); background-size: 220% 100%; animation: token-skeleton 1.5s ease-in-out infinite; }
+  .overlay-backdrop { background: var(--overlay-color); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+
+  /* Sidebar always sits on charcoal: remap text tokens inside it */
+  .sidebar-shell { color: var(--sidebar-ink) !important; background: var(--sidebar-bg) !important; border-color: var(--sidebar-line) !important; }
+  .sidebar-shell .text-ink { color: var(--sidebar-ink) !important; }
+  .sidebar-shell .text-ink-2, .sidebar-shell .text-muted, .sidebar-shell .text-faint { color: var(--sidebar-muted) !important; }
+  .sidebar-shell .border-line { border-color: var(--sidebar-line) !important; }
+}
+
+@keyframes token-skeleton { to { background-position: -220% 0; } }
+@keyframes button-spin { to { transform: rotate(360deg); } }
+@keyframes busy-slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+
+@layer components {
+  .app-viewport { min-height: 100vh; min-height: 100dvh; }
+  .dialog-panel { max-height: 94vh; max-height: 94dvh; }
+  .delivery-dialog-panel { height: 92vh; height: 92dvh; max-height: 92vh; max-height: 92dvh; }
+  /* Content scrolls inside sheets without chaining to (and moving) the page behind. */
+  .sheet-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  /* Keeps a sheet's last row / action buttons clear of the iPhone home indicator and Safari toolbar. */
+  .sheet-safe-bottom { padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem)); }
+  .sheet-footer-safe { padding-bottom: max(1rem, calc(12px + env(safe-area-inset-bottom, 0px))); }
+  .delivery-modal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  @media (max-width: 639px) {
+    .delivery-modal-actions { flex-direction: column; align-items: stretch; }
+    .delivery-modal-actions > button {
+      width: 100%;
+      height: auto;
+      min-height: 44px;
+      justify-content: center;
+      padding-block: 0.625rem;
+      line-height: 1.25;
+      text-align: center;
+      white-space: normal;
+    }
+  }
+  /* Fixed mobile bars: one source of truth for their height so stacked bars never overlap. */
+  .mobile-action-bar { height: var(--mobile-bar-h); padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.5rem); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  .app-main { padding-bottom: calc(var(--mobile-bar-h) + 1.5rem); }
+  .app-main-gutter { padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); }
+  .toast-viewport { bottom: calc(var(--mobile-bar-h) + 0.75rem); right: max(1rem, env(safe-area-inset-right, 0px)); }
+  body:has(.new-sale-bar) .toast-viewport { bottom: calc(var(--mobile-bar-h) + 5rem); }
+  @media (min-width: 640px) { .app-main-gutter { padding-left: max(1.5rem, env(safe-area-inset-left, 0px)); padding-right: max(1.5rem, env(safe-area-inset-right, 0px)); } }
+  @media (min-width: 1024px) {
+    .app-main { padding-bottom: 3.5rem; }
+    .app-main-gutter { padding-left: 2.5rem; padding-right: 2.5rem; }
+    .toast-viewport { bottom: 1.5rem; right: 1.5rem; }
+  }
+  @media (min-width: 1536px) { .app-main-gutter { padding-left: 3rem; padding-right: 3rem; } }
+  .command-palette-layer { padding-top: 10vh; padding-top: 10dvh; }
+  .command-palette-panel { max-height: 62vh; max-height: 62dvh; }
+
+  /* Thin indeterminate bar while a save is in flight (see `busy` in AppContext). */
+  .busy-bar { position: fixed; inset: 0 0 auto 0; z-index: 130; height: 3px; overflow: hidden; pointer-events: none; background: color-mix(in srgb, var(--studio-action) 18%, transparent); }
+  .busy-bar > span { display: block; width: 33%; height: 100%; background: var(--studio-action); animation: busy-slide 1s ease-in-out infinite; }
+
+  .btn-primary { color: var(--studio-action-ink); background: var(--studio-action); }
+  .btn-primary:hover { background: var(--studio-action-hover); }
+  button:not(:disabled) { transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 180ms ease, transform 150ms var(--studio-ease); }
+  button:not(:disabled):active { transform: scale(0.97); }
+  .button-spinner { width: 0.95rem; height: 0.95rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: button-spin 650ms linear infinite; }
+  .status-paid, .status-in-stock { color: var(--studio-good); background: var(--studio-good-soft); }
+  .status-pending, .status-low-stock { color: var(--studio-warning); background: var(--studio-warning-soft); }
+  .status-sold-out, .status-danger { color: var(--studio-danger); background: var(--studio-danger-soft); }
+  main .card:hover { border-color: var(--studio-border-strong); }
+  main h1, main h2 { text-wrap: balance; }
+  main table, main input[type="number"] { font-variant-numeric: tabular-nums; }
+}
+
+@media (min-width: 640px) {
+  .command-palette-layer { padding-top: 14vh; padding-top: 14dvh; }
+}
+
+/* iOS Safari zooms the page when a focused form control uses text below 16px. */
+/* Unlayered, so it beats text-[…] utilities on individual fields. Desktop (fine pointer, no
+   iOS) is untouched. */
+@media (max-width: 1279px) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px; }
+}
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px; }
+  @media (max-width: 639px) {
+    .sales-filter-controls { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+
+
+/* Display text uses the Newsreader face loaded from index.html. */
+.font-display { font-weight: 500; letter-spacing: -0.028em; }
+
+/*
+ * Headings that use `font-display` are now Inter: give them display weight
+ * and tight tracking. Unlayered so it wins over font-medium utilities.
+ */
+.font-display { font-family: var(--studio-font-display); font-weight: 650; letter-spacing: -0.03em; }
+
+
+/* Horizontal tab/chip bars: snap to items, fade whichever edge still hides tabs (set by <Tabs>). */
+.tab-scroller { scroll-snap-type: x proximity; scroll-padding-inline: 1rem; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.tab-scroller > * { scroll-snap-align: start; }
+.tab-scroller[data-fade-end] { -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2.5rem), transparent 100%); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2.5rem), transparent 100%); }
+.tab-scroller[data-fade-start] { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 2.5rem, #000 100%); mask-image: linear-gradient(90deg, transparent 0, #000 2.5rem, #000 100%); }
+.tab-scroller[data-fade-start][data-fade-end] { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 2.5rem, #000 calc(100% - 2.5rem), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 2.5rem, #000 calc(100% - 2.5rem), transparent 100%); }
+
+/*
+ * Touch screens below the desktop breakpoint: every tappable control is at least 44x44px
+ * (Apple HIG / Material). Desktop (fine pointer) is untouched.
+ */
+@media (max-width: 1279px) and (pointer: coarse) {
+  button, [role="tab"], [role="button"], select, summary, a[href], textarea,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]) { min-height: 44px; }
+  button, [role="tab"], [role="button"] { min-width: 44px; }
+  /* Inline text links inside running text stay inline (their line box is the target). */
+  p a[href], li a[href] { min-height: 0; }
+  /* Keep summary as a list-item so its disclosure marker stays; centre the text in the 44px row. */
+  summary { line-height: 44px; }
+}
+
+@media (max-width: 640px) {
+  .th { padding: 0.65rem 0.75rem; }
+  .td { padding: 0.75rem 0.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  .skeleton, .button-spinner { animation: none; }
+  .card-hover:hover { transform: none; }
+}

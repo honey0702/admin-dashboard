@@ -1,0 +1,11 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  // Two pages: index.html (customer shop) and admin.html (store admin).
+  build: { rolldownOptions: { input: ['index.html', 'admin.html'] } },
+  server: { port: 5174 },
+  preview: { port: 4174 },
+});

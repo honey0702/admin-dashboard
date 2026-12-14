@@ -1,0 +1,75 @@
+/* Online store + store admin. Builds on the shared tokens in ../styles/tokens.css. */
+@import "../index.css";
+
+/* A gallery is square-cornered: tighten the shared radii for this entry only. */
+:root {
+  --radius-surface: 6px;
+  --radius-control: 4px;
+  --studio-warning: #8A5200;
+  --studio-muted: #706A62;
+  --wall: #E9E4DB;
+  --mobile-bar-h: 0px;
+}
+
+@layer components {
+  .wrap { width: 100%; max-width: 1280px; margin-inline: auto; padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); }
+  @media (min-width: 640px) { .wrap { padding-left: 2rem; padding-right: 2rem; } }
+  .section { padding-block: 3.5rem; }
+  @media (min-width: 1024px) { .section { padding-block: 5.5rem; } }
+  .h-display { font-family: var(--studio-font-display); font-weight: 700; font-size: clamp(2.5rem, 6.4vw, 4.75rem); line-height: 0.98; letter-spacing: -0.04em; }
+  .h-title { font-family: var(--studio-font-display); font-weight: 650; font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1.1; letter-spacing: -0.03em; }
+  .link { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; font-weight: 600; }
+  .link:hover { color: var(--studio-action); }
+
+  /* A printed sheet: the artwork with a thin white margin and a soft wall shadow. */
+  .sheet { display: block; width: 100%; aspect-ratio: 300 / 420; padding: 3.2%; background: #fff; box-shadow: 0 1px 2px rgb(22 21 20 / 14%), 0 10px 24px -14px rgb(22 21 20 / 34%); }
+  .sheet > svg, .sheet > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .framed { padding: 6.5%; border: 9px solid #1D1B19; background: #FBFAF7; box-shadow: 0 2px 3px rgb(22 21 20 / 22%), 0 26px 40px -22px rgb(22 21 20 / 55%); }
+  .framed.framed-oak { border-color: #A9835A; }
+
+  /* Product card: the poster hangs on a toned wall and zooms on hover. */
+  .tile { position: relative; display: block; overflow: hidden; background: var(--wall); padding: 11% 13%; border-radius: 4px; }
+  .tile .sheet { transition: transform 600ms var(--studio-ease), box-shadow 600ms var(--studio-ease); }
+  .pcard:hover .tile .sheet { transform: scale(1.055); box-shadow: 0 2px 4px rgb(22 21 20 / 14%), 0 24px 34px -18px rgb(22 21 20 / 48%); }
+  .pcard-actions { position: absolute; inset: auto 0.5rem 0.5rem; display: flex; gap: 0.375rem; opacity: 0; transform: translateY(6px); transition: opacity 220ms ease, transform 220ms var(--studio-ease); }
+  .pcard:hover .pcard-actions, .pcard:focus-within .pcard-actions { opacity: 1; transform: none; }
+  @media (hover: none) { .pcard-actions { display: none; } }
+
+  .grid-products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 0.75rem; }
+  @media (min-width: 768px) { .grid-products { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem 1.25rem; } }
+  @media (min-width: 1100px) { .grid-products.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  /* Reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 600ms var(--studio-ease), transform 600ms var(--studio-ease); }
+  .reveal.is-in { opacity: 1; transform: none; }
+
+  .panel { background: var(--studio-card); border: 1px solid var(--studio-border); border-radius: var(--studio-radius); }
+
+  /* Selectable tile used for sizes, materials, payment methods */
+  .option { display: flex; flex-direction: column; justify-content: center; gap: 0.125rem; width: 100%; padding: 0.625rem 0.875rem; text-align: left; background: var(--studio-card); border: 1px solid var(--studio-border-strong); border-radius: var(--radius-control); cursor: pointer; }
+  .option:hover { border-color: var(--studio-ink); }
+  .option[aria-checked="true"] { border-color: var(--studio-ink); box-shadow: inset 0 0 0 1px var(--studio-ink); }
+
+  .nav-link { position: relative; padding-block: 0.5rem; font-weight: 550; font-size: 0.9rem; }
+  .nav-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1.5px; background: var(--studio-action); transform: scaleX(0); transform-origin: left; transition: transform 260ms var(--studio-ease); }
+  .nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+
+  .menu { position: absolute; z-index: 60; top: 100%; background: var(--studio-card); border: 1px solid var(--studio-border); border-radius: var(--studio-radius); box-shadow: var(--studio-shadow-pop); padding: 0.375rem; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 180ms ease, transform 180ms var(--studio-ease), visibility 180ms; }
+  .menu-root:hover > .menu, .menu-root:focus-within > .menu { opacity: 1; visibility: visible; transform: none; }
+  .menu-item { display: block; width: 100%; padding: 0.55rem 0.75rem; text-align: left; font-size: 0.875rem; border-radius: 4px; white-space: nowrap; cursor: pointer; }
+  .menu-item:hover { background: var(--studio-raised); }
+
+  .icon-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: var(--radius-control); cursor: pointer; flex-shrink: 0; }
+  .icon-btn:hover { background: var(--studio-raised); }
+  .count { position: absolute; top: 3px; right: 2px; min-width: 1.05rem; height: 1.05rem; padding: 0 0.25rem; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--studio-action); color: #fff; font-size: 0.65rem; font-weight: 700; line-height: 1; }
+}
+
+/* Admin tables collapse into stacked records on small screens. */
+@media (max-width: 767px) {
+  .stack-table thead { display: none; }
+  .stack-table, .stack-table tbody, .stack-table tr, .stack-table td { display: block; width: 100%; }
+  .stack-table tr { padding: 0.75rem 0; border-bottom: 1px solid var(--studio-border); }
+  .stack-table tr:last-child { border-bottom: 0; }
+  .stack-table .td { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.25rem 1rem; border: 0; white-space: normal; text-align: right; }
+  .stack-table .td[data-label]::before { content: attr(data-label); color: var(--studio-muted); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; text-align: left; }
+}
