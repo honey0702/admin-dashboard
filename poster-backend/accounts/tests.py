@@ -9,17 +9,31 @@ class AuthenticationFormTests(TestCase):
     def setUp(self):
         self.client = APIClient()
 
-    def test_public_signup_creates_only_the_initial_owner_and_login_works(self):
+    def test_public_signup_open_to_anyone_and_every_signup_is_an_owner(self):
         credentials = {'username': 'first-owner', 'password': 'A-very-Strong-pass-945!x'}
         created = self.client.post('/api/auth/signup/', credentials, format='json')
         self.assertEqual(created.status_code, 201, created.data)
         self.assertEqual(created.data['data']['user']['role'], 'owner')
 
         second = self.client.post('/api/auth/signup/', {
-            'username': 'unexpected-owner', 'password': 'Another-Strong-pass-945!y',
+            'username': 'second-owner', 'password': 'Another-Strong-pass-945!y',
         }, format='json')
-        self.assertEqual(second.status_code, 403, second.data)
-        self.assertEqual(User.objects.count(), 1)
+        self.assertEqual(second.status_code, 201, second.data)
+        self.assertEqual(second.data['data']['user']['role'], 'owner')
+        self.assertEqual(User.objects.count(), 2)
+
+        # a new owner can load the dashboard data
+        self.client.force_authenticate(User.objects.get(username='second-owner'))
+        export = self.client.get('/api/backup/export/', {'bootstrap': 1})
+        self.assertEqual(export.status_code, 200)
+        self.client.force_authenticate(None)
+
+        # a client-supplied role is ignored
+        third = self.client.post('/api/auth/signup/', {
+            'username': 'third', 'password': 'Third-Strong-pass-945!q', 'role': 'staff',
+        }, format='json')
+        self.assertEqual(third.status_code, 201, third.data)
+        self.assertEqual(third.data['data']['user']['role'], 'owner')
 
         login = self.client.post('/api/auth/login/', credentials, format='json')
         self.assertEqual(login.status_code, 200, login.data)

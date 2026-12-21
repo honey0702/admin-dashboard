@@ -68,6 +68,7 @@ class ExpenseViewSet(ModelViewSet):
 
     def list(self, request, *args, **kwargs):
         qs = self.get_queryset()
+        
         page_response = paginated_list_response(
             request, qs, ExpenseSerializer, 'Expenses', context={'request': request}, view=self,
         )

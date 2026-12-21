@@ -4,8 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --open",
-    "build": "vite build",
+    "dev": "node init && vite --open",
+    "build": "node init && vite build",
     "preview": "vite preview",
     "preview:client": "node scripts/client-preview.mjs",
     "test": "node --test src/store/lib/pricing.test.js"
